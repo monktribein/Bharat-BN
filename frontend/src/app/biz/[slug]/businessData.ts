@@ -972,15 +972,16 @@ export const businessDatabase: Record<string, BusinessProfile> = {
   'little-elly': littleEllyBusiness,
 };
 
-export function getBusinessBySlug(slug: string): BusinessProfile {
+export function findBusinessBySlug(slug: string): BusinessProfile | null {
   const cleanSlug = decodeURIComponent(slug || '').toLowerCase().trim().replace(/\/+$/, '');
+  if (!cleanSlug) return null;
 
   // 1. Direct dictionary match
   if (businessDatabase[cleanSlug]) {
     return businessDatabase[cleanSlug];
   }
 
-  // 2. Real WordPress Migrated Businesses Match across all 1,617 listings
+  // 2. Real WordPress Migrated Businesses Match across all listings
   const migrated = realMigratedBusinesses.find(
     (b) =>
       b.slug === cleanSlug ||
@@ -1002,6 +1003,7 @@ export function getBusinessBySlug(slug: string): BusinessProfile {
       whatsapp: (migrated.whatsapp || migrated.phone || '919717056860').replace(/[^0-9]/g, ''),
       email: mAny.email || 'contact@' + (migrated.slug.replace(/[^a-z0-9]/g, '') || 'business') + '.in',
       website: mAny.website || 'https://bharatbn.com/' + migrated.slug + '/',
+      socialLinks: mAny.socials || undefined,
       addressLine: migrated.address || 'Commercial Center, NCR, India',
       landmark: 'Near Central Commercial Belt, ' + (migrated.city || 'Greater Noida'),
       city: (migrated.city || 'Greater Noida').replace(', NCR', '').replace(', UP', ''),
@@ -1095,6 +1097,14 @@ export function getBusinessBySlug(slug: string): BusinessProfile {
     return littleEllyBusiness;
   }
 
+  return null;
+}
+
+export function getBusinessBySlug(slug: string): BusinessProfile {
+  const found = findBusinessBySlug(slug);
+  if (found) return found;
+
+  const cleanSlug = decodeURIComponent(slug || '').toLowerCase().trim().replace(/\/+$/, '');
   // 3. Fallback generic verified business profile
   const formattedName = cleanSlug
     .replace(/-/g, ' ')

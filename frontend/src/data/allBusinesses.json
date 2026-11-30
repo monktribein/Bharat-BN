@@ -76,7 +76,12 @@
     "memberSince": "14 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": true
+    "isClaimed": true,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88019",
@@ -1773,7 +1778,11 @@
     "memberSince": "13 Feb 2026",
     "establishedYear": 2026,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/stoneandoak26",
+      "instagram": "https://www.instagram.com/stoneandoak4/"
+    }
   },
   {
     "id": "WP-88606",
@@ -3083,7 +3092,14 @@
     "memberSince": "18 Sep 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/hawahawaisocial/",
+      "instagram": "https://www.instagram.com/hawahawaisocial/",
+      "linkedin": "https://www.linkedin.com/company/hawahawai/",
+      "youtube": "https://www.youtube.com/@hawahawaisocial",
+      "twitter": "https://twitter.com/hawahawaisocial"
+    }
   },
   {
     "id": "WP-88486",
@@ -3123,7 +3139,12 @@
     "memberSince": "16 Sep 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88476",
@@ -3231,7 +3252,12 @@
     "memberSince": "10 Sep 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88463",
@@ -3373,7 +3399,12 @@
     "memberSince": "05 Sep 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88439",
@@ -3413,7 +3444,13 @@
     "memberSince": "03 Sep 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/theleaflandscape/",
+      "instagram": "https://www.instagram.com/theleaflandscape/",
+      "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
+      "twitter": "https://x.com/landscape_leaf"
+    }
   },
   {
     "id": "WP-88434",
@@ -3735,7 +3772,13 @@
     "memberSince": "25 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/theleaflandscape/",
+      "instagram": "https://www.instagram.com/theleaflandscape/",
+      "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
+      "twitter": "https://x.com/landscape_leaf"
+    }
   },
   {
     "id": "WP-88374",
@@ -3775,7 +3818,13 @@
     "memberSince": "22 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/theleaflandscape/",
+      "instagram": "https://www.instagram.com/theleaflandscape/",
+      "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
+      "twitter": "https://x.com/landscape_leaf"
+    }
   },
   {
     "id": "WP-88364",
@@ -3811,7 +3860,14 @@
     "memberSince": "20 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/hawahawaisocial/",
+      "instagram": "https://www.instagram.com/hawahawaisocial/",
+      "linkedin": "https://www.linkedin.com/company/hawahawai/",
+      "youtube": "https://www.youtube.com/@hawahawaisocial",
+      "twitter": "https://twitter.com/hawahawaisocial"
+    }
   },
   {
     "id": "WP-88360",
@@ -3851,7 +3907,13 @@
     "memberSince": "20 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/theleaflandscape/",
+      "instagram": "https://www.instagram.com/theleaflandscape/",
+      "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
+      "twitter": "https://x.com/landscape_leaf"
+    }
   },
   {
     "id": "WP-88350",
@@ -3923,7 +3985,13 @@
     "memberSince": "12 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/theleaflandscape/",
+      "instagram": "https://www.instagram.com/theleaflandscape/",
+      "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
+      "twitter": "https://x.com/landscape_leaf"
+    }
   },
   {
     "id": "WP-88335",
@@ -3963,7 +4031,13 @@
     "memberSince": "11 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/theleaflandscape/",
+      "instagram": "https://www.instagram.com/theleaflandscape/",
+      "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
+      "twitter": "https://x.com/landscape_leaf"
+    }
   },
   {
     "id": "WP-88330",
@@ -4067,7 +4141,13 @@
     "memberSince": "06 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/theleaflandscape/",
+      "instagram": "https://www.instagram.com/theleaflandscape/",
+      "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
+      "twitter": "https://x.com/landscape_leaf"
+    }
   },
   {
     "id": "WP-88310",
@@ -4107,7 +4187,13 @@
     "memberSince": "06 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/hawahawaisocial/",
+      "instagram": "https://www.instagram.com/hawahawaisocial/",
+      "youtube": "https://www.youtube.com/@hawahawaisocial",
+      "twitter": "https://twitter.com/hawahawaisocial"
+    }
   },
   {
     "id": "WP-88304",
@@ -4147,7 +4233,13 @@
     "memberSince": "05 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/theleaflandscape/",
+      "instagram": "https://www.instagram.com/theleaflandscape/",
+      "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
+      "twitter": "https://x.com/landscape_leaf"
+    }
   },
   {
     "id": "WP-88287",
@@ -4187,7 +4279,13 @@
     "memberSince": "04 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/theleaflandscape/",
+      "instagram": "https://www.instagram.com/theleaflandscape/",
+      "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
+      "twitter": "https://x.com/landscape_leaf"
+    }
   },
   {
     "id": "WP-88282",
@@ -4227,7 +4325,13 @@
     "memberSince": "04 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/hawahawaisocial/",
+      "instagram": "https://www.instagram.com/hawahawaisocial/",
+      "youtube": "https://www.youtube.com/@hawahawaisocial",
+      "twitter": "https://twitter.com/hawahawaisocial"
+    }
   },
   {
     "id": "WP-88276",
@@ -4294,7 +4398,12 @@
     "memberSince": "30 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88259",
@@ -4336,7 +4445,12 @@
     "memberSince": "29 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88252",
@@ -4378,7 +4492,12 @@
     "memberSince": "28 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88244",
@@ -4420,7 +4539,12 @@
     "memberSince": "26 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88231",
@@ -4462,7 +4586,12 @@
     "memberSince": "24 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88227",
@@ -4502,7 +4631,12 @@
     "memberSince": "23 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88219",
@@ -4544,7 +4678,12 @@
     "memberSince": "23 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88210",
@@ -4586,7 +4725,12 @@
     "memberSince": "22 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88206",
@@ -4626,7 +4770,12 @@
     "memberSince": "22 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88182",
@@ -4668,7 +4817,12 @@
     "memberSince": "21 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88180",
@@ -4708,7 +4862,12 @@
     "memberSince": "21 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88167",
@@ -4782,7 +4941,12 @@
     "memberSince": "18 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88152",
@@ -4822,7 +4986,12 @@
     "memberSince": "18 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88141",
@@ -4862,7 +5031,12 @@
     "memberSince": "17 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88125",
@@ -4904,7 +5078,12 @@
     "memberSince": "17 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88122",
@@ -4944,7 +5123,12 @@
     "memberSince": "17 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88095",
@@ -4986,7 +5170,12 @@
     "memberSince": "16 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88086",
@@ -5026,7 +5215,12 @@
     "memberSince": "16 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88073",
@@ -5068,7 +5262,12 @@
     "memberSince": "15 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-88067",
@@ -5108,7 +5307,12 @@
     "memberSince": "15 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88061",
@@ -5182,7 +5386,12 @@
     "memberSince": "14 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88018",
@@ -5248,7 +5457,11 @@
     "memberSince": "10 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "instagram": "https://www.instagram.com/maidenresidency/",
+      "youtube": "https://www.youtube.com/@hotelmaidenresidency"
+    }
   },
   {
     "id": "WP-88009",
@@ -5286,7 +5499,13 @@
     "memberSince": "10 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/drsanjayguptakneereplacement/",
+      "instagram": "https://www.instagram.com/drsanjaygupta_kneesurgeon/",
+      "linkedin": "https://www.linkedin.com/in/dr-sanjay-gupta-knee-surgeon-5408262a3/",
+      "youtube": "https://www.youtube.com/channel/UC8XecDak7SE6YNA2z8hsKXQ"
+    }
   },
   {
     "id": "WP-88001",
@@ -5328,7 +5547,12 @@
     "memberSince": "10 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
+      "instagram": "https://www.instagram.com/dr_sweta_gupta/",
+      "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
+    }
   },
   {
     "id": "WP-87973",
@@ -5655,7 +5879,14 @@
     "memberSince": "30 Jan 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/vefogix/",
+      "instagram": "https://www.instagram.com/vefogix/",
+      "linkedin": "https://www.linkedin.com/company/vefogix/",
+      "youtube": "https://www.youtube.com/@VefoGix",
+      "twitter": "https://x.com/vefogix"
+    }
   },
   {
     "id": "WP-86889",
@@ -6308,7 +6539,11 @@
     "memberSince": "05 Apr 2024",
     "establishedYear": 2024,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/wedreel.in",
+      "instagram": "https://www.instagram.com/wedreel.in/"
+    }
   },
   {
     "id": "WP-82945",
@@ -6408,7 +6643,11 @@
     "memberSince": "12 Mar 2024",
     "establishedYear": 2024,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/eurokidsrajnagar",
+      "instagram": "https://www.instagram.com/euro.kidsrajnagar"
+    }
   },
   {
     "id": "WP-82704",
@@ -18757,7 +18996,10 @@
     "memberSince": "23 Jul 2020",
     "establishedYear": 2020,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/Ghaziabad-Bn-100234868528738"
+    }
   },
   {
     "id": "WP-5823",
@@ -40426,7 +40668,10 @@
     "memberSince": "19 Jun 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/yasha.livshits/"
+    }
   },
   {
     "id": "WP-79271",
@@ -40458,7 +40703,10 @@
     "memberSince": "24 May 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "linkedin": "https://www.linkedin.com/in/yakovlivshits"
+    }
   },
   {
     "id": "WP-79246",
@@ -42455,7 +42703,10 @@
     "memberSince": "14 Dec 2020",
     "establishedYear": 2020,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/DBMallGwalior/"
+    }
   },
   {
     "id": "WP-38978",
@@ -45063,7 +45314,10 @@
     "memberSince": "26 Aug 2020",
     "establishedYear": 2020,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/Federation-of-Apartment-Owners-Association-Rajnagar-Extension-1679449442297286/"
+    }
   },
   {
     "id": "WP-34284",
@@ -50268,7 +50522,10 @@
     "memberSince": "18 Dec 2020",
     "establishedYear": 2020,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/gngmallsaharanpur/"
+    }
   },
   {
     "id": "WP-11097",
@@ -52121,7 +52378,10 @@
     "memberSince": "25 Nov 2020",
     "establishedYear": 2020,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/trsirohi"
+    }
   },
   {
     "id": "WP-10036",
@@ -52377,7 +52637,10 @@
     "memberSince": "23 Jul 2020",
     "establishedYear": 2020,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "socials": {
+      "facebook": "https://www.facebook.com/Ghaziabad-Bn-100234868528738"
+    }
   },
   {
     "id": "WP-5831",

@@ -810,7 +810,7 @@ function SearchContent() {
                     </div>
 
                     <Link
-                      href={`/biz/${item.slug}`}
+                      href={`/${item.slug}`}
                       className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#F95700] transition line-clamp-1 block leading-snug"
                       title={item.name}
                     >
@@ -860,7 +860,7 @@ function SearchContent() {
                   </div>
 
                   <Link
-                    href={`/biz/${item.slug}`}
+                    href={`/${item.slug}`}
                     className="inline-flex items-center justify-center gap-1.5 bg-[#07213A] hover:bg-[#F95700] text-white text-xs font-bold px-4 py-2 rounded-lg transition whitespace-nowrap self-stretch sm:self-auto cursor-pointer shadow-xs"
                   >
                     <span>View Profile</span>

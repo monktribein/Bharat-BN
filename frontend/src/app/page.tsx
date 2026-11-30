@@ -1405,7 +1405,7 @@ export default function HomePage() {
 
                   {/* Business Name */}
                   <Link
-                    href={`/biz/${biz.slug}`}
+                    href={`/${biz.slug}`}
                     className="font-bold text-sm sm:text-base text-slate-900 group-hover:text-[#F95700] transition leading-snug line-clamp-1 block"
                     title={biz.name}
                   >
@@ -1442,7 +1442,7 @@ export default function HomePage() {
                   </a>
 
                   <Link
-                    href={`/biz/${biz.slug}`}
+                    href={`/${biz.slug}`}
                     className="inline-flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition flex-1"
                   >
                     <span>Profile</span>

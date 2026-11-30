@@ -774,11 +774,11 @@ export default function DashboardOverviewPage() {
                   {/* Public Link + Copy Link */}
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
                     <Link
-                      href={`/biz/${businessSlug}`}
+                      href={`/${businessSlug}`}
                       target="_blank"
                       className="text-xs font-bold text-orange-400 hover:text-orange-300 hover:underline inline-flex items-center gap-1 font-mono drop-shadow-xs"
                     >
-                      <span>/biz/{businessSlug}</span>
+                      <span>/{businessSlug}</span>
                       <ExternalLink className="w-3 h-3 text-orange-400" />
                     </Link>
 
@@ -797,7 +797,7 @@ export default function DashboardOverviewPage() {
               {/* Action Buttons on Right */}
               <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 self-center sm:self-end flex-shrink-0">
                 <Link
-                  href={`/biz/${businessSlug}`}
+                  href={`/${businessSlug}`}
                   target="_blank"
                   className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 transition flex items-center gap-1.5 shadow-sm"
                 >
@@ -878,7 +878,7 @@ export default function DashboardOverviewPage() {
             <span>{saveSuccessMsg}</span>
           </div>
           <Link
-            href={`/biz/${businessSlug}`}
+            href={`/${businessSlug}`}
             target="_blank"
             className="text-xs text-emerald-800 underline font-semibold flex items-center gap-1"
           >

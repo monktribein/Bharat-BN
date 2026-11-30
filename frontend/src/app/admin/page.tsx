@@ -514,12 +514,12 @@ export default function AdminDashboardPage() {
                     >
                       <td className="py-3 px-4">
                         <a
-                          href={`https://bharatbn.com/biz/${claim.businessSlug || claim.businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                          href={`https://bharatbn.com/${claim.businessSlug || claim.businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => {
                             e.stopPropagation();
-                            window.open(`https://bharatbn.com/biz/${claim.businessSlug || claim.businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, '_blank', 'noopener,noreferrer');
+                            window.open(`https://bharatbn.com/${claim.businessSlug || claim.businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, '_blank', 'noopener,noreferrer');
                           }}
                           className="font-semibold text-slate-900 text-xs hover:text-[#F95700] hover:underline inline-flex items-center gap-1 group transition cursor-pointer"
                           title="Open live public business profile on bharatbn.com"

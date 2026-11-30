@@ -52,7 +52,7 @@ export const defaultStaticNotifications: Omit<AppNotification, 'isRead'>[] = [
     desc: 'Handcrafted Belgian truffles and corporate festive gift hampers added with same-day Mumbai delivery.',
     time: '3h ago',
     timestamp: Date.now() - 3 * 60 * 60 * 1000,
-    link: '/biz/choco-delights-confectionery-andheri-mumbai',
+    link: '/choco-delights-confectionery-andheri-mumbai',
     badgeLabel: 'Verified Business',
     actionText: 'View Catalog',
   },
@@ -97,7 +97,7 @@ export function getNotifications(): AppNotification[] {
         if (isVerified) {
           const profileSlug = session.slug || (isPerson ? 'ai' : 'apple-noida');
           const profileName = session.name || session.businessName || 'Your Account';
-          const profileLink = isPerson ? `/people/${profileSlug}` : `/biz/${profileSlug}`;
+          const profileLink = isPerson ? `/people/${profileSlug}` : `/${profileSlug}`;
 
           const approvalNotifId = `notif-verified-approved-${profileSlug}`;
           items.push({
@@ -136,7 +136,7 @@ export function getNotifications(): AppNotification[] {
                   desc: `Your business listing ${c.businessName || ''} is now verified and active with Engine 7 Pay-As-You-Rank™ visibility.`,
                   time: 'Recently',
                   timestamp: Date.now() - 1000 * 60 * 30,
-                  link: `/biz/${c.businessSlug || 'apple-noida'}`,
+                  link: `/${c.businessSlug || 'apple-noida'}`,
                   isRead: readSet.has(bizNotifId),
                   badgeLabel: 'Verified Business',
                   actionText: 'View Listing',

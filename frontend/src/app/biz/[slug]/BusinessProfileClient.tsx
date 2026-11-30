@@ -5,6 +5,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  FacebookFIcon,
+  InstagramIcon,
+  LinkedInIcon,
+  TwitterXIcon,
+  YouTubeIcon,
+} from '@/components/SocialIcons';
+import {
   MapPin,
   Phone,
   MessageCircle,
@@ -1236,6 +1243,73 @@ export default function BusinessProfileClient({
                   <span>Official Portal</span>
                 </a>
               </div>
+
+              {/* Business Social Media Handles (when available) */}
+              {business.socialLinks &&
+                Object.values(business.socialLinks).some(Boolean) && (
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-[#4d556b]">
+                      Official Socials
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {business.socialLinks.facebook && (
+                        <a
+                          href={business.socialLinks.facebook}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Facebook"
+                          className="w-7 h-7 rounded-lg bg-[#1877F2] text-white flex items-center justify-center hover:opacity-90 transition"
+                        >
+                          <FacebookFIcon className="w-3 h-3" />
+                        </a>
+                      )}
+                      {business.socialLinks.instagram && (
+                        <a
+                          href={business.socialLinks.instagram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Instagram"
+                          className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white flex items-center justify-center hover:opacity-90 transition"
+                        >
+                          <InstagramIcon className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {business.socialLinks.linkedin && (
+                        <a
+                          href={business.socialLinks.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="LinkedIn"
+                          className="w-7 h-7 rounded-lg bg-[#0A66C2] text-white flex items-center justify-center hover:opacity-90 transition"
+                        >
+                          <LinkedInIcon className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {business.socialLinks.youtube && (
+                        <a
+                          href={business.socialLinks.youtube}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="YouTube"
+                          className="w-7 h-7 rounded-lg bg-[#FF0000] text-white flex items-center justify-center hover:opacity-90 transition"
+                        >
+                          <YouTubeIcon className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {business.socialLinks.twitter && (
+                        <a
+                          href={business.socialLinks.twitter}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="X (Twitter)"
+                          className="w-7 h-7 rounded-lg bg-black text-white flex items-center justify-center hover:opacity-90 transition"
+                        >
+                          <TwitterXIcon className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
             </div>
 
             {/* CARD 2: Direct Priority Inquiry Form */}
