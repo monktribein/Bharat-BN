@@ -152,12 +152,22 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                 name: storeRecord.name || prev.name,
                 role: storeRecord.role || prev.role,
                 badge: storeRecord.badge || prev.badge,
-                location: storeRecord.location || prev.location,
-                quote: storeRecord.quote || prev.quote,
+                location: storeRecord.location !== undefined ? storeRecord.location : prev.location,
+                quote: storeRecord.quote !== undefined ? storeRecord.quote : prev.quote,
                 avatarUrl: isAi ? prev.avatarUrl : (storeRecord.avatarUrl || prev.avatarUrl),
                 coverUrl: isAi ? prev.coverUrl : (storeRecord.coverUrl || prev.coverUrl),
-                aboutText: storeRecord.aboutText || prev.aboutText,
-                website: storeRecord.website || prev.website,
+                aboutText: storeRecord.aboutText !== undefined ? storeRecord.aboutText : prev.aboutText,
+                website: storeRecord.website !== undefined ? storeRecord.website : prev.website,
+                socialLinks: storeRecord.socialLinks || prev.socialLinks,
+                educationList: Array.isArray(storeRecord.educationList) ? storeRecord.educationList : prev.educationList,
+                experienceList: Array.isArray(storeRecord.experienceList) ? storeRecord.experienceList : prev.experienceList,
+                achievementsList: Array.isArray(storeRecord.achievementsList) ? storeRecord.achievementsList : prev.achievementsList,
+                newsList: Array.isArray(storeRecord.newsList) ? storeRecord.newsList : prev.newsList,
+                gallery: Array.isArray(storeRecord.gallery) ? storeRecord.gallery : prev.gallery,
+                videoList: Array.isArray(storeRecord.videoList) ? storeRecord.videoList : prev.videoList,
+                updates: Array.isArray(storeRecord.updates) ? storeRecord.updates : prev.updates,
+                communityStoriesList: Array.isArray(storeRecord.communityStoriesList) ? storeRecord.communityStoriesList : prev.communityStoriesList,
+                featuredVideo: storeRecord.featuredVideo !== undefined ? storeRecord.featuredVideo : prev.featuredVideo,
               }));
             }
           }
@@ -321,33 +331,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
 
   const formattedFollowers = formatFollowerCount(followersCount);
 
-  // Default highlights fallback
-  const highlights = person.highlights && person.highlights.length > 0 ? person.highlights : [
-    {
-      key: 'neural-research',
-      icon: 'Sparkles',
-      title: 'Neural Architecture & Research',
-      description: 'Foundation models & hyperlocal reasoning',
-    },
-    {
-      key: 'core-platform',
-      icon: 'ShieldCheck',
-      title: 'Core Platform Intelligence',
-      description: 'Autonomous directory indexing & real-time trust',
-    },
-    {
-      key: 'ai-innovation',
-      icon: 'Zap',
-      title: 'BharatBN™ AI Innovation',
-      description: 'Programmatic hyperlocal SEO & search engines',
-    },
-    {
-      key: 'digital-sovereignty',
-      icon: 'Globe',
-      title: 'Digital Sovereignty',
-      description: 'Democratic listing & discovery tools for 63M+ MSMEs',
-    },
-  ];
+  const highlights = person.highlights && person.highlights.length > 0 ? person.highlights : [];
 
   return (
     <div className="min-h-screen bg-[#f8f9ff] text-[#0d1c2f] pb-16 font-sans">
@@ -533,7 +517,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
 
                 <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
                   <strong className="font-extrabold text-sm text-[#0d1c2f]">
-                    {person.postsCount || (person.updates?.length || 1)}
+                    {person.updates?.length ?? person.postsCount ?? 0}
                   </strong>
                   <span>Posts &amp; Updates</span>
                 </div>
@@ -598,7 +582,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   <span>Education</span>
                 </div>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">
-                  {person.educationList?.length || 1}
+                  {person.educationList?.length || 0}
                 </span>
               </a>
 
@@ -611,7 +595,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   <span>Experience</span>
                 </div>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">
-                  {person.experienceList?.length || 1}
+                  {person.experienceList?.length || 0}
                 </span>
               </a>
 
@@ -624,7 +608,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   <span>Achievements</span>
                 </div>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">
-                  {person.achievementsList?.length || 1}
+                  {person.achievementsList?.length || 0}
                 </span>
               </a>
 
@@ -637,7 +621,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   <span>News &amp; Media</span>
                 </div>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">
-                  {person.newsList?.length || 1}
+                  {person.newsList?.length || 0}
                 </span>
               </a>
 
@@ -663,7 +647,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   <span>Photo Gallery</span>
                 </div>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">
-                  {person.gallery?.length || 3}
+                  {person.gallery?.length || 0}
                 </span>
               </a>
 
@@ -676,7 +660,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   <span>Posts &amp; Updates</span>
                 </div>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">
-                  {person.updates?.length || 1}
+                  {person.updates?.length || 0}
                 </span>
               </a>
 
@@ -737,10 +721,11 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                 <h2 className="text-lg font-bold text-[#0d1c2f]">About {person.name}</h2>
               </div>
               <p className="text-sm text-slate-600 leading-relaxed">
-                {person.aboutText}
+                {person.aboutText || <span className="text-slate-400 italic">No bio added yet.</span>}
               </p>
 
               {/* 4 Feature Highlights Grid */}
+              {highlights.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 pt-2">
                 {highlights.map((h, idx) => (
                   <div
@@ -757,6 +742,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   </div>
                 ))}
               </div>
+              )}
             </section>
 
             {/* Section 2: Education & Academic Qualifications */}
@@ -767,21 +753,12 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-5 bg-[#006c4a] rounded-full inline-block" />
                 <h2 className="text-lg font-bold text-[#0d1c2f]">
-                  Education &amp; Academic Qualifications ({person.educationList?.length || 1})
+                  Education &amp; Academic Qualifications ({person.educationList?.length || 0})
                 </h2>
               </div>
 
-              {(person.educationList && person.educationList.length > 0
-                ? person.educationList
-                : [
-                    {
-                      id: 'edu-1',
-                      degree: 'B.E. / B.Tech — Computer Science',
-                      institution: 'Autonomous Systems & Distributed Computing',
-                      year: '2020 — 2024',
-                    },
-                  ]
-              ).map((edu) => (
+              {person.educationList && person.educationList.length > 0 ? (
+                person.educationList.map((edu) => (
                 <div
                   key={edu.id}
                   className="p-4 rounded-xl bg-[#f8f9ff] border border-slate-200 flex items-center justify-between gap-4"
@@ -801,7 +778,10 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                     </span>
                   )}
                 </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 italic">No education details added yet.</p>
+              )}
             </section>
 
             {/* Section 3: Professional & Career Experience */}
@@ -812,21 +792,12 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-5 bg-[#c2410c] rounded-full inline-block" />
                 <h2 className="text-lg font-bold text-[#0d1c2f]">
-                  Professional &amp; Career Experience ({person.experienceList?.length || 1})
+                  Professional &amp; Career Experience ({person.experienceList?.length || 0})
                 </h2>
               </div>
 
-              {(person.experienceList && person.experienceList.length > 0
-                ? person.experienceList
-                : [
-                    {
-                      id: 'exp-1',
-                      role: 'AI Speaker • Representative',
-                      organization: 'National Enterprise AI & Digital Public Infrastructure',
-                      period: '2024',
-                    },
-                  ]
-              ).map((exp) => (
+              {person.experienceList && person.experienceList.length > 0 ? (
+                person.experienceList.map((exp) => (
                 <div
                   key={exp.id}
                   className="p-4 rounded-xl bg-[#f8f9ff] border border-slate-200 flex items-center justify-between gap-4"
@@ -846,7 +817,10 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                     </span>
                   )}
                 </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 italic">No professional experience added yet.</p>
+              )}
             </section>
 
             {/* Section 4: Key Achievements & Recognitions */}
@@ -857,21 +831,12 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-5 bg-[#006c4a] rounded-full inline-block" />
                 <h2 className="text-lg font-bold text-[#0d1c2f]">
-                  Key Achievements &amp; Recognitions ({person.achievementsList?.length || 1})
+                  Key Achievements &amp; Recognitions ({person.achievementsList?.length || 0})
                 </h2>
               </div>
 
-              {(person.achievementsList && person.achievementsList.length > 0
-                ? person.achievementsList
-                : [
-                    {
-                      id: 'ach-1',
-                      title: 'Best Speaker Award',
-                      organization: 'Conferred by Narendra Modi @ National Digital Innovation Summit',
-                      year: '2024',
-                    },
-                  ]
-              ).map((ach) => (
+              {person.achievementsList && person.achievementsList.length > 0 ? (
+                person.achievementsList.map((ach) => (
                 <div
                   key={ach.id}
                   className="p-4 rounded-xl bg-[#f8f9ff] border border-slate-200 flex items-center justify-between gap-4"
@@ -891,7 +856,10 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                     </span>
                   )}
                 </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 italic">No achievements added yet.</p>
+              )}
             </section>
 
             {/* Section 5: News & Media Coverage */}
@@ -902,22 +870,12 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-5 bg-[#c2410c] rounded-full inline-block" />
                 <h2 className="text-lg font-bold text-[#0d1c2f]">
-                  News &amp; Media Coverage ({person.newsList?.length || 1})
+                  News &amp; Media Coverage ({person.newsList?.length || 0})
                 </h2>
               </div>
 
-              {(person.newsList && person.newsList.length > 0
-                ? person.newsList
-                : [
-                    {
-                      id: 'news-1',
-                      title: 'AI Speaker Media — Transforming Hyperlocal Commerce',
-                      source: 'ECONOMIC TIMES',
-                      date: 'Today',
-                      description: 'Coverage on autonomous omnichannel business indexing and sovereign digital infrastructure across India.',
-                    },
-                  ]
-              ).map((item) => (
+              {person.newsList && person.newsList.length > 0 ? (
+                person.newsList.map((item) => (
                 <div
                   key={item.id}
                   className="p-5 rounded-xl bg-[#f8f9ff] border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
@@ -946,7 +904,10 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                     <ExternalLink className="w-3 h-3 text-slate-400" />
                   </a>
                 </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 italic">No news or media coverage added yet.</p>
+              )}
             </section>
 
             {/* Section 6: Personal Video & Gallery */}
@@ -959,31 +920,27 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                 <h2 className="text-lg font-bold text-[#0d1c2f]">Personal Video &amp; Gallery</h2>
               </div>
 
-              {/* 7:5 Video Player Grid */}
+              {person.featuredVideo || (person.videoList && person.videoList.length > 0) ? (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* Main Featured Video Player (7 Cols) */}
+                {person.featuredVideo && (
                 <div
                   onClick={() => {
                     setActiveVideo({
-                      title: person.featuredVideo?.title || 'The AI Revolution in Indian Hyperlocal Commerce',
-                      subtitle: person.featuredVideo?.subtitle || 'BharatBN Autonomous Intelligence Keynote',
-                      url: person.featuredVideo?.videoUrl || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                      title: person.featuredVideo?.title || 'Featured Video',
+                      subtitle: person.featuredVideo?.subtitle || '',
+                      url: person.featuredVideo?.videoUrl || '',
                     });
                     setIsVideoModalOpen(true);
                   }}
                   className="lg:col-span-7 relative rounded-xl overflow-hidden aspect-video group cursor-pointer shadow-sm bg-slate-900"
                 >
                   <img
-                    src={person.featuredVideo?.thumbnailUrl || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80'}
+                    src={person.featuredVideo?.thumbnailUrl || '/people/default-cover.svg'}
                     alt={person.featuredVideo?.title || 'Video'}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20" />
-
-                  {/* Top Badge: Duration */}
-                  <div className="absolute top-3 right-3 px-2 py-0.5 rounded bg-black/60 text-white text-[10px] font-mono font-bold backdrop-blur-sm">
-                    42 Mins, and 11 Secs
-                  </div>
 
                   {/* Play Button & Title */}
                   <div className="absolute bottom-3 left-3 right-3 flex items-center gap-3">
@@ -992,42 +949,26 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                     </div>
                     <div className="min-w-0 text-white">
                       <h4 className="font-bold text-xs sm:text-sm truncate drop-shadow-sm">
-                        {person.featuredVideo?.title || 'The AI Revolution in Indian Hyperlocal Commerce'}
+                        {person.featuredVideo?.title}
                       </h4>
+                      {person.featuredVideo?.subtitle && (
                       <p className="text-[11px] text-slate-200 truncate">
-                        {person.featuredVideo?.subtitle || 'BharatBN Autonomous Intelligence Keynote'}
+                        {person.featuredVideo.subtitle}
                       </p>
+                      )}
                     </div>
                   </div>
                 </div>
+                )}
 
                 {/* Playlist (5 Cols) */}
-                <div className="lg:col-span-5 flex flex-col gap-3">
+                {person.videoList && person.videoList.length > 0 && (
+                <div className={`${person.featuredVideo ? 'lg:col-span-5' : 'lg:col-span-12'} flex flex-col gap-3`}>
                   <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                    Video Playlist (2)
+                    Video Playlist ({person.videoList.length})
                   </div>
 
-                  {(person.videoList && person.videoList.length > 0
-                    ? person.videoList
-                    : [
-                        {
-                          id: 'v-1',
-                          title: 'The AI Revolution in Indian Hyperlocal Commerce',
-                          subtitle: 'Keynote Hall 2024',
-                          videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                          thumbnailUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=80',
-                          duration: '11:42',
-                        },
-                        {
-                          id: 'v-2',
-                          title: 'Autonomous Directory Indexing & Trust',
-                          subtitle: 'Architecture Deep Dive',
-                          videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                          thumbnailUrl: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=400&q=80',
-                          duration: '08:15',
-                        },
-                      ]
-                  ).map((v) => (
+                  {person.videoList.map((v) => (
                     <div
                       key={v.id}
                       onClick={() => {
@@ -1053,7 +994,11 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                     </div>
                   ))}
                 </div>
+                )}
               </div>
+              ) : (
+                <p className="text-xs text-slate-400 italic">No videos added yet.</p>
+              )}
             </section>
 
             {/* Section 7: Photo Gallery */}
@@ -1064,29 +1009,13 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-5 bg-[#006c4a] rounded-full inline-block" />
                 <h2 className="text-lg font-bold text-[#0d1c2f]">
-                  Photo Gallery ({person.gallery?.length || 3})
+                  Photo Gallery ({person.gallery?.length || 0})
                 </h2>
               </div>
 
-              {/* 3-Column Photo Grid */}
+              {person.gallery && person.gallery.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {(person.gallery && person.gallery.length > 0
-                  ? person.gallery
-                  : [
-                      {
-                        url: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80',
-                        caption: 'National Innovation Summit Keynote',
-                      },
-                      {
-                        url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
-                        caption: 'AI Systems Whiteboard Session',
-                      },
-                      {
-                        url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80',
-                        caption: 'Digital India Award Ceremony',
-                      },
-                    ]
-                ).map((photo, pIdx) => (
+                {person.gallery.map((photo, pIdx) => (
                   <div
                     key={pIdx}
                     onClick={() => setSelectedPhoto(photo)}
@@ -1105,6 +1034,9 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   </div>
                 ))}
               </div>
+              ) : (
+                <p className="text-xs text-slate-400 italic">No photos added yet.</p>
+              )}
             </section>
 
             {/* Section 8: Posts & Updates */}
@@ -1115,26 +1047,12 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
               <div className="flex items-center gap-2.5">
                 <span className="w-1.5 h-5 bg-[#c2410c] rounded-full inline-block" />
                 <h2 className="text-lg font-bold text-[#0d1c2f]">
-                  Posts &amp; Updates ({person.updates?.length || 1})
+                  Posts &amp; Updates ({person.updates?.length || 0})
                 </h2>
               </div>
 
-              {(person.updates && person.updates.length > 0
-                ? person.updates
-                : [
-                    {
-                      id: 'post-1',
-                      type: 'Posts' as const,
-                      title: 'Introducing Next-Gen Autonomous AI Cataloging for BharatBN',
-                      description: 'Hyperlocal discovery across 63 million MSMEs with real-time audit protocols and verified ranking.',
-                      date: '2 hours ago',
-                      imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80',
-                      likes: 42,
-                      comments: 12,
-                      shares: 8,
-                    },
-                  ]
-              ).map((post) => (
+              {person.updates && person.updates.length > 0 ? (
+                person.updates.map((post) => (
                 <div
                   key={post.id}
                   className="p-5 rounded-xl bg-[#f8f9ff] border border-slate-200 space-y-3"
@@ -1142,7 +1060,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <img
-                        src={person.avatarUrl}
+                        src={person.avatarUrl || '/people/default-avatar.svg'}
                         alt={person.name}
                         className="w-9 h-9 rounded-full object-cover border border-slate-200"
                       />
@@ -1196,7 +1114,10 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                     </button>
                   </div>
                 </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 italic">No posts or updates yet.</p>
+              )}
             </section>
 
             {/* Section 9: Community Stories */}
@@ -1209,25 +1130,8 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                 <h2 className="text-lg font-bold text-[#0d1c2f]">Community Stories &amp; Testimonials</h2>
               </div>
 
-              {(person.communityStoriesList && person.communityStoriesList.length > 0
-                ? person.communityStoriesList
-                : [
-                    {
-                      id: 'story-1',
-                      author: 'Dr. Arvind K.',
-                      role: 'Director, Dental Super Speciality',
-                      content: 'The AI verification pipeline provided by BharatBN has significantly improved patient acquisition and verified booking credibility.',
-                      date: 'Nov 2026',
-                    },
-                    {
-                      id: 'story-2',
-                      author: 'Suresh Mehta',
-                      role: 'Founder, Precision Machine Works',
-                      content: 'Sovereign discovery protocols ensure that genuine domestic MSMEs gain priority ranking without ransom paywalls.',
-                      date: 'Nov 2026',
-                    },
-                  ]
-              ).map((story) => (
+              {person.communityStoriesList && person.communityStoriesList.length > 0 ? (
+                person.communityStoriesList.map((story) => (
                 <div
                   key={story.id}
                   className="p-4 rounded-xl bg-[#f8f9ff] border border-slate-200 space-y-2"
@@ -1242,7 +1146,10 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                     <span className="text-slate-400 text-[11px]">{story.date}</span>
                   </div>
                 </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 italic">No community stories yet.</p>
+              )}
             </section>
 
             {/* Section 10: Official Channels */}
@@ -1255,6 +1162,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                 <h2 className="text-lg font-bold text-[#0d1c2f]">Official Channels</h2>
               </div>
 
+              {person.website || person.socialLinks?.twitter || person.socialLinks?.linkedin || person.socialLinks?.youtube ? (
               <div className="flex flex-wrap gap-3">
                 {person.website && (
                   <a
@@ -1302,6 +1210,9 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                   </a>
                 )}
               </div>
+              ) : (
+                <p className="text-xs text-slate-400 italic">No official channels linked yet.</p>
+              )}
             </section>
           </div>
         </div>

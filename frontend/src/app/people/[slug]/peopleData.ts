@@ -85,7 +85,7 @@ export interface PersonProfile {
   experienceList?: ExperienceItem[];
   achievementsList?: AchievementItem[];
   newsList?: NewsItem[];
-  featuredVideo: {
+  featuredVideo?: {
     title: string;
     subtitle: string;
     thumbnailUrl: string;
@@ -1189,36 +1189,31 @@ export function createDefaultProfileForSlug(slug: string): PersonProfile {
     id: `BBN-PPL-${(slug || 'USER').toUpperCase()}`,
     name: cleanName,
     slug,
-    role: 'Creator & Voice of Bharat',
+    role: 'Creator & Public Voice',
     badge: 'Creator',
     location: 'India',
-    quote: 'Building a stronger connected community across India.',
-    avatarUrl: '',
-    coverUrl: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1600&q=80',
+    quote: '',
+    avatarUrl: '/people/default-avatar.svg',
+    coverUrl: '/people/default-cover.svg',
     followersCount: 0,
     followingCount: 0,
     postsCount: 0,
-    viewsCount: '100+',
+    viewsCount: '0',
     isVerified: false,
     website: '',
     socialLinks: {},
-    aboutText: `${cleanName} is a verified profile on BharatBN™ People Network.`,
+    aboutText: '',
     highlights: [],
     educationList: [],
     experienceList: [],
     achievementsList: [],
     newsList: [],
-    featuredVideo: {
-      title: 'Welcome to BharatBN™ People Network',
-      subtitle: 'Connecting India\'s leaders, creators, and entrepreneurs',
-      thumbnailUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80',
-    },
     videoList: [],
     updates: [],
     gallery: [],
     communityStoriesCount: 0,
     communityStoriesList: [],
-    likesCount: 1,
+    likesCount: 0,
     dislikesCount: 0,
   };
 }
