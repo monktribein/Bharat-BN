@@ -981,15 +981,19 @@ export function findBusinessBySlug(slug: string): BusinessProfile | null {
     return businessDatabase[cleanSlug];
   }
 
-  // 2. Real WordPress Migrated Businesses Match across all listings
-  const migrated = realMigratedBusinesses.find(
-    (b) =>
-      b.slug === cleanSlug ||
-      cleanSlug.includes(b.slug) ||
-      (b.slug.length > 5 && b.slug.includes(cleanSlug)) ||
-      b.id.toLowerCase() === cleanSlug ||
-      (b.wpId && String(b.wpId) === cleanSlug)
-  );
+  // 2. Real WordPress Migrated Businesses Match (Exact match first, then fuzzy)
+  const migrated =
+    realMigratedBusinesses.find(
+      (b) =>
+        b.slug === cleanSlug ||
+        b.id.toLowerCase() === cleanSlug ||
+        (b.wpId && String(b.wpId) === cleanSlug)
+    ) ||
+    realMigratedBusinesses.find(
+      (b) =>
+        cleanSlug.includes(b.slug) ||
+        (b.slug.length > 5 && b.slug.includes(cleanSlug))
+    );
   if (migrated) {
     const isOriginal = Boolean(migrated.image && (migrated.image.includes('/wp-uploads/') || migrated.image.startsWith('/biz/') || migrated.image.includes('globalbn.com')));
     const bizImage = isOriginal ? migrated.image : '';
@@ -1033,7 +1037,12 @@ export function findBusinessBySlug(slug: string): BusinessProfile | null {
       rating: Number(migrated.rating || 4.9),
       reviewsCount: migrated.reviewsCount || 24,
       gallery:
-        isOriginal && bizImage
+        Array.isArray(mAny.gallery) && mAny.gallery.length > 0
+          ? mAny.gallery.map((url: string, idx: number) => ({
+              url,
+              caption: `${migrated.name} — Photo ${idx + 1}`,
+            }))
+          : isOriginal && bizImage
           ? [
               {
                 url: bizImage,

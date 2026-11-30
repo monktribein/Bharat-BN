@@ -34,7 +34,11 @@
     "memberSince": "12 Mar 2026",
     "establishedYear": 2026,
     "isVerified": true,
-    "isClaimed": true
+    "isClaimed": true,
+    "gallery": [
+      "/biz/bharrat-aeroplane.png",
+      "/wp-uploads/2026/03/Bharrat-Aeroplane-Restaurant.png"
+    ]
   },
   {
     "id": "WP-88033",
@@ -81,7 +85,11 @@
       "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
       "instagram": "https://www.instagram.com/dr_sweta_gupta/",
       "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
-    }
+    },
+    "gallery": [
+      "/biz/dr-sweta-gupta.png",
+      "/wp-uploads/2025/07/best-ivf-doctor-in-noida-1.png"
+    ]
   },
   {
     "id": "WP-88019",
@@ -116,7 +124,11 @@
     "memberSince": "12 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": true
+    "isClaimed": true,
+    "gallery": [
+      "/biz/nktech-ai-seo.png",
+      "/wp-uploads/2025/07/best-ai-seo-agency-in-india.png"
+    ]
   },
   {
     "id": "WP-87923",
@@ -148,7 +160,11 @@
     "memberSince": "05 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": true
+    "isClaimed": true,
+    "gallery": [
+      "/biz/dr-sanjay-gupta.png",
+      "/wp-uploads/2025/07/best-robotic-knee-replacement-surgeon-in-Noida.png"
+    ]
   },
   {
     "id": "WP-87913",
@@ -184,7 +200,11 @@
     "memberSince": "26 Jun 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": true
+    "isClaimed": true,
+    "gallery": [
+      "/biz/bhagwati-yarn-panipat.webp",
+      "/wp-uploads/2025/06/Cotton-Polyester-Yarn-Exporters-in-Panipat.webp"
+    ]
   },
   {
     "id": "WP-90823",
@@ -270,7 +290,14 @@
     "memberSince": "29 Oct 2026",
     "establishedYear": 2026,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2026/10/b2b-craft-sourcing.jpg",
+      "/wp-uploads/2026/10/embroidered-bags.jpg",
+      "/wp-uploads/2026/10/empowering-women-artisans.jpg",
+      "/wp-uploads/2026/10/handamde-saree.jpg",
+      "/wp-uploads/2026/10/indian-handmade-craftsmanship.jpg"
+    ]
   },
   {
     "id": "WP-90772",
@@ -439,7 +466,11 @@
     "memberSince": "26 Sep 2026",
     "establishedYear": 2026,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2026/09/Harmoniy-Hospital-BG.jpg",
+      "/wp-uploads/2026/09/DSC_6998-scaled-1.jpg"
+    ]
   },
   {
     "id": "WP-90746",
@@ -633,7 +664,14 @@
     "memberSince": "16 Jul 2026",
     "establishedYear": 2026,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2026/07/ayurvedic-supplements.jpg",
+      "/wp-uploads/2026/07/bulk-grocery-supplier.jpg",
+      "/wp-uploads/2026/07/gluten-free-millets.jpg",
+      "/wp-uploads/2026/07/organic-food-grocery.jpg",
+      "/wp-uploads/2026/07/organic-grocery-shopping.jpg"
+    ]
   },
   {
     "id": "WP-90216",
@@ -704,7 +742,12 @@
     "memberSince": "26 Jun 2026",
     "establishedYear": 2026,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2026/06/neuro1.webp",
+      "/wp-uploads/2026/06/pharma2.jpg",
+      "/wp-uploads/2026/06/Somacare.jpg"
+    ]
   },
   {
     "id": "WP-90129",
@@ -1782,7 +1825,11 @@
     "socials": {
       "facebook": "https://www.facebook.com/stoneandoak26",
       "instagram": "https://www.instagram.com/stoneandoak4/"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2026/02/Stone-Oak-Slider.jpeg",
+      "/wp-uploads/2026/02/Stone-and-oak-logo.png"
+    ]
   },
   {
     "id": "WP-88606",
@@ -1818,7 +1865,11 @@
     "memberSince": "16 Dec 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/12/painless-prp-treatment.jpg",
+      "/wp-uploads/2025/12/hydrafacial-treatment.jpg"
+    ]
   },
   {
     "id": "WP-88600",
@@ -2335,7 +2386,11 @@
     "memberSince": "03 Dec 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/12/corporate-videos-production.jpg",
+      "/wp-uploads/2025/12/culture-video-production.jpg"
+    ]
   },
   {
     "id": "WP-88566",
@@ -2474,7 +2529,13 @@
     "memberSince": "02 Dec 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/12/Raheja-solar-1.png",
+      "/wp-uploads/2025/12/agraj-solar-dehydrated.webp",
+      "/wp-uploads/2025/12/agraj-solar-dehydrated-process.webp",
+      "/wp-uploads/2025/12/agraj-solar-dryer.webp"
+    ]
   },
   {
     "id": "WP-88554",
@@ -2512,7 +2573,14 @@
     "memberSince": "02 Dec 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/12/aerospace-printing-industry.png",
+      "/wp-uploads/2025/12/architecture-industry.png",
+      "/wp-uploads/2025/12/automobile-car-parts.png",
+      "/wp-uploads/2025/12/bag-belt-product.png",
+      "/wp-uploads/2025/12/dinosaur.png"
+    ]
   },
   {
     "id": "WP-88547",
@@ -2618,7 +2686,14 @@
     "memberSince": "22 Nov 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/11/f546de75-ac35-4e88-9ab1-50e78e459f94.jpeg",
+      "/wp-uploads/2025/11/WhatsApp-Image-2025-11-11-at-3.45.32-PM.jpeg",
+      "/wp-uploads/2025/11/WhatsApp-Image-2025-07-10-at-4.27.30-PM-1-scaled.jpeg",
+      "/wp-uploads/2025/11/WhatsApp-Image-2025-07-10-at-4.33.25-PM-scaled.jpeg",
+      "/wp-uploads/2025/11/WhatsApp-Image-2025-07-10-at-4.33.25-PM-1-scaled.jpeg"
+    ]
   },
   {
     "id": "WP-88537",
@@ -2984,7 +3059,11 @@
     "memberSince": "09 Oct 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/10/400.jpg",
+      "/wp-uploads/2025/12/Untitled-design-2.png"
+    ]
   },
   {
     "id": "WP-88505",
@@ -3099,7 +3178,11 @@
       "linkedin": "https://www.linkedin.com/company/hawahawai/",
       "youtube": "https://www.youtube.com/@hawahawaisocial",
       "twitter": "https://twitter.com/hawahawaisocial"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/09/banquet-hall-near-Golf-Links-1.jpg",
+      "/wp-uploads/2025/09/party-venue-near-govindpuram-Hawa-Hawai.webp"
+    ]
   },
   {
     "id": "WP-88486",
@@ -3144,7 +3227,12 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/09/Marriage-halls-in-ghaziabad-with-price.png",
+      "/wp-uploads/2025/09/Banquet-halls-IMG-1.jpg",
+      "/wp-uploads/2025/09/HMR-banquet-hall-JPG-File-1-1.jpg-1.jpg"
+    ]
   },
   {
     "id": "WP-88476",
@@ -3257,7 +3345,12 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/09/Ghaziabad-hotel-room-price.png",
+      "/wp-uploads/2025/09/HMR-IMG-bedroom1-1.jpg",
+      "/wp-uploads/2025/09/HMR-IMG-HOTEL2.jpg"
+    ]
   },
   {
     "id": "WP-88463",
@@ -3404,7 +3497,12 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/09/Hotels-in-raj-nagar-ghaziabad-1.png",
+      "/wp-uploads/2025/09/deluxe-room.jpg",
+      "/wp-uploads/2025/09/HMR-IMG-HOTEL1-1.jpg"
+    ]
   },
   {
     "id": "WP-88439",
@@ -3450,7 +3548,12 @@
       "instagram": "https://www.instagram.com/theleaflandscape/",
       "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
       "twitter": "https://x.com/landscape_leaf"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/09/Leaf-Vertical-Gardening.jpg",
+      "/wp-uploads/2025/09/Vertical-Garden-Leaf.jpg",
+      "/wp-uploads/2025/09/preserved-moss-1-leaf.jpeg"
+    ]
   },
   {
     "id": "WP-88434",
@@ -3522,7 +3625,12 @@
     "memberSince": "01 Sep 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/09/Detective-Agency-in-Delhi-NCR-1.png",
+      "/wp-uploads/2025/09/Detective-Agency-in-Delh-NCR-1-1.jpg",
+      "/wp-uploads/2025/09/Lady-detective-in-India.jpg"
+    ]
   },
   {
     "id": "WP-88424",
@@ -3627,7 +3735,12 @@
     "memberSince": "30 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/08/Indian-Lady-Detective-Logo-2.png",
+      "/wp-uploads/2025/08/Lady-detective-in-India-4.jpg",
+      "/wp-uploads/2025/08/lady-detective-in-India-2-1.jpg"
+    ]
   },
   {
     "id": "WP-88404",
@@ -3732,7 +3845,12 @@
     "memberSince": "26 Aug 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/08/Pre-Matrimonial-Detective-Agency-In-Delhi-NCR-2.jpg",
+      "/wp-uploads/2025/08/pre-matrimonial-detective-agency-in-delhi-ncr-1-1.jpg",
+      "/wp-uploads/2025/08/Pre-matrimonial-detective-agency-in-delhi-ncr2-1.jpg"
+    ]
   },
   {
     "id": "WP-88381",
@@ -3778,7 +3896,12 @@
       "instagram": "https://www.instagram.com/theleaflandscape/",
       "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
       "twitter": "https://x.com/landscape_leaf"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/08/Leaf-Natural-moss-provider-4.jpeg",
+      "/wp-uploads/2025/08/preserved-moss-wall-leaf-1.jpg",
+      "/wp-uploads/2025/08/Leaf-Logo-6.png"
+    ]
   },
   {
     "id": "WP-88374",
@@ -3824,7 +3947,12 @@
       "instagram": "https://www.instagram.com/theleaflandscape/",
       "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
       "twitter": "https://x.com/landscape_leaf"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/08/Leaf-natural-preserved-moss-3.jpeg",
+      "/wp-uploads/2025/08/preserved-moss-leaf-2.jpg",
+      "/wp-uploads/2025/08/preserved-moss-1-leaf.jpeg"
+    ]
   },
   {
     "id": "WP-88364",
@@ -3913,7 +4041,12 @@
       "instagram": "https://www.instagram.com/theleaflandscape/",
       "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
       "twitter": "https://x.com/landscape_leaf"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/08/Leaf-natural-preserved-moss-2.jpeg",
+      "/wp-uploads/2025/08/Moss-Provider-Leaf-1.jpg",
+      "/wp-uploads/2025/08/preserved-moss-leaf-1.jpg"
+    ]
   },
   {
     "id": "WP-88350",
@@ -3991,7 +4124,12 @@
       "instagram": "https://www.instagram.com/theleaflandscape/",
       "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
       "twitter": "https://x.com/landscape_leaf"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/08/Leaf-Logo-5.png",
+      "/wp-uploads/2025/08/Vertical-Garden-Leaf-1.jpg",
+      "/wp-uploads/2025/08/Leaf-Vertical-Gardening-2.jpg"
+    ]
   },
   {
     "id": "WP-88335",
@@ -4037,7 +4175,11 @@
       "instagram": "https://www.instagram.com/theleaflandscape/",
       "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
       "twitter": "https://x.com/landscape_leaf"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/08/leaf-natural-moss-provider-2-3.jpeg",
+      "/wp-uploads/2025/08/Leaf-Img-1.jpeg"
+    ]
   },
   {
     "id": "WP-88330",
@@ -4147,7 +4289,12 @@
       "instagram": "https://www.instagram.com/theleaflandscape/",
       "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
       "twitter": "https://x.com/landscape_leaf"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/08/green-wall-leaf-1.jpg",
+      "/wp-uploads/2025/08/Leaf-Vertical-Gardening-1.jpg",
+      "/wp-uploads/2025/08/Leaf-Logo-4.png"
+    ]
   },
   {
     "id": "WP-88310",
@@ -4193,7 +4340,11 @@
       "instagram": "https://www.instagram.com/hawahawaisocial/",
       "youtube": "https://www.youtube.com/@hawahawaisocial",
       "twitter": "https://twitter.com/hawahawaisocial"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/08/Party-Venue.jpg",
+      "/wp-uploads/2025/08/Party-Venue-1.jpg"
+    ]
   },
   {
     "id": "WP-88304",
@@ -4239,7 +4390,12 @@
       "instagram": "https://www.instagram.com/theleaflandscape/",
       "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
       "twitter": "https://x.com/landscape_leaf"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/08/leaf-natural-moss-provider-2-2.jpeg",
+      "/wp-uploads/2025/08/Leaf-Natural-moss-provider-3.jpeg",
+      "/wp-uploads/2025/08/Leaf-Logo-3.png"
+    ]
   },
   {
     "id": "WP-88287",
@@ -4285,7 +4441,11 @@
       "instagram": "https://www.instagram.com/theleaflandscape/",
       "linkedin": "https://www.linkedin.com/company/theleaflandscape/",
       "twitter": "https://x.com/landscape_leaf"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/08/Leaf-natural-preserved-moss-1.jpeg",
+      "/wp-uploads/2025/08/Leaf-Logo-1.png"
+    ]
   },
   {
     "id": "WP-88282",
@@ -4591,7 +4751,11 @@
       "facebook": "https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/",
       "instagram": "https://www.instagram.com/dr_sweta_gupta/",
       "linkedin": "https://www.linkedin.com/in/dr-sweta-gupta-08185346/"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/07/Best-IVF-Doctor-in-Noida-Dr.-Sweta-Gupta.png",
+      "/wp-uploads/2025/07/Best-IVF-Doctor-in-Noida-Dr.-Sweta-Gupta-1.png"
+    ]
   },
   {
     "id": "WP-88227",
@@ -4636,7 +4800,12 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/07/BEST-BANQUET-HALLS-IN-KAVI-NAGAR-GHAZIABAD-1.png",
+      "/wp-uploads/2025/07/Banquet-halls-IMG-1-1-1.jpg",
+      "/wp-uploads/2025/07/Banquet-halls-IMG-4.jpg"
+    ]
   },
   {
     "id": "WP-88219",
@@ -4775,7 +4944,12 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/07/Best-Hotels-in-Ghaziabad-2.png",
+      "/wp-uploads/2025/07/HMR-Grid-2.png",
+      "/wp-uploads/2025/07/Banquet-halls-IMG-3.jpg"
+    ]
   },
   {
     "id": "WP-88182",
@@ -4867,7 +5041,12 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/07/Banquet-halls-in-ghaziabad-1.png",
+      "/wp-uploads/2025/07/Banquet-halls-IMG-1.jpg",
+      "/wp-uploads/2025/07/banquet-hall-IMG-@-2.jpg"
+    ]
   },
   {
     "id": "WP-88167",
@@ -4991,7 +5170,12 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/07/Hotel-in-Kavi-Nagar-Ghaziabad-2.png",
+      "/wp-uploads/2025/07/deluxe-room-1.jpg",
+      "/wp-uploads/2025/07/HMR-IMG-hotel-2.png"
+    ]
   },
   {
     "id": "WP-88141",
@@ -5036,7 +5220,12 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/07/Hotels-in-raj-nagar-ghaziabad-1.png",
+      "/wp-uploads/2025/07/HMR-IMG-hotel-1.png",
+      "/wp-uploads/2025/07/HMR-IMG-bedroom1-7.jpg"
+    ]
   },
   {
     "id": "WP-88125",
@@ -5128,7 +5317,12 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/07/Ghaziabad-hotel-room-price-1.png",
+      "/wp-uploads/2025/07/HMR-IMG-bedroom-4.jpg",
+      "/wp-uploads/2025/07/HMR-IMG-bedroom1-6.jpg"
+    ]
   },
   {
     "id": "WP-88095",
@@ -5220,7 +5414,11 @@
       "facebook": "https://www.facebook.com/people/Hotel-Maiden-Residency/61557813678875/",
       "instagram": "https://www.instagram.com/maidenresidency/",
       "youtube": "https://www.youtube.com/@hotelmaidenresidency"
-    }
+    },
+    "gallery": [
+      "/wp-uploads/2025/07/Marriage-Halls-in-Ghaziabad-with-Price-1.png",
+      "/wp-uploads/2025/07/maxres2.jpg"
+    ]
   },
   {
     "id": "WP-88073",
@@ -5924,7 +6122,11 @@
     "memberSince": "25 Nov 2024",
     "establishedYear": 2024,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2024/11/Sweet-tooth-New-Logo-1.jpg",
+      "/wp-uploads/2024/11/Sweet-tooth-New-Logo.jpg"
+    ]
   },
   {
     "id": "WP-86885",
@@ -6965,7 +7167,12 @@
     "memberSince": "28 Nov 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/11/EMR-1.jpg",
+      "/wp-uploads/2023/11/EMR-2.jpg",
+      "/wp-uploads/2023/11/EMR.jpg"
+    ]
   },
   {
     "id": "WP-81000",
@@ -7043,7 +7250,11 @@
     "memberSince": "28 Nov 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/11/MocDoc-12.png",
+      "/wp-uploads/2023/11/MocDoc-123.png"
+    ]
   },
   {
     "id": "WP-80992",
@@ -7123,7 +7334,13 @@
     "memberSince": "28 Nov 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/11/CMS-1.png",
+      "/wp-uploads/2023/11/CMS-2.png",
+      "/wp-uploads/2023/11/CMS-3.png",
+      "/wp-uploads/2023/11/CMS-4.png"
+    ]
   },
   {
     "id": "WP-80984",
@@ -7163,7 +7380,12 @@
     "memberSince": "28 Nov 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/11/LIMS-1.png",
+      "/wp-uploads/2023/11/LIMS-2.png",
+      "/wp-uploads/2023/11/LIMS-3.png"
+    ]
   },
   {
     "id": "WP-80979",
@@ -7203,7 +7425,13 @@
     "memberSince": "28 Nov 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/11/HMS-1.jpg",
+      "/wp-uploads/2023/11/HMS-2.jpg",
+      "/wp-uploads/2023/11/HMS-3.jpg",
+      "/wp-uploads/2023/11/HMS-4.jpg"
+    ]
   },
   {
     "id": "WP-80887",
@@ -7238,7 +7466,11 @@
     "memberSince": "24 Nov 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/11/WhatsApp-Image-2023-11-22-at-12.49.24-1024x1024-2dR3Bl.jpeg",
+      "/wp-uploads/2023/11/WhatsApp-Image-2023-11-22-at-12.49.24-1024x1024-1.jpeg"
+    ]
   },
   {
     "id": "WP-80885",
@@ -7776,7 +8008,12 @@
     "memberSince": "01 Nov 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/11/hair-removal-in-gurgaon.jpg.webp",
+      "/wp-uploads/2023/11/WhatsApp-Image-2023-10-23-at-11.37.45-AM.jpeg",
+      "/wp-uploads/2023/11/WhatsApp-Image-2023-10-19-at-4.10.33-PM.jpeg"
+    ]
   },
   {
     "id": "WP-80355",
@@ -7983,7 +8220,11 @@
     "memberSince": "12 Oct 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/10/RED-2.jpg",
+      "/wp-uploads/2023/10/modern-equipped-computer-lab-scaled-1.webp"
+    ]
   },
   {
     "id": "WP-79911",
@@ -8015,7 +8256,11 @@
     "memberSince": "12 Oct 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/10/RED-1.jpg",
+      "/wp-uploads/2023/10/Data-Science-and-Analytics-scaled-1.webp"
+    ]
   },
   {
     "id": "WP-79690",
@@ -8152,7 +8397,11 @@
     "memberSince": "12 Oct 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/09/RED.jpg",
+      "/wp-uploads/2023/09/technical-skills.jpg"
+    ]
   },
   {
     "id": "WP-78778",
@@ -8502,7 +8751,12 @@
     "memberSince": "04 Aug 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/08/Fabric-Dyeing-and-Printing-in-Noida.jpeg",
+      "/wp-uploads/2023/08/Fabric-Dyeing-and-Printing-in-Ghaziabad.jpeg",
+      "/wp-uploads/2023/08/Fabric-Dyeing-and-Printing-in-Noida-2.jpeg"
+    ]
   },
   {
     "id": "WP-77737",
@@ -8610,7 +8864,17 @@
     "memberSince": "02 Aug 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/08/WhatsApp-Image-2023-08-01-at-5.55.44-PM.jpeg",
+      "/wp-uploads/2023/08/WhatsApp-Image-2023-08-01-at-9.14.40-AM.jpeg",
+      "/wp-uploads/2023/08/WhatsApp-Image-2023-08-01-at-9.14.40-AM-2.jpeg",
+      "/wp-uploads/2023/08/WhatsApp-Image-2023-08-01-at-9.14.41-AM.jpeg",
+      "/wp-uploads/2023/08/WhatsApp-Image-2023-08-01-at-9.14.42-AM.jpeg",
+      "/wp-uploads/2023/08/WhatsApp-Image-2023-08-01-at-9.14.42-AM-2.jpeg",
+      "/wp-uploads/2023/08/WhatsApp-Image-2023-08-01-at-9.14.43-AM.jpeg",
+      "/wp-uploads/2023/08/WhatsApp-Image-2023-08-01-at-9.14.43-AM-2.jpeg"
+    ]
   },
   {
     "id": "WP-77509",
@@ -8649,7 +8913,17 @@
     "memberSince": "28 Jul 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/07/sofa-repairing-in-kondapur.jpeg",
+      "/wp-uploads/2023/07/sofa-repairing-in-kondapur-2.jpeg",
+      "/wp-uploads/2023/07/sofa-repairing-in-kondapur-perfect.jpeg",
+      "/wp-uploads/2023/07/sofa-repairing-in-kondapur-5.jpeg",
+      "/wp-uploads/2023/07/Dining-Table-Repairing-in-kandapur.jpeg",
+      "/wp-uploads/2023/07/Dining-Table-Repairing-in-kandapur-2.jpeg",
+      "/wp-uploads/2023/07/Double-bed-repairing-in-kondapur.jpeg",
+      "/wp-uploads/2023/07/Double-bed-repairing-in-kondapur-2.jpeg"
+    ]
   },
   {
     "id": "WP-77486",
@@ -8996,7 +9270,15 @@
     "memberSince": "28 Jun 2023",
     "establishedYear": 2023,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2023/06/Kamdhenu-Om-Cow-1.jpg",
+      "/wp-uploads/2023/06/Kamdhenu-Laxmi-Cow-2.jpg",
+      "/wp-uploads/2023/06/Kamdhenu-OM-Cow-2.jpg",
+      "/wp-uploads/2023/06/Kamdhenu-OM-Cow-4.jpg",
+      "/wp-uploads/2023/06/Buy-Kamdhenu-Cow-Online.jpg",
+      "/wp-uploads/2023/06/Where-to-buy-Kamdhenu-Cow.jpg"
+    ]
   },
   {
     "id": "WP-76800",
@@ -12672,7 +12954,11 @@
     "memberSince": "02 Dec 2022",
     "establishedYear": 2022,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2022/12/6.jpg",
+      "/wp-uploads/2022/12/7.jpg"
+    ]
   },
   {
     "id": "WP-72398",
@@ -12704,7 +12990,11 @@
     "memberSince": "01 Dec 2022",
     "establishedYear": 2022,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2022/12/4.webp",
+      "/wp-uploads/2022/12/8.jpg"
+    ]
   },
   {
     "id": "WP-72387",
@@ -15291,7 +15581,11 @@
     "memberSince": "19 Oct 2022",
     "establishedYear": 2022,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2022/10/sing-main.jpg",
+      "/wp-uploads/2022/10/emb-main.jpg"
+    ]
   },
   {
     "id": "WP-70768",
@@ -16000,7 +16294,11 @@
     "memberSince": "14 Oct 2022",
     "establishedYear": 2022,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2022/10/about-img.jpeg",
+      "/wp-uploads/2022/10/banner4.jpeg"
+    ]
   },
   {
     "id": "WP-70432",
@@ -16035,7 +16333,13 @@
     "memberSince": "10 Oct 2022",
     "establishedYear": 2022,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2022/10/baba-atal-sahib.jpg",
+      "/wp-uploads/2022/10/Gurudwara-Bangla-Sahib-Delhi.jpg",
+      "/wp-uploads/2022/10/Patna-Sahib-Image.jpg",
+      "/wp-uploads/2022/10/Takht-Sri-Damdama-Sahib.jpg"
+    ]
   },
   {
     "id": "WP-70429",
@@ -16175,7 +16479,14 @@
     "memberSince": "10 Oct 2022",
     "establishedYear": 2022,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2022/10/6377276627854695415duMco.jpg",
+      "/wp-uploads/2022/10/637727662785469541RE4kE6.jpg",
+      "/wp-uploads/2022/10/637727662785469541ZfG46E.jpg",
+      "/wp-uploads/2022/10/637727662785469541ukWaqi.jpg",
+      "/wp-uploads/2022/10/6377276627854695412ulz9e.jpg"
+    ]
   },
   {
     "id": "WP-70416",
@@ -16315,7 +16626,13 @@
     "memberSince": "10 Oct 2022",
     "establishedYear": 2022,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2022/10/Ranakpur-Jain-Temple-Rajasthan.jpg",
+      "/wp-uploads/2022/10/Sri-Digambar-Jain-Lal-Mandir.jpg",
+      "/wp-uploads/2022/10/Gomateshwara-Temple-Karnataka.jpg",
+      "/wp-uploads/2022/10/Dilwara-Temple-Rajasthan.jpg"
+    ]
   },
   {
     "id": "WP-70402",
@@ -16525,7 +16842,13 @@
     "memberSince": "10 Oct 2022",
     "establishedYear": 2022,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2022/10/Mecca_Masjid_Hyderabad.jpg",
+      "/wp-uploads/2022/10/330px-Nakhoda_Mosque_Night.jpg",
+      "/wp-uploads/2022/10/Jama_Mazjid_delhi_by_Shail_kannur_1.jpg",
+      "/wp-uploads/2022/10/Mumbai_03-2016_12_Haji_Ali_Dargah.jpg"
+    ]
   },
   {
     "id": "WP-70383",
@@ -17041,7 +17364,11 @@
     "memberSince": "01 Oct 2021",
     "establishedYear": 2021,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2021/10/fire2.jpeg",
+      "/wp-uploads/2021/10/fire.jpg"
+    ]
   },
   {
     "id": "WP-50329",
@@ -17906,7 +18233,12 @@
     "memberSince": "24 Jun 2021",
     "establishedYear": 2021,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2021/06/2.jpg",
+      "/wp-uploads/2021/06/1.png",
+      "/wp-uploads/2021/06/3.jpg"
+    ]
   },
   {
     "id": "WP-31436",
@@ -17941,7 +18273,12 @@
     "memberSince": "24 Jun 2021",
     "establishedYear": 2021,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2021/06/S2.jpg",
+      "/wp-uploads/2021/06/S1.jpg",
+      "/wp-uploads/2021/06/S3.jpg"
+    ]
   },
   {
     "id": "WP-31216",
@@ -17973,7 +18310,12 @@
     "memberSince": "22 Jun 2021",
     "establishedYear": 2021,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2021/06/Florencia_-image-1-1.jpg",
+      "/wp-uploads/2021/06/Florencia_Image-2-1.jpg",
+      "/wp-uploads/2021/06/Florencia_Image-3-1.jpg"
+    ]
   },
   {
     "id": "WP-30686",
@@ -18007,7 +18349,12 @@
     "memberSince": "17 Jun 2021",
     "establishedYear": 2021,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2021/06/N1.jpeg",
+      "/wp-uploads/2021/06/N2-1.jpg",
+      "/wp-uploads/2021/06/N3.jpg"
+    ]
   },
   {
     "id": "WP-30379",
@@ -18043,7 +18390,11 @@
     "memberSince": "14 Jun 2021",
     "establishedYear": 2021,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2021/06/N1.jpg",
+      "/wp-uploads/2021/06/N2.jpg"
+    ]
   },
   {
     "id": "WP-30372",
@@ -18078,7 +18429,12 @@
     "memberSince": "14 Jun 2021",
     "establishedYear": 2021,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2021/06/K2.jpg",
+      "/wp-uploads/2021/06/K1.jpg",
+      "/wp-uploads/2021/06/K3.jpg"
+    ]
   },
   {
     "id": "WP-30055",
@@ -18113,7 +18469,12 @@
     "memberSince": "11 Jun 2021",
     "establishedYear": 2021,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2021/06/A3.jpg",
+      "/wp-uploads/2021/06/A2-1.jpg",
+      "/wp-uploads/2021/06/A1.jpg"
+    ]
   },
   {
     "id": "WP-30045",
@@ -18154,7 +18515,11 @@
     "memberSince": "11 Jun 2021",
     "establishedYear": 2021,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2021/06/SAVE_20210611_141506.jpg",
+      "/wp-uploads/2021/06/SAVE_20210611_141501.jpg"
+    ]
   },
   {
     "id": "WP-29892",
@@ -18770,7 +19135,12 @@
     "memberSince": "23 Nov 2020",
     "establishedYear": 2020,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2020/11/slide-1.jpg",
+      "/wp-uploads/2020/11/slide-3.jpg",
+      "/wp-uploads/2020/11/slide-5.jpg"
+    ]
   },
   {
     "id": "WP-9059",
@@ -18809,7 +19179,12 @@
     "memberSince": "09 Nov 2020",
     "establishedYear": 2020,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2020/11/1PSdRnAR_400x400.jpg",
+      "/wp-uploads/2020/11/71hsbfI9fIL._SL1500_.jpg",
+      "/wp-uploads/2020/11/71793C0GFL._SX466_.jpg"
+    ]
   },
   {
     "id": "WP-8374",
@@ -18851,7 +19226,12 @@
     "memberSince": "03 Nov 2020",
     "establishedYear": 2020,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2020/11/drniyati.jpg",
+      "/wp-uploads/2020/11/download-1.jpg",
+      "/wp-uploads/2020/11/download-3.jpg"
+    ]
   },
   {
     "id": "WP-5971",
@@ -20209,7 +20589,11 @@
     "memberSince": "04 Jul 2025",
     "establishedYear": 2025,
     "isVerified": true,
-    "isClaimed": false
+    "isClaimed": false,
+    "gallery": [
+      "/wp-uploads/2025/07/WhatsApp-Image-2025-07-04-at-5.21.22-AM-1.jpeg",
+      "/wp-uploads/2025/07/WhatsApp-Image-2025-07-04-at-5.21.22-AM.jpeg"
+    ]
   },
   {
     "id": "WP-86967",
