@@ -151,7 +151,7 @@ export default async function RootSlugPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <BusinessProfileClient business={business} />
+        <BusinessProfileClient initialBusiness={business} slug={slug} />
       </>
     );
   }
