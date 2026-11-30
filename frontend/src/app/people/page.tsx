@@ -214,13 +214,13 @@ export default function PeopleDirectoryPage() {
               const hasCustomAvatar = p.avatarUrl && typeof p.avatarUrl === 'string' && p.avatarUrl.trim() !== '' && !p.avatarUrl.includes('534528741775');
               const cleanAvatar = hasCustomAvatar
                 ? p.avatarUrl
-                : (isKashish ? '/people/kashish-avatar.png' : (isAnand ? '/people/anand-sahu-avatar.jpg' : ''));
+                : (isKashish ? '/people/kashish-avatar.png' : (isAnand ? '/people/anand-sahu-avatar.jpg' : '/people/default-avatar.svg'));
 
               // Prioritize user custom cover (data:, blob:, or valid non-stale URL)
               const hasCustomCover = p.coverUrl && typeof p.coverUrl === 'string' && p.coverUrl.trim() !== '' && !p.coverUrl.includes('photo-1541872703-74c5e44368f9') && !p.coverUrl.includes('photo-1579546929518') && !p.coverUrl.includes('photo-1598488035139');
               const cleanCover = hasCustomCover
                 ? p.coverUrl
-                : (isKashish ? '/people/kashish-cover.jpg' : (isAnand ? '/people/anand-sahu-cover.jpg' : '/people/anand-sahu-cover.jpg'));
+                : (isKashish ? '/people/kashish-cover.jpg' : (isAnand ? '/people/anand-sahu-cover.jpg' : '/people/default-cover.svg'));
 
               // Pure authentic BharatBN real followers only for ALL profiles
               const realCount = getRealMetrics(slug).followersCount;

@@ -368,11 +368,11 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
           {/* Panoramic Cover Banner */}
           <div className="relative w-full h-56 sm:h-64 md:h-72 bg-slate-900 overflow-hidden">
             <img
-              src={person.coverUrl || '/people/anand-sahu-cover.jpg'}
+              src={person.coverUrl || '/people/default-cover.svg'}
               alt={`${person.name} Cover`}
               onError={(e) => {
                 e.currentTarget.onerror = null;
-                e.currentTarget.src = 'https://lh3.googleusercontent.com/aida-public/AB6AXuCYSUhv8qFdTnnRGsNAMIodkXX0JD851DdEEFZidhiMf0IJI9fducFeP_AbYkdlDZhpIAIDfCFfWo1Ssb3e9sLiJNTBxiS42nk04eIPNYSWMZlvbkMlk1aWJvwnbCnlZeyQrxJSzs_M-nDOJ1-91icAzOhUDYGRxpOswczlXQXpB0bUMEcEQ0TpDljkflpRELm-yycCEdmicbcVubBtWZRKW9gkvD7RsRhrb5579quG';
+                e.currentTarget.src = '/people/default-cover.svg';
               }}
               className="w-full h-full object-cover object-center"
             />
@@ -393,11 +393,11 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                 {/* Rounded Square Avatar with border & shadow popping into the cover */}
                 <div className="relative w-28 h-28 md:w-32 md:h-32 rounded-2xl bg-white p-1.5 shadow-md flex-shrink-0 border-2 border-white">
                   <img
-                    src={person.avatarUrl}
+                    src={person.avatarUrl || '/people/default-avatar.svg'}
                     alt={person.name}
                     onError={(e) => {
                       e.currentTarget.onerror = null;
-                      e.currentTarget.src = 'https://lh3.googleusercontent.com/aida-public/AB6AXuA3hEgLT9ydPe-iOHF398fMJVnm1uzTONhg_QOIdUI2uP9_uAzy9s2Kx_I_vCL1VKGcriHuGeSVJCWeON9JvPqcVeFBpbAPuVEnCtDyLBvmixloh9FSU2lFkMbq0JLuRRhkRrwvARsAF20IB_RytUQmF4OquaihJpOVa-E-lJdrtePNSAWffnmdmjlc3asHGZpx8bIX656Xb3kNa-lUWpr5oZsYcHYyiOJdyz7kjJ7H';
+                      e.currentTarget.src = '/people/default-avatar.svg';
                     }}
                     className="w-full h-full object-cover rounded-xl"
                   />

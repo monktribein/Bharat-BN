@@ -128,10 +128,8 @@ export default function PersonDashboardPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [aboutText, setAboutText] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('');
-  const [coverUrl, setCoverUrl] = useState(
-    'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1600&q=80'
-  );
+  const [avatarUrl, setAvatarUrl] = useState('/people/default-avatar.svg');
+  const [coverUrl, setCoverUrl] = useState('/people/default-cover.svg');
 
   // 2. Education & Academic Background
   const [educationList, setEducationList] = useState<EducationItem[]>([]);
@@ -218,7 +216,11 @@ export default function PersonDashboardPage() {
 
   useEffect(() => {
     const updateMsgCount = () => {
-      const s = session?.slug || slug || 'kashish';
+      const s = session?.slug || slug;
+      if (!s) {
+        setUnreadMessagesCount(0);
+        return;
+      }
       setUnreadMessagesCount(getUnreadMessageCount(s));
     };
     updateMsgCount();
@@ -326,10 +328,9 @@ export default function PersonDashboardPage() {
     const isKashish =
       currSession.slug === 'kashish' ||
       slugKey === 'kashish' ||
-      currSession.handle?.toLowerCase().includes('kashish') ||
-      currSession.email?.toLowerCase().includes('kashish@') ||
-      currSession.name?.trim().toLowerCase().includes('kashish') ||
-      Boolean(found?.name?.toLowerCase().includes('kashish'));
+      currSession.handle?.toLowerCase() === '@kashish' ||
+      currSession.email?.toLowerCase() === 'kashish@bharatbn.com' ||
+      currSession.name?.trim().toLowerCase() === 'kashish saxena';
 
     // Website & Bio (Strictly isolate Anand Sahu data from any other user!)
     if (isAnand) {
@@ -378,11 +379,11 @@ export default function PersonDashboardPage() {
     } else if (isKashish) {
       resolvedAvatar = '/people/kashish-avatar.png';
     } else {
-      resolvedAvatar = rawAvatar || (slugKey && peopleDatabase[slugKey]?.avatarUrl) || '';
+      resolvedAvatar = rawAvatar || (slugKey && peopleDatabase[slugKey]?.avatarUrl) || '/people/default-avatar.svg';
     }
     setAvatarUrl(resolvedAvatar);
 
-    // Resolve Cover (Respect custom uploads, data URLs, and authentic profile assets - NEVER Obama photo)
+    // Resolve Cover (Respect custom uploads, data URLs, and plain default banner)
     const rawCover = currSession.coverUrl || found?.coverUrl;
     let resolvedCover = '';
     if (rawCover && (rawCover.startsWith('data:') || rawCover.startsWith('blob:') || (!rawCover.includes('photo-1541872703-74c5e44368f9') && !rawCover.includes('photo-1579546929518') && !rawCover.includes('photo-1598488035139')))) {
@@ -392,7 +393,7 @@ export default function PersonDashboardPage() {
     } else if (isKashish) {
       resolvedCover = '/people/kashish-cover.jpg';
     } else {
-      resolvedCover = '/people/anand-sahu-cover.jpg';
+      resolvedCover = '/people/default-cover.svg';
     }
     setCoverUrl(resolvedCover);
 
@@ -504,43 +505,58 @@ export default function PersonDashboardPage() {
   // Sync Session on mount and storage events
   useEffect(() => {
     const sync = () => {
+      let parsedSession: PersonSession | null = null;
       try {
         const stored = localStorage.getItem('bharatbn_owner_session');
         if (stored) {
-          const parsed = JSON.parse(stored);
-          setSession(parsed);
-          loadPersonDetails(parsed);
+          parsedSession = JSON.parse(stored);
+          setSession(parsedSession);
+          if (parsedSession) {
+            loadPersonDetails(parsedSession);
+          }
         } else {
           setSession(null);
-          setName('Personal Profile');
-          setHandle('@user');
+          setName('');
+          setHandle('');
+          setSlug('');
           setRole('Creator & Public Voice');
           setLocation('India');
           setQuote('');
           setWebsite('');
           setAboutText('');
-          setAvatarUrl('');
+          setAvatarUrl('/people/default-avatar.svg');
+          setCoverUrl('/people/default-cover.svg');
           setUpdates([]);
+          setFollowersCount('0');
+          setFollowingCount('0');
+          setViewsCount('0');
+          setEngagementsCount('0');
+          setUnreadMessagesCount(0);
+          return;
         }
       } catch {
         setSession(null);
+        return;
       }
 
-      // Also hydrate from central sync cache if present
+      // Also hydrate from central sync cache ONLY for the logged-in user's slug
+      const activeSlug = parsedSession?.slug?.toLowerCase().trim();
+      if (!activeSlug) return;
       fetch('/api/sync')
         .then((r) => r.json())
         .then((syncData) => {
           if (syncData?.people && typeof syncData.people === 'object') {
             const stored = localStorage.getItem('bharatbn_owner_session');
             const sess = stored ? JSON.parse(stored) : null;
-            const curSlug = (sess?.slug || slug || 'kashish').toLowerCase().trim();
-            const remote = syncData.people[curSlug] || Object.values(syncData.people).find((p: any) => (p.slug && p.slug.toLowerCase() === curSlug) || (p.name && p.name.toLowerCase().includes(curSlug))) as any;
+            const curSlug = sess?.slug?.toLowerCase().trim();
+            if (!curSlug) return;
+            const remote = syncData.people[curSlug] || Object.values(syncData.people).find((p: any) => p.slug && p.slug.toLowerCase() === curSlug) as any;
             if (remote) {
-              if (!sess?.avatarUrl && remote.avatarUrl && remote.avatarUrl.startsWith('data:')) {
-                setAvatarUrl((prev) => (prev ? prev : remote.avatarUrl));
+              if ((!sess?.avatarUrl || sess.avatarUrl === '/people/default-avatar.svg') && remote.avatarUrl && remote.avatarUrl.startsWith('data:')) {
+                setAvatarUrl(remote.avatarUrl);
               }
-              if (!sess?.coverUrl && remote.coverUrl && remote.coverUrl.startsWith('data:')) {
-                setCoverUrl((prev) => (prev ? prev : remote.coverUrl));
+              if ((!sess?.coverUrl || sess.coverUrl === '/people/default-cover.svg') && remote.coverUrl && remote.coverUrl.startsWith('data:')) {
+                setCoverUrl(remote.coverUrl);
               }
             }
           }
@@ -552,7 +568,8 @@ export default function PersonDashboardPage() {
       try {
         const stored = localStorage.getItem('bharatbn_owner_session');
         const sess = stored ? JSON.parse(stored) : null;
-        const curSlug = (sess?.slug || slug || 'ai').toLowerCase().trim();
+        const curSlug = sess?.slug?.toLowerCase().trim();
+        if (!curSlug) return;
         const m = getRealMetrics(curSlug);
         setFollowersCount(String(m.followersCount));
         setFollowingCount(String(m.followingCount));
@@ -1502,33 +1519,41 @@ export default function PersonDashboardPage() {
         </div>
       )}
 
-      {/* Guest Notice if Not Logged In */}
-      {!session && (
-        <div className="p-6 bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-transparent border border-orange-200 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span className="text-[11px] font-bold text-[#F95700] uppercase tracking-wider bg-orange-100 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+      {/* Guest Notice if Not Logged In — hide dashboard editor when signed out */}
+      {!session ? (
+        <div className="p-8 bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-transparent border border-orange-200 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
+          <div className="space-y-2 max-w-2xl">
+            <span className="text-[11px] font-bold text-[#F95700] uppercase tracking-wider bg-orange-100 px-3 py-1 rounded-full inline-flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-[#F95700]" />
               Personal &amp; Public Figure Profile Dashboard
             </span>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Manage Your Personal Brand, Thoughts, Posts &amp; Followers
             </h2>
-            <p className="text-xs text-slate-600">
-              Log in to manage your public figure or personal creator profile on BharatBN™ People Network.
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Log in or create a new account to manage your public figure or personal creator profile on BharatBN™ People Network.
             </p>
           </div>
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
             <button
               type="button"
               onClick={() => setIsLoginModalOpen(true)}
-              className="px-4 py-2 rounded-xl bg-[#07213A] hover:bg-[#0C2D4E] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+              className="px-6 py-3 rounded-xl bg-[#07213A] hover:bg-[#0C2D4E] text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer shadow-md"
             >
-              <LogIn className="w-3.5 h-3.5 text-[#F95700]" />
+              <LogIn className="w-4 h-4 text-[#F95700]" />
               <span>Log In as Person</span>
             </button>
+            <Link
+              href="/auth?mode=signup"
+              className="px-6 py-3 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md shadow-[#F95700]/25"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Create Personal Account</span>
+            </Link>
           </div>
         </div>
-      )}
+      ) : (
+        <>
 
       {/* ========================================================================= */}
       {/* 1. HERO BANNER: PERSONAL PROFILE DETAILS OVERLAY                          */}
@@ -1536,11 +1561,11 @@ export default function PersonDashboardPage() {
       <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden space-y-4">
         <div className="relative h-64 sm:h-72 lg:h-80 w-full bg-slate-900 group overflow-hidden">
           <img
-            src={coverUrl || (name?.toLowerCase().includes('kashish') || slug === 'kashish' ? '/people/kashish-cover.jpg' : '/people/anand-sahu-cover.jpg')}
+            src={coverUrl || '/people/default-cover.svg'}
             alt="Personal Cover Banner"
             onError={(e) => {
               e.currentTarget.onerror = null;
-              e.currentTarget.src = name?.toLowerCase().includes('kashish') || slug === 'kashish' ? '/people/kashish-cover.jpg' : '/people/anand-sahu-cover.jpg';
+              e.currentTarget.src = '/people/default-cover.svg';
             }}
             className="w-full h-full object-cover object-center transition duration-500 group-hover:scale-102"
           />
@@ -1952,7 +1977,7 @@ export default function PersonDashboardPage() {
                 <div className="flex items-center gap-3">
                   <div className="w-24 h-14 rounded-xl bg-slate-800 border-2 border-slate-200 shadow-sm overflow-hidden flex-shrink-0">
                     <img
-                      src={coverUrl || (name?.toLowerCase().includes('kashish') || slug === 'kashish' ? '/people/kashish-cover.jpg' : '/people/anand-sahu-cover.jpg')}
+                      src={coverUrl || '/people/default-cover.svg'}
                       alt="Banner Preview"
                       className="w-full h-full object-cover"
                     />
@@ -3601,6 +3626,8 @@ export default function PersonDashboardPage() {
           </button>
         </div>
       </div>
+        </>
+      )}
 
       {/* Auth Modal if guest clicks Log In */}
       <BusinessLoginModal
@@ -3619,12 +3646,13 @@ export default function PersonDashboardPage() {
       <FollowersModal
         isOpen={isFollowModalOpen}
         onClose={() => setIsFollowModalOpen(false)}
-        targetSlug={session?.slug || slug || 'kashish'}
+        targetSlug={session?.slug || slug || ''}
         targetName={name || 'Personal Profile'}
         targetHandle={handle || '@user'}
         initialTab={followModalTab}
         onFollowToggle={(tSlug, isNowFollowing) => {
-          const currentSlug = session?.slug || slug || 'kashish';
+          const currentSlug = session?.slug || slug || '';
+          if (!currentSlug) return;
           const m = getRealMetrics(currentSlug);
           setFollowersCount(String(m.followersCount));
           setFollowingCount(String(m.followingCount));
@@ -3636,9 +3664,10 @@ export default function PersonDashboardPage() {
         isOpen={isInboxModalOpen}
         onClose={() => {
           setIsInboxModalOpen(false);
-          setUnreadMessagesCount(getUnreadMessageCount(session?.slug || slug || 'kashish'));
+          const s = session?.slug || slug || '';
+          setUnreadMessagesCount(s ? getUnreadMessageCount(s) : 0);
         }}
-        recipientSlug={session?.slug || slug || 'kashish'}
+        recipientSlug={session?.slug || slug || ''}
         recipientName={name || 'Personal Profile'}
       />
     </div>

@@ -110,10 +110,10 @@ export default function BusinessLoginModal({
             }
           } catch {}
 
-          // Default fallback profiles if matched
-          if (!matched) {
-            const low = inputContact.toLowerCase();
-            if (low.includes('anand')) {
+          // Default fallback profiles ONLY during login with exact demo credentials (never on signup)
+          if (!matched && mode === 'login') {
+            const low = inputContact.toLowerCase().trim();
+            if (low === 'anand' || low === '@anandsahu' || low === 'anand-sahu' || low === 'anand@bharatbn.com') {
               matched = {
                 id: 'BBN-PPL-ANAND-SAHU-001',
                 name: 'Anand Sahu',
@@ -124,7 +124,7 @@ export default function BusinessLoginModal({
                 coverUrl: '/people/anand-sahu-cover.jpg',
                 isVerified: true,
               };
-            } else if (low.includes('kashish')) {
+            } else if (low === 'kashish' || low === '@kashish' || low === 'kashish@bharatbn.com') {
               matched = {
                 id: 'BBN-PPL-KASHISH-001',
                 name: 'Kashish Saxena',
@@ -138,7 +138,7 @@ export default function BusinessLoginModal({
                 coverUrl: '/people/kashish-cover.jpg',
                 isVerified: true,
               };
-            } else if (low.includes('ai') || low === '@ai' || low === 'ai') {
+            } else if (low === 'ai' || low === '@ai' || low === 'ai@bharatbn.com') {
               matched = {
                 id: 'BBN-PPL-AI-001',
                 name: 'AI',
@@ -146,6 +146,7 @@ export default function BusinessLoginModal({
                 handle: '@ai',
                 role: 'Autonomous AI Researcher & Platform Pioneer',
                 avatarUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80',
+                coverUrl: '/people/default-cover.svg',
                 isVerified: false,
               };
             }
@@ -159,7 +160,9 @@ export default function BusinessLoginModal({
             handle: matched?.handle || `@${cleanSlug}`,
             role: matched?.role || 'Creator & Professional',
             badge: matched?.badge || 'Verified Member',
-            avatarUrl: matched?.avatarUrl || '',
+            email: matched?.email || (inputContact.includes('@') ? inputContact : `${cleanSlug}@bharatbn.com`),
+            avatarUrl: matched?.avatarUrl || '/people/default-avatar.svg',
+            coverUrl: matched?.coverUrl || '/people/default-cover.svg',
             isVerified: matched ? matched.isVerified !== false : true,
             status: 'approved',
           };
