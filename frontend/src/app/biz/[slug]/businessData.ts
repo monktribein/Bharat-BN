@@ -732,6 +732,11 @@ const drSwetaGuptaBusiness: BusinessProfile = {
   whatsapp: '918130140007',
   email: 'swetagupta06@yahoo.com',
   website: 'https://drswetagupta.com/',
+  socialLinks: {
+    facebook: 'https://www.facebook.com/people/Dr-Sweta-Gupta-IVF/100095423200454/',
+    instagram: 'https://www.instagram.com/dr_sweta_gupta/',
+    linkedin: 'https://www.linkedin.com/in/dr-sweta-gupta-08185346/',
+  },
   addressLine: '3D-5L, Wave City Centre, Sector 32',
   landmark: 'Near Wave City Centre Metro Station, Sector 32',
   city: 'Noida',
