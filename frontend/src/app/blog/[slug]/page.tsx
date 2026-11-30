@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Calendar, Clock, User, ArrowLeft, ArrowRight, Tag } from 'lucide-react';
+import AdsSidebar from '@/components/AdsSidebar';
 import allBlogsRaw from '@/data/allBlogs.json';
 
 interface BlogPost {
@@ -68,7 +69,9 @@ export default async function BlogDetailPage({
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <article className="lg:col-span-8 space-y-6">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs font-medium text-slate-500 flex-wrap">
           <Link href="/" className="hover:text-[#c2410c] transition">
@@ -181,7 +184,13 @@ export default async function BlogDetailPage({
             </div>
           </section>
         )}
-      </article>
+          </article>
+
+          <div className="lg:col-span-4 lg:sticky lg:top-6">
+            <AdsSidebar currentSlug={slug} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

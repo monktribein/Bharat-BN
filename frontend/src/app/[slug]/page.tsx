@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
 import { findBusinessBySlug } from '@/app/biz/[slug]/businessData';
 import BusinessProfileClient from '@/app/biz/[slug]/BusinessProfileClient';
+import AdsSidebar from '@/components/AdsSidebar';
 import allPagesRaw from '@/data/allPages.json';
 import allBlogsRaw from '@/data/allBlogs.json';
 
@@ -161,41 +162,49 @@ export default async function RootSlugPage({
   if (wpPage) {
     return (
       <div className="min-h-screen bg-slate-50/60 pb-20">
-        <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 space-y-6">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <Link href="/" className="hover:text-[#c2410c] transition">
-              Home
-            </Link>
-            <span>/</span>
-            <span className="text-slate-700 font-semibold truncate">{wpPage.title}</span>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <article className="lg:col-span-8 space-y-6">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <Link href="/" className="hover:text-[#c2410c] transition">
+                  Home
+                </Link>
+                <span>/</span>
+                <span className="text-slate-700 font-semibold truncate">{wpPage.title}</span>
+              </div>
 
-          <header className="space-y-3">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#c2410c]">
-              BharatBN™ Verified Guide
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0d1c2f] tracking-tight leading-tight">
-              {wpPage.title}
-            </h1>
-          </header>
+              <header className="space-y-3">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#c2410c]">
+                  BharatBN™ Verified Guide
+                </span>
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0d1c2f] tracking-tight leading-tight">
+                  {wpPage.title}
+                </h1>
+              </header>
 
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-10">
-            <div
-              className="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:text-[#0d1c2f] [&_h1]:mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#0d1c2f] [&_h2]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-[#0d1c2f] [&_h3]:mt-4 [&_p]:leading-relaxed [&_a]:text-[#c2410c] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full [&_img]:h-auto [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_th]:bg-slate-50"
-              dangerouslySetInnerHTML={{ __html: wpPage.contentHtml }}
-            />
-          </div>
+              <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-10">
+                <div
+                  className="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:text-[#0d1c2f] [&_h1]:mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#0d1c2f] [&_h2]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-[#0d1c2f] [&_h3]:mt-4 [&_p]:leading-relaxed [&_a]:text-[#c2410c] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full [&_img]:h-auto [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_th]:bg-slate-50"
+                  dangerouslySetInnerHTML={{ __html: wpPage.contentHtml }}
+                />
+              </div>
 
-          <div>
-            <Link
-              href="/search"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#c2410c] hover:text-[#9b2f00] transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Explore Verified Directory</span>
-            </Link>
+              <div>
+                <Link
+                  href="/search"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#c2410c] hover:text-[#9b2f00] transition"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Explore Verified Directory</span>
+                </Link>
+              </div>
+            </article>
+
+            <div className="lg:col-span-4 lg:sticky lg:top-6">
+              <AdsSidebar currentSlug={slug} />
+            </div>
           </div>
-        </article>
+        </div>
       </div>
     );
   }
@@ -205,38 +214,46 @@ export default async function RootSlugPage({
   if (blog) {
     return (
       <div className="min-h-screen bg-slate-50/60 pb-20">
-        <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 space-y-6">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <Link href="/" className="hover:text-[#c2410c] transition">Home</Link>
-            <span>/</span>
-            <Link href="/blog" className="hover:text-[#c2410c] transition">Blog</Link>
-            <span>/</span>
-            <span className="text-slate-700 font-semibold truncate">{blog.title}</span>
-          </div>
-          <header className="space-y-3">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#c2410c]">
-              {blog.category}
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0d1c2f] tracking-tight leading-tight">
-              {blog.title}
-            </h1>
-            <div className="flex items-center gap-4 text-xs text-slate-500 font-medium">
-              <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{blog.formattedDate}</span>
-              <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{blog.readTime}</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <article className="lg:col-span-8 space-y-6">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <Link href="/" className="hover:text-[#c2410c] transition">Home</Link>
+                <span>/</span>
+                <Link href="/blog" className="hover:text-[#c2410c] transition">Blog</Link>
+                <span>/</span>
+                <span className="text-slate-700 font-semibold truncate">{blog.title}</span>
+              </div>
+              <header className="space-y-3">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#c2410c]">
+                  {blog.category}
+                </span>
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0d1c2f] tracking-tight leading-tight">
+                  {blog.title}
+                </h1>
+                <div className="flex items-center gap-4 text-xs text-slate-500 font-medium">
+                  <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{blog.formattedDate}</span>
+                  <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{blog.readTime}</span>
+                </div>
+              </header>
+              {blog.image && (
+                <div className="w-full rounded-2xl overflow-hidden border border-slate-200 bg-white p-3 flex justify-center">
+                  <img src={blog.image} alt={blog.title} className="max-h-[420px] w-auto object-contain rounded-xl" />
+                </div>
+              )}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10">
+                <div
+                  className="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#0d1c2f] [&_h2]:mt-6 [&_p]:leading-relaxed [&_a]:text-[#c2410c] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6 [&_img]:rounded-xl [&_img]:max-w-full"
+                  dangerouslySetInnerHTML={{ __html: blog.contentHtml }}
+                />
+              </div>
+            </article>
+
+            <div className="lg:col-span-4 lg:sticky lg:top-6">
+              <AdsSidebar currentSlug={slug} />
             </div>
-          </header>
-          {blog.image && (
-            <div className="w-full rounded-2xl overflow-hidden border border-slate-200 bg-white p-3 flex justify-center">
-              <img src={blog.image} alt={blog.title} className="max-h-[420px] w-auto object-contain rounded-xl" />
-            </div>
-          )}
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10">
-            <div
-              className="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#0d1c2f] [&_h2]:mt-6 [&_p]:leading-relaxed [&_a]:text-[#c2410c] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6 [&_img]:rounded-xl [&_img]:max-w-full"
-              dangerouslySetInnerHTML={{ __html: blog.contentHtml }}
-            />
           </div>
-        </article>
+        </div>
       </div>
     );
   }

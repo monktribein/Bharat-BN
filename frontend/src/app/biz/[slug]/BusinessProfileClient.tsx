@@ -45,6 +45,7 @@ import {
   Stethoscope,
   UtensilsCrossed,
   Laptop,
+  Eye,
 } from 'lucide-react';
 import { BusinessProfile } from './businessData';
 
@@ -61,10 +62,36 @@ export default function BusinessProfileClient({
   const [reviewsList, setReviewsList] = useState(initialBusiness.reviews);
 
   // UI Interactive States
+  const [viewsCount, setViewsCount] = useState<number>(1);
   const [isPhoneRevealed, setIsPhoneRevealed] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
+
+  // Live View Counter: increment & sync via /api/sync
+  useEffect(() => {
+    const viewKey = `biz:${(slug || business.slug || '').toLowerCase().trim()}`;
+    if (!viewKey || viewKey === 'biz:') return;
+    let cancelled = false;
+    const trackView = async () => {
+      try {
+        const res = await fetch('/api/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'view', targetSlug: viewKey }),
+        });
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          const count = Number(data?.store?.views?.[viewKey]);
+          if (count > 0) setViewsCount(count);
+        }
+      } catch {}
+    };
+    trackView();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, business.slug]);
   const [selectedGalleryIdx, setSelectedGalleryIdx] = useState(0);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
 
@@ -375,6 +402,11 @@ export default function BusinessProfileClient({
               <span>Est. {business.establishedYear || 1994}</span>
               <span className="mx-1.5">•</span>
               <span className="text-[#006c4a] font-semibold">ROC Audited</span>
+              <span className="mx-1.5">•</span>
+              <span className="inline-flex items-center gap-1 text-[#0d1c2f] font-semibold">
+                <Eye className="w-3.5 h-3.5 text-[#c2410c]" />
+                <span>{viewsCount.toLocaleString()} Views</span>
+              </span>
             </p>
 
             {/* Main Entity Heading */}
@@ -1244,72 +1276,109 @@ export default function BusinessProfileClient({
                 </a>
               </div>
 
-              {/* Business Social Media Handles (when available) */}
-              {business.socialLinks &&
-                Object.values(business.socialLinks).some(Boolean) && (
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-[#4d556b]">
-                      Official Socials
+              {/* Business Social Media Handles (All 5 icons; grey non-clickable if missing) */}
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[#4d556b]">
+                  Official Socials
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {business.socialLinks?.facebook ? (
+                    <a
+                      href={business.socialLinks.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Facebook"
+                      className="w-7 h-7 rounded-lg bg-[#1877F2] text-white flex items-center justify-center hover:opacity-90 transition"
+                    >
+                      <FacebookFIcon className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <span
+                      title="Facebook not linked"
+                      aria-disabled="true"
+                      className="w-7 h-7 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center cursor-not-allowed opacity-75"
+                    >
+                      <FacebookFIcon className="w-3 h-3" />
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {business.socialLinks.facebook && (
-                        <a
-                          href={business.socialLinks.facebook}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Facebook"
-                          className="w-7 h-7 rounded-lg bg-[#1877F2] text-white flex items-center justify-center hover:opacity-90 transition"
-                        >
-                          <FacebookFIcon className="w-3 h-3" />
-                        </a>
-                      )}
-                      {business.socialLinks.instagram && (
-                        <a
-                          href={business.socialLinks.instagram}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Instagram"
-                          className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white flex items-center justify-center hover:opacity-90 transition"
-                        >
-                          <InstagramIcon className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      {business.socialLinks.linkedin && (
-                        <a
-                          href={business.socialLinks.linkedin}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="LinkedIn"
-                          className="w-7 h-7 rounded-lg bg-[#0A66C2] text-white flex items-center justify-center hover:opacity-90 transition"
-                        >
-                          <LinkedInIcon className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      {business.socialLinks.youtube && (
-                        <a
-                          href={business.socialLinks.youtube}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="YouTube"
-                          className="w-7 h-7 rounded-lg bg-[#FF0000] text-white flex items-center justify-center hover:opacity-90 transition"
-                        >
-                          <YouTubeIcon className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      {business.socialLinks.twitter && (
-                        <a
-                          href={business.socialLinks.twitter}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="X (Twitter)"
-                          className="w-7 h-7 rounded-lg bg-black text-white flex items-center justify-center hover:opacity-90 transition"
-                        >
-                          <TwitterXIcon className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
+                  )}
+                  {business.socialLinks?.instagram ? (
+                    <a
+                      href={business.socialLinks.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Instagram"
+                      className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white flex items-center justify-center hover:opacity-90 transition"
+                    >
+                      <InstagramIcon className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <span
+                      title="Instagram not linked"
+                      aria-disabled="true"
+                      className="w-7 h-7 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center cursor-not-allowed opacity-75"
+                    >
+                      <InstagramIcon className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                  {business.socialLinks?.linkedin ? (
+                    <a
+                      href={business.socialLinks.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="LinkedIn"
+                      className="w-7 h-7 rounded-lg bg-[#0A66C2] text-white flex items-center justify-center hover:opacity-90 transition"
+                    >
+                      <LinkedInIcon className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <span
+                      title="LinkedIn not linked"
+                      aria-disabled="true"
+                      className="w-7 h-7 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center cursor-not-allowed opacity-75"
+                    >
+                      <LinkedInIcon className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                  {business.socialLinks?.youtube ? (
+                    <a
+                      href={business.socialLinks.youtube}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="YouTube"
+                      className="w-7 h-7 rounded-lg bg-[#FF0000] text-white flex items-center justify-center hover:opacity-90 transition"
+                    >
+                      <YouTubeIcon className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <span
+                      title="YouTube not linked"
+                      aria-disabled="true"
+                      className="w-7 h-7 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center cursor-not-allowed opacity-75"
+                    >
+                      <YouTubeIcon className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                  {business.socialLinks?.twitter ? (
+                    <a
+                      href={business.socialLinks.twitter}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="X (Twitter)"
+                      className="w-7 h-7 rounded-lg bg-black text-white flex items-center justify-center hover:opacity-90 transition"
+                    >
+                      <TwitterXIcon className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <span
+                      title="X (Twitter) not linked"
+                      aria-disabled="true"
+                      className="w-7 h-7 rounded-lg bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center cursor-not-allowed opacity-75"
+                    >
+                      <TwitterXIcon className="w-3 h-3" />
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* CARD 2: Direct Priority Inquiry Form */}
