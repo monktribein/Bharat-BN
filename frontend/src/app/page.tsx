@@ -1174,7 +1174,7 @@ export default function HomePage() {
       {/* 2. SECTION: Key Business Categories                      */}
       {/* ======================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 pt-4">
-        <div className="text-center pb-1">
+        <div className="relative text-center pb-1">
           <div className="flex items-center justify-center gap-2 mb-1.5">
             <span className="w-2.5 h-1 bg-[#c2410c] rounded-sm" />
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#c2410c]">Verified Directory Index</span>
@@ -1185,6 +1185,15 @@ export default function HomePage() {
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Inspected facilities, verified corporate registrations, and regional hubs.
           </p>
+          <div className="mt-2 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2">
+            <Link
+              href="/search"
+              className="inline-flex items-center gap-1 text-[#c2410c] hover:text-[#9b2f00] font-bold text-xs sm:text-sm transition-colors"
+            >
+              <span>View All (18 Sectors)</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Auto-Scrolling Horizontal Carousel with Side Arrows */}
@@ -1273,22 +1282,13 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Scroll Progress Bar & Helper Footer */}
-        <div className="space-y-2 pt-1">
+        {/* Scroll Progress Bar */}
+        <div className="pt-1">
           <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
             <div
               className="h-full bg-[#c2410c] rounded-full transition-all duration-200"
               style={{ width: `${Math.max(10, categoryProgress)}%` }}
             />
-          </div>
-          <div className="flex justify-center">
-            <Link
-              href="/search"
-              className="inline-flex items-center gap-1 text-[#c2410c] hover:text-[#9b2f00] font-bold text-xs transition-colors"
-            >
-              <span>View All (18 Sectors)</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
         </div>
       </section>
@@ -1297,7 +1297,7 @@ export default function HomePage() {
       {/* 3. SECTION: Recent Listings (Auto-Sliding Carousel with Pause on Hover)   */}
       {/* ========================================================================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-        <div className="text-center pb-1 space-y-1.5">
+        <div className="relative text-center pb-1 space-y-1.5">
           <div className="flex items-center justify-center gap-2">
             <span className="w-2.5 h-1 bg-[#c2410c] rounded-sm" />
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#c2410c]">Live Verified Directory</span>
@@ -1305,6 +1305,15 @@ export default function HomePage() {
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0d1c2f] tracking-tight">
             Recent Listings
           </h2>
+          <div className="mt-2 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2">
+            <Link
+              href="/search"
+              className="inline-flex items-center gap-1 text-[#c2410c] hover:text-[#9b2f00] font-bold text-xs sm:text-sm transition-colors"
+            >
+              <span>View All Listings</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Small Compact Cards Carousel (Pauses on Hover / Mouse Click) */}
@@ -1339,129 +1348,91 @@ export default function HomePage() {
             {[...verifiedBusinesses, ...verifiedBusinesses].map((biz, idx) => (
               <div
                 key={`${biz.id}-${idx}`}
-                className="w-72 sm:w-80 flex-shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-300 p-4 flex flex-col justify-between space-y-3 group"
+                className="w-56 sm:w-64 flex-shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group"
               >
-                <div className="space-y-2">
-                  {/* Header Tag & Rating */}
-                  <div className="flex items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
-                        <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                        Verified
-                      </span>
-                      <span className="text-[11px] font-medium text-slate-500 truncate max-w-[100px]">
-                        {biz.city}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded text-[11px] font-bold text-amber-700">
-                      <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                      <span>{Number(biz.rating || 4.9).toFixed(1)}</span>
-                      <span className="text-[10px] text-slate-400 font-normal">({biz.reviewsCount})</span>
-                    </div>
-                  </div>
-
-                  {/* Real WordPress / Claimed Featured Image or Brand Logo */}
+                {/* Top Edge-to-Edge Image (Matching Category Card Proportions) */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                   {(() => {
                     const bLogo = (biz as any).logo || getBusinessLogo(biz.slug, biz.name);
                     if (biz.image && !failedImages[biz.id]) {
                       return (
-                        <div className="relative w-full h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-100">
-                          <img
-                            src={biz.image}
-                            alt={biz.name}
-                            onError={() => {
-                              setFailedImages((prev) => ({ ...prev, [biz.id]: true }));
-                            }}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
+                        <img
+                          src={biz.image}
+                          alt={biz.name}
+                          onError={() => {
+                            setFailedImages((prev) => ({ ...prev, [biz.id]: true }));
+                          }}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
                       );
                     }
                     if (bLogo) {
                       return (
-                        <div className="relative w-full h-36 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200/80 flex items-center justify-center p-3">
-                          <div className="w-16 h-16 rounded-xl overflow-hidden bg-white border border-slate-200/80 shadow-xs flex items-center justify-center p-2 group-hover:scale-105 transition-transform">
-                            <img
-                              src={bLogo}
-                              alt={biz.name}
-                              className="w-full h-full object-contain"
-                            />
-                          </div>
+                        <div className="w-full h-full bg-slate-50 flex items-center justify-center p-4">
+                          <img
+                            src={bLogo}
+                            alt={biz.name}
+                            className="max-w-full max-h-full object-contain"
+                          />
                         </div>
                       );
                     }
                     return (
-                      <div className="relative w-full h-36 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200/80 flex flex-col items-center justify-center p-3 text-center">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#07213A] to-[#1b4d7e] text-white font-mono font-bold text-sm flex items-center justify-center mb-1 shadow-xs">
+                      <div className="w-full h-full bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#07213A] to-[#1b4d7e] text-white font-mono font-bold text-sm flex items-center justify-center shadow-xs">
                           {biz.name.slice(0, 2).toUpperCase()}
                         </div>
-                        <span className="text-[10px] font-bold text-slate-700 uppercase tracking-wider">
-                          {biz.city}
-                        </span>
                       </div>
                     );
                   })()}
-
-                  {/* Business Name */}
-                  <Link
-                    href={`/${biz.slug}`}
-                    className="font-bold text-sm sm:text-base text-slate-900 group-hover:text-[#F95700] transition leading-snug line-clamp-1 block"
-                    title={biz.name}
-                  >
-                    {biz.name}
-                  </Link>
-
-                  <div className="text-[11px] text-slate-500 font-medium truncate">
-                    {biz.category}
-                  </div>
-
-                  {/* Tags Preview */}
-                  <div className="flex flex-wrap gap-1 pt-0.5">
-                    {biz.tags.slice(0, 2).map((t) => (
-                      <span
-                        key={t}
-                        className="text-[10px] bg-slate-50 border border-slate-200 text-slate-600 px-2 py-0.5 rounded truncate max-w-[130px]"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
+                  <span className="absolute top-2.5 left-2.5 bg-[#006c4a] text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-xs uppercase tracking-wider">
+                    Verified
+                  </span>
+                  <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-0.5 bg-white/95 text-[#0d1c2f] text-[10px] font-bold px-2 py-0.5 rounded shadow-xs">
+                    <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                    {Number(biz.rating || 4.9).toFixed(1)}
+                  </span>
                 </div>
 
-                {/* Action Buttons: Phone & WhatsApp */}
-                <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <a
-                    href={`https://wa.me/${biz.whatsapp}?text=Hi%2C+I+found+${encodeURIComponent(biz.name)}+on+BharatBN`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold px-3 py-2 rounded-xl transition flex-1 shadow-xs"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    <span>WhatsApp</span>
-                  </a>
+                {/* Compact Card Body */}
+                <div className="p-3.5 flex flex-col justify-between bg-white flex-1">
+                  <div>
+                    <Link
+                      href={`/${biz.slug}`}
+                      className="font-extrabold text-sm sm:text-base text-[#0d1c2f] group-hover:text-[#c2410c] transition line-clamp-1 leading-snug block"
+                      title={biz.name}
+                    >
+                      {biz.name}
+                    </Link>
+                    <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5 font-medium">
+                      {biz.category} • {biz.city}
+                    </p>
+                  </div>
 
-                  <Link
-                    href={`/${biz.slug}`}
-                    className="inline-flex items-center justify-center gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition flex-1"
-                  >
-                    <span>Profile</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-                  </Link>
+                  {/* Compact Action Footer */}
+                  <div className="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+                    <a
+                      href={`https://wa.me/${biz.whatsapp}?text=Hi%2C+I+found+${encodeURIComponent(biz.name)}+on+BharatBN`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold px-2.5 py-1.5 rounded-lg transition flex-1"
+                    >
+                      <MessageCircle className="w-3 h-3" />
+                      <span>WhatsApp</span>
+                    </a>
+                    <Link
+                      href={`/${biz.slug}`}
+                      className="inline-flex items-center justify-center gap-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[#c2410c] font-bold px-2.5 py-1.5 rounded-lg transition flex-1"
+                    >
+                      <span>Profile</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
-        </div>
-
-        <div className="flex justify-center">
-          <Link
-            href="/search"
-            className="inline-flex items-center gap-1 text-[#c2410c] hover:text-[#9b2f00] font-bold text-xs transition-colors"
-          >
-            <span>View All Listings</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
         </div>
       </section>
 
@@ -1469,7 +1440,7 @@ export default function HomePage() {
       {/* 3.5 SECTION: People on BharatBN (Verified Voices, Filter by Categories)   */}
       {/* ========================================================================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-        <div className="text-center pb-1 space-y-1.5">
+        <div className="relative text-center pb-1 space-y-1.5">
           <div className="flex items-center justify-center gap-2">
             <span className="w-2.5 h-1 bg-[#c2410c] rounded-sm" />
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#c2410c]">Verified Voices</span>
@@ -1480,6 +1451,15 @@ export default function HomePage() {
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Connect directly with verified doctors, educators, AI innovators, advocates, and public figures building India.
           </p>
+          <div className="mt-2 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2">
+            <Link
+              href="/people"
+              className="inline-flex items-center gap-1 text-[#c2410c] hover:text-[#9b2f00] font-bold text-xs sm:text-sm transition-colors"
+            >
+              <span>Explore All People</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Category Filter Pills (Doctors, Teachers, Tech/AI, Public Figures, Legal, Business, Creators) */}
@@ -1545,7 +1525,7 @@ export default function HomePage() {
               return (
                 <div
                   key={person.id}
-                  className="w-72 sm:w-80 flex-shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col justify-between group"
+                  className="w-56 sm:w-64 flex-shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col justify-between group"
                 >
                   {/* Top Cover Banner */}
                   <div>
@@ -1658,16 +1638,6 @@ export default function HomePage() {
             })}
           </div>
         </div>
-
-        <div className="flex justify-center">
-          <Link
-            href="/people"
-            className="inline-flex items-center gap-1 text-[#c2410c] hover:text-[#9b2f00] font-bold text-xs transition-colors"
-          >
-            <span>Explore All People</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
       </section>
 
       {/* ========================================================================= */}
@@ -1679,9 +1649,9 @@ export default function HomePage() {
             Proprietary Technology
           </span>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left Column: Technology Pitch */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
             <div className="space-y-2">
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0d1c2f] tracking-tight leading-tight">
                 Why India&apos;s Top MSMEs are Leaving Traditional Lead Engines for{' '}
@@ -1754,8 +1724,8 @@ export default function HomePage() {
           </div>
 
           {/* Right Column: Live Interactive Ranking Dashboard Widget */}
-          <div className="lg:col-span-6">
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xl overflow-hidden p-6 space-y-6">
+          <div className="lg:col-span-6 flex">
+            <div className="w-full h-full bg-white rounded-2xl border border-slate-200/90 overflow-hidden p-6 flex flex-col justify-between space-y-6">
               {/* Widget Top Header */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
@@ -1902,25 +1872,25 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Review 1: Dr. Rohini Nambiar */}
           <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-6">
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               <div className="flex items-center gap-1 text-[#c2410c]">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
+                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
                 ))}
               </div>
-              <p className="text-sm text-slate-600 italic leading-relaxed">
+              <p className="text-xs text-slate-600 italic leading-relaxed">
                 &ldquo;We used to pay other listing portals ₹80,000 every year and receive junk telecaller calls asking for cheap dentures. With BharatBN, patients come directly to WhatsApp asking for aligners and implants. Real patients, real revenue.&rdquo;
               </p>
             </div>
-            <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-              <div className="w-10 h-10 rounded-full bg-orange-100 text-[#c2410c] flex items-center justify-center font-bold text-sm shrink-0">
+            <div className="flex items-center gap-2.5 pt-3 border-t border-slate-100">
+              <div className="w-9 h-9 rounded-full bg-orange-100 text-[#c2410c] flex items-center justify-center font-bold text-xs shrink-0">
                 RN
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-bold text-[#0d1c2f] truncate">
+                <span className="text-xs font-bold text-[#0d1c2f] truncate">
                   Dr. Rohini Nambiar
                 </span>
-                <span className="text-xs text-slate-500 truncate">
+                <span className="text-[11px] text-slate-500 truncate">
                   Director, Nambiar Multispeciality Dental, Bengaluru
                 </span>
               </div>
@@ -1929,25 +1899,25 @@ export default function HomePage() {
 
           {/* Review 2: Sameer S. Singhania */}
           <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-6">
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               <div className="flex items-center gap-1 text-[#c2410c]">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
+                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
                 ))}
               </div>
-              <p className="text-sm text-slate-600 italic leading-relaxed">
+              <p className="text-xs text-slate-600 italic leading-relaxed">
                 &ldquo;In a franchise model, brand compliance is non-negotiable. BharatBN audited our location on-site, verified our educator qualifications, and gave parents the confidence to book campus tours directly.&rdquo;
               </p>
             </div>
-            <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-              <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0">
+            <div className="flex items-center gap-2.5 pt-3 border-t border-slate-100">
+              <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">
                 SS
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-bold text-[#0d1c2f] truncate">
+                <span className="text-xs font-bold text-[#0d1c2f] truncate">
                   Sameer S. Singhania
                 </span>
-                <span className="text-xs text-slate-500 truncate">
+                <span className="text-[11px] text-slate-500 truncate">
                   Franchise Trustee, EuroKids Mumbai Cluster
                 </span>
               </div>
@@ -1956,25 +1926,25 @@ export default function HomePage() {
 
           {/* Review 3: Vikram Kulkarni */}
           <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-6">
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               <div className="flex items-center gap-1 text-[#c2410c]">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
+                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
                 ))}
               </div>
-              <p className="text-sm text-slate-600 italic leading-relaxed">
+              <p className="text-xs text-slate-600 italic leading-relaxed">
                 &ldquo;The Pay-As-You-Rank™ model is revolutionary in Indian B2B. We only pay when we arrive at the top of precision tooling searches for the Chakan auto belt. No advance hostage fees.&rdquo;
               </p>
             </div>
-            <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0">
+            <div className="flex items-center gap-2.5 pt-3 border-t border-slate-100">
+              <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs shrink-0">
                 VK
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-bold text-[#0d1c2f] truncate">
+                <span className="text-xs font-bold text-[#0d1c2f] truncate">
                   Vikram Kulkarni
                 </span>
-                <span className="text-xs text-slate-500 truncate">
+                <span className="text-[11px] text-slate-500 truncate">
                   Managing Partner, Kulkarni CNC Dies &amp; Moulds, Pune
                 </span>
               </div>
