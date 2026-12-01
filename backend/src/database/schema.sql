@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_email ON users (LOWER(email));
-CREATE INDEX IF NOT EXISTS idx_users_phone ON users (phone);
+CREATE INDEX IF NOT8 EXISTS idx_users_phone ON users (phone);
 
 -- 2. UNIVERSAL ENTITIES (Businesses, People, Associations, Institutions, Government)
 CREATE TABLE IF NOT EXISTS entities (

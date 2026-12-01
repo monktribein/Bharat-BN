@@ -348,6 +348,52 @@ export default function ClaimModerationPage() {
 
     const syncFromRemote = async () => {
       try {
+        // 1. Fetch real person entities from BharatBN Backend Universal Entity Engine (Supabase)
+        const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+        const entRes = await fetch(`${apiBase}/entities?type=person`).catch(() => null);
+        if (entRes && entRes.ok) {
+          const entities = await entRes.json();
+          if (isSubscribed && Array.isArray(entities) && entities.length > 0) {
+            setPeopleClaims((prev) => {
+              const map = new Map<string, PersonClaimItem>();
+              prev.forEach((p) => {
+                const k = (p.slug || p.id || '').toLowerCase();
+                if (k) map.set(k, p);
+              });
+
+              entities.forEach((ent: any) => {
+                const slugKey = (ent.slug || ent.id || '').toLowerCase();
+                if (!slugKey) return;
+                const mappedStatus: 'pending' | 'approved' | 'rejected' =
+                  ent.status === 'approved'
+                    ? 'approved'
+                    : ent.status === 'suspended'
+                    ? 'rejected'
+                    : 'pending';
+                map.set(slugKey, {
+                  id: ent.id,
+                  name: ent.name,
+                  slug: ent.slug,
+                  handle: `@${ent.slug}`,
+                  role: ent.profile?.headline || 'Creator & Public Voice',
+                  badge: ent.profile?.badge || 'Member',
+                  location: ent.profile?.location || 'India',
+                  email: ent.profile?.email || '',
+                  phone: ent.profile?.phone || '',
+                  quote: ent.profile?.sections?.quote || '',
+                  avatarUrl: ent.profile?.avatarUrl || '/people/default-avatar.svg',
+                  coverUrl: ent.profile?.coverUrl || '/people/default-cover.svg',
+                  status: mappedStatus,
+                  submittedAt: ent.createdAt ? new Date(ent.createdAt).toLocaleDateString() : 'Today',
+                  isVerified: Boolean(ent.isVerified),
+                });
+              });
+
+              return Array.from(map.values());
+            });
+          }
+        }
+
         let res = await fetch('/api/sync').catch(() => null);
         if (!res || !res.ok) {
           res = await fetch('http://localhost:3000/api/sync').catch(() => null);
