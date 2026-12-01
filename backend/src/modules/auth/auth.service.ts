@@ -1,0 +1,330 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import * as crypto from 'crypto';
+import { v4 as uuidv4 } from 'uuid';
+import { DatabaseService } from '../../database/database.service';
+import { AuthUser, JwtPayload, UserRole } from './auth.types';
+import { LoginDto, RegisterDto } from './dto/auth.dto';
+
+interface StoredUser extends AuthUser {
+  passwordHash: string;
+}
+
+interface OtpRecord {
+  otpHash: string;
+  expiresAt: number;
+}
+
+@Injectable()
+export class AuthService {
+  private readonly memoryUsers = new Map<string, StoredUser>();
+  private readonly otpStore = new Map<string, OtpRecord>();
+  private readonly jwtSecret: string;
+
+  constructor(private readonly db: DatabaseService) {
+    this.jwtSecret =
+      process.env.JWT_SECRET || 'bharatbn-dev-jwt-secret-change-in-production';
+  }
+
+  private hashPassword(password: string): string {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+    return `${salt}:${derived}`;
+  }
+
+  private verifyPassword(password: string, storedHash: string): boolean {
+    const [salt, keyHex] = storedHash.split(':');
+    if (!salt || !keyHex) return false;
+    const keyBuf = Buffer.from(keyHex, 'hex');
+    const derivedBuf = crypto.scryptSync(password, salt, 64);
+    if (keyBuf.length !== derivedBuf.length) return false;
+    return crypto.timingSafeEqual(keyBuf, derivedBuf);
+  }
+
+  private base64UrlEncode(input: string | Buffer): string {
+    return Buffer.from(input)
+      .toString('base64')
+      .replace(/=/g, '')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_');
+  }
+
+  private base64UrlDecode(input: string): string {
+    const pad = input.length % 4 === 0 ? '' : '='.repeat(4 - (input.length % 4));
+    const b64 = input.replace(/-/g, '+').replace(/_/g, '/') + pad;
+    return Buffer.from(b64, 'base64').toString('utf8');
+  }
+
+  signToken(user: AuthUser): string {
+    const now = Math.floor(Date.now() / 1000);
+    const payload: JwtPayload = {
+      sub: user.id,
+      role: user.role,
+      email: user.email,
+      fullName: user.fullName,
+      iat: now,
+      exp: now + 60 * 60 * 24 * 7, // 7 days
+    };
+    const header = this.base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+    const body = this.base64UrlEncode(JSON.stringify(payload));
+    const sig = this.base64UrlEncode(
+      crypto.createHmac('sha256', this.jwtSecret).update(`${header}.${body}`).digest(),
+    );
+    return `${header}.${body}.${sig}`;
+  }
+
+  verifyToken(token: string): JwtPayload {
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      throw new UnauthorizedException('Invalid token format');
+    }
+    const [header, body, sig] = parts;
+    const expectedSig = this.base64UrlEncode(
+      crypto.createHmac('sha256', this.jwtSecret).update(`${header}.${body}`).digest(),
+    );
+    const sigBuf = Buffer.from(sig);
+    const expectedBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+      throw new UnauthorizedException('Invalid token signature');
+    }
+
+    const payload = JSON.parse(this.base64UrlDecode(body)) as JwtPayload;
+    if (payload.exp < Math.floor(Date.now() / 1000)) {
+      throw new UnauthorizedException('Token expired');
+    }
+    return payload;
+  }
+
+  private sanitizeUser(u: StoredUser): AuthUser {
+    const { passwordHash: _, ...safe } = u;
+    return safe;
+  }
+
+  async register(dto: RegisterDto): Promise<{ user: AuthUser; accessToken: string }> {
+    const email = dto.email?.trim().toLowerCase();
+    const phone = dto.phone?.trim();
+    if (!email && !phone) {
+      throw new BadRequestException('Either email or phone is required');
+    }
+
+    const role: UserRole = dto.role || 'owner';
+    const passwordHash = this.hashPassword(dto.password);
+    const supabase = this.db.getSupabase();
+
+    if (supabase) {
+      if (email) {
+        const { data: existingEmail } = await supabase
+          .from('users')
+          .select('id')
+          .eq('email', email)
+          .maybeSingle();
+        if (existingEmail) throw new ConflictException('Email already registered');
+      }
+      if (phone) {
+        const { data: existingPhone } = await supabase
+          .from('users')
+          .select('id')
+          .eq('phone', phone)
+          .maybeSingle();
+        if (existingPhone) throw new ConflictException('Phone already registered');
+      }
+
+      const { data, error } = await supabase
+        .from('users')
+        .insert({
+          email: email || null,
+          phone: phone || null,
+          full_name: dto.fullName.trim(),
+          password_hash: passwordHash,
+          role,
+        })
+        .select('id, email, phone, full_name, role, is_active, created_at')
+        .single();
+
+      if (error) {
+        throw new BadRequestException(error.message);
+      }
+
+      const user: AuthUser = {
+        id: data.id,
+        email: data.email || undefined,
+        phone: data.phone || undefined,
+        fullName: data.full_name,
+        role: data.role,
+        isActive: data.is_active,
+        createdAt: data.created_at,
+      };
+      return { user, accessToken: this.signToken(user) };
+    }
+
+    for (const existing of this.memoryUsers.values()) {
+      if (email && existing.email === email) {
+        throw new ConflictException('Email already registered');
+      }
+      if (phone && existing.phone === phone) {
+        throw new ConflictException('Phone already registered');
+      }
+    }
+
+    const newUser: StoredUser = {
+      id: uuidv4(),
+      email,
+      phone,
+      fullName: dto.fullName.trim(),
+      role,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+      passwordHash,
+    };
+    this.memoryUsers.set(newUser.id, newUser);
+    const safeUser = this.sanitizeUser(newUser);
+    return { user: safeUser, accessToken: this.signToken(safeUser) };
+  }
+
+  async login(dto: LoginDto): Promise<{ user: AuthUser; accessToken: string }> {
+    const identifier = dto.identifier.trim().toLowerCase();
+    const supabase = this.db.getSupabase();
+
+    if (supabase) {
+      const column = identifier.includes('@') ? 'email' : 'phone';
+      const { data } = await supabase
+        .from('users')
+        .select('id, email, phone, full_name, password_hash, role, is_active, created_at')
+        .eq(column, identifier)
+        .maybeSingle();
+
+      if (!data || !this.verifyPassword(dto.password, data.password_hash)) {
+        throw new UnauthorizedException('Invalid credentials');
+      }
+      if (!data.is_active) {
+        throw new UnauthorizedException('Account is suspended');
+      }
+
+      const user: AuthUser = {
+        id: data.id,
+        email: data.email || undefined,
+        phone: data.phone || undefined,
+        fullName: data.full_name,
+        role: data.role,
+        isActive: data.is_active,
+        createdAt: data.created_at,
+      };
+      return { user, accessToken: this.signToken(user) };
+    }
+
+    const found = Array.from(this.memoryUsers.values()).find(
+      (u) => u.email === identifier || u.phone === identifier,
+    );
+    if (!found || !this.verifyPassword(dto.password, found.passwordHash)) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    if (!found.isActive) {
+      throw new UnauthorizedException('Account is suspended');
+    }
+
+    const safeUser = this.sanitizeUser(found);
+    return { user: safeUser, accessToken: this.signToken(safeUser) };
+  }
+
+  async getMe(userId: string): Promise<AuthUser> {
+    const supabase = this.db.getSupabase();
+    if (supabase) {
+      const { data } = await supabase
+        .from('users')
+        .select('id, email, phone, full_name, role, is_active, created_at')
+        .eq('id', userId)
+        .maybeSingle();
+      if (!data) throw new UnauthorizedException('User not found');
+      return {
+        id: data.id,
+        email: data.email || undefined,
+        phone: data.phone || undefined,
+        fullName: data.full_name,
+        role: data.role,
+        isActive: data.is_active,
+        createdAt: data.created_at,
+      };
+    }
+
+    const found = this.memoryUsers.get(userId);
+    if (!found) throw new UnauthorizedException('User not found');
+    return this.sanitizeUser(found);
+  }
+
+  async sendOtp(identifierRaw: string): Promise<{
+    sent: boolean;
+    channel: 'email' | 'sms';
+    expiresInSeconds: number;
+    devOtp?: string;
+  }> {
+    const identifier = identifierRaw.trim().toLowerCase();
+    const otp = String(crypto.randomInt(100000, 999999));
+    const otpHash = crypto.createHash('sha256').update(`${identifier}:${otp}`).digest('hex');
+    this.otpStore.set(identifier, {
+      otpHash,
+      expiresAt: Date.now() + 5 * 60 * 1000,
+    });
+
+    const isEmail = identifier.includes('@');
+    let delivered = false;
+
+    if (isEmail && process.env.RESEND_API_KEY) {
+      try {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: process.env.OTP_FROM_EMAIL || 'BharatBN <no-reply@bharatbn.com>',
+            to: [identifier],
+            subject: 'Your BharatBN Verification OTP',
+            html: `<p>Your BharatBN verification code is <strong>${otp}</strong>. It expires in 5 minutes.</p>`,
+          }),
+        });
+        delivered = res.ok;
+      } catch {
+        delivered = false;
+      }
+    }
+
+    if (!delivered) {
+      console.log(`[BharatBN OTP] Code for ${identifier}: ${otp}`);
+    }
+
+    return {
+      sent: true,
+      channel: isEmail ? 'email' : 'sms',
+      expiresInSeconds: 300,
+      ...(process.env.NODE_ENV !== 'production' && !delivered ? { devOtp: otp } : {}),
+    };
+  }
+
+  verifyOtp(identifierRaw: string, otpRaw: string): { verified: boolean } {
+    const identifier = identifierRaw.trim().toLowerCase();
+    const record = this.otpStore.get(identifier);
+    if (!record) {
+      throw new BadRequestException('No OTP requested for this email/phone');
+    }
+    if (Date.now() > record.expiresAt) {
+      this.otpStore.delete(identifier);
+      throw new BadRequestException('OTP expired. Please request a new one.');
+    }
+
+    const candidateHash = crypto
+      .createHash('sha256')
+      .update(`${identifier}:${otpRaw.trim()}`)
+      .digest('hex');
+    if (candidateHash !== record.otpHash) {
+      throw new BadRequestException('Invalid OTP code');
+    }
+
+    this.otpStore.delete(identifier);
+    return { verified: true };
+  }
+}

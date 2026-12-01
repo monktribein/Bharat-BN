@@ -567,66 +567,47 @@ export default function PeopleDirectoryPage() {
         )}
       </AnimatePresence>
 
-      {/* ===== HERO + SEARCH + CATEGORIES UNIFIED SECTION ===== */}
-      <div className="bg-gradient-to-br from-[#06192E] via-[#07213A] to-[#0A2E52] text-white relative overflow-hidden">
-        {/* Background decorative pattern */}
-        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'radial-gradient(circle at 20% 50%, #F95700 0%, transparent 50%), radial-gradient(circle at 80% 20%, #0EA5E9 0%, transparent 50%)' }} />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/5 rounded-full blur-3xl -translate-y-32 translate-x-32" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-blue-500/5 rounded-full blur-3xl translate-y-20 -translate-x-20" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
-          {/* Top Label */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-[11px] font-black uppercase tracking-widest mb-6">
-            <Flame className="w-3 h-3 text-orange-400" />
-            <span>India&apos;s Business &amp; People Network</span>
-          </div>
-
-          {/* Title + Subtitle */}
-          <div className="max-w-2xl mb-8">
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-black tracking-tight leading-tight mb-3">
-              Discover &amp; Follow<br />
-              <span className="text-[#F95700]">Voices of Bharat</span>
+      {/* ===== CLEAN PEOPLE DIRECTORY HEADER ===== */}
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
+          <div className="max-w-2xl mb-6">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+              People on BharatBN
             </h1>
-            <p className="text-sm sm:text-base text-slate-300/80 leading-relaxed">
-              Connect with verified public figures, leaders, creators, and industry pioneers building a stronger, self-reliant nation.
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Find verified professionals, business founders, doctors, educators, and public figures across India.
             </p>
           </div>
 
-          {/* ===== UNIFIED SEARCH + CATEGORY BAR ===== */}
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
-            {/* Search Row */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100">
-              <Search className="w-5 h-5 text-[#F95700] flex-shrink-0" />
+          {/* Search + Category Bar */}
+          <div className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+            <div className="flex items-center gap-3 px-4 py-3 bg-white border-b border-slate-200">
+              <Search className="w-4 h-4 text-slate-400 flex-shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by name (e.g. Anand Sahu, Kashish), @handle, role, or location..."
-                className="w-full text-[13.5px] text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none font-medium"
+                placeholder="Search by name, profession, city, or @handle..."
+                className="w-full text-sm text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none"
               />
-              {searchQuery ? (
+              {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="flex-shrink-0 text-[11px] font-bold text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-lg transition cursor-pointer"
+                  className="flex-shrink-0 text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition cursor-pointer"
                 >
                   Clear
                 </button>
-              ) : (
-                <div className="flex-shrink-0 text-[11px] font-bold text-slate-300 bg-slate-50 px-3 py-1 rounded-lg border border-slate-200">
-                  ⌘ K
-                </div>
               )}
             </div>
 
-            {/* Category Pills Row */}
-            <div className="flex items-center gap-1.5 px-3 py-3 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-2 px-3 py-2.5 overflow-x-auto no-scrollbar">
               {[
-                { label: 'All', icon: '🌐' },
-                { label: 'Public Figures & Speakers', icon: '🎙️' },
-                { label: 'Creators & Influencers', icon: '✨' },
-                { label: 'Industry Leaders', icon: '🏆' },
-                { label: 'Community & Thinkers', icon: '💡' },
+                { label: 'All' },
+                { label: 'Public Figures & Speakers' },
+                { label: 'Creators & Influencers' },
+                { label: 'Industry Leaders' },
+                { label: 'Community & Thinkers' },
               ].map((cat) => {
                 const isActive = selectedCategory === cat.label;
                 return (
@@ -634,14 +615,13 @@ export default function PeopleDirectoryPage() {
                     key={cat.label}
                     type="button"
                     onClick={() => setSelectedCategory(cat.label)}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[12px] font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
                       isActive
-                        ? 'bg-[#07213A] text-white border-[#07213A] shadow-md'
-                        : 'bg-transparent text-slate-600 border-slate-200 hover:border-[#07213A]/30 hover:text-[#07213A] hover:bg-slate-50'
+                        ? 'bg-[#07213A] text-white border-[#07213A]'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
                     }`}
                   >
-                    <span>{cat.icon}</span>
-                    <span>{cat.label}</span>
+                    {cat.label}
                   </button>
                 );
               })}
@@ -654,20 +634,20 @@ export default function PeopleDirectoryPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
-              <span>Verified Profiles</span>
-              <span className="text-xs font-bold text-slate-400 font-mono bg-slate-100 px-2 py-0.5 rounded-full">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span>People Directory</span>
+              <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
                 {filteredPeople.length}
               </span>
               {!ownerSession && (
-                <span className="text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
                   <Lock className="w-2.5 h-2.5" />
                   Login to Follow
                 </span>
               )}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Click &quot;View Profile&quot; to explore articles, speeches, and video gallery
+              Browse profiles and connect directly
             </p>
           </div>
 

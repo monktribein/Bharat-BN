@@ -56,6 +56,7 @@ import {
   LinkedInIcon,
 } from '@/components/SocialIcons';
 import { broadcastAssetUpdate } from '@/lib/syncClient';
+import { getStoredAccessToken, updateEntity } from '@/lib/entityApi';
 import { getRealMetrics, syncRealMetricsFromServer } from '@/lib/realMetrics';
 import {
   peopleDatabase,
@@ -1150,6 +1151,38 @@ export default function PersonDashboardPage() {
     try {
       localStorage.setItem('bharatbn_owner_session', JSON.stringify(updatedSession));
       window.dispatchEvent(new Event('bharatbn_auth_changed'));
+
+      // Sync to BharatBN Backend Universal Entity Engine (Supabase) if authenticated
+      const token = getStoredAccessToken();
+      if (token && (updatedSession.personId || cleanSlug)) {
+        updateEntity(token, updatedSession.personId || cleanSlug, {
+          name: updatedSession.name,
+          profile: {
+            headline: updatedSession.role,
+            badge: updatedSession.badge,
+            aboutText: updatedSession.aboutText,
+            avatarUrl: updatedSession.avatarUrl,
+            coverUrl: updatedSession.coverUrl,
+            email: updatedSession.email,
+            phone: updatedSession.phone,
+            website: updatedSession.website,
+            location: updatedSession.location,
+            socialLinks: currSocial,
+            sections: {
+              quote: updatedSession.quote,
+              educationList: currEdu,
+              experienceList: currExp,
+              achievementsList: currAch,
+              newsList: currNews,
+              gallery: currGallery,
+              videoList: currVideos,
+              updates: currUpdates,
+              communityStoriesList: currStories,
+              featuredVideo: currFeaturedVideo,
+            },
+          },
+        }).catch(() => {});
+      }
 
       // Save into people store with all modules
       const stored = localStorage.getItem('bharatbn_people_store');

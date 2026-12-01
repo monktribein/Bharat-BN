@@ -93,22 +93,29 @@ export default function BusinessLoginModal({
           // ================= PERSONAL PROFILE SESSION =================
           let matched: any = null;
 
-          // Check stored people in localStorage
-          try {
-            const stored = localStorage.getItem('bharatbn_people_store');
-            if (stored) {
-              const people = JSON.parse(stored);
-              if (Array.isArray(people)) {
-                matched = people.find((p: any) => {
-                  const em = (p.email || '').toLowerCase();
-                  const ph = (p.phone || '').replace(/[^0-9]/g, '');
-                  const hdl = (p.handle || '').toLowerCase().replace(/^@/, '');
-                  const search = inputContact.toLowerCase().replace(/^@/, '');
-                  return em === search || hdl === search || (ph && ph.includes(search.replace(/[^0-9]/g, '')));
-                });
+          // Check stored people in localStorage (only during login)
+          if (mode === 'login') {
+            try {
+              const stored = localStorage.getItem('bharatbn_people_store');
+              if (stored) {
+                const people = JSON.parse(stored);
+                if (Array.isArray(people)) {
+                  const search = inputContact.toLowerCase().replace(/^@/, '').trim();
+                  const searchDigits = search.replace(/[^0-9]/g, '');
+                  matched = people.find((p: any) => {
+                    const em = (p.email || '').toLowerCase().trim();
+                    const ph = (p.phone || '').replace(/[^0-9]/g, '');
+                    const hdl = (p.handle || '').toLowerCase().replace(/^@/, '').trim();
+                    return (
+                      (em && em === search) ||
+                      (hdl && hdl === search) ||
+                      (searchDigits.length >= 6 && ph && ph.includes(searchDigits))
+                    );
+                  });
+                }
               }
-            }
-          } catch {}
+            } catch {}
+          }
 
           // Default fallback profiles ONLY during login with exact demo credentials (never on signup)
           if (!matched && mode === 'login') {
@@ -159,12 +166,12 @@ export default function BusinessLoginModal({
             slug: matched?.slug || cleanSlug,
             handle: matched?.handle || `@${cleanSlug}`,
             role: matched?.role || 'Creator & Professional',
-            badge: matched?.badge || 'Verified Member',
+            badge: matched?.badge || 'Member',
             email: matched?.email || (inputContact.includes('@') ? inputContact : `${cleanSlug}@bharatbn.com`),
             avatarUrl: matched?.avatarUrl || '/people/default-avatar.svg',
             coverUrl: matched?.coverUrl || '/people/default-cover.svg',
-            isVerified: matched ? matched.isVerified !== false : true,
-            status: 'approved',
+            isVerified: matched ? matched.isVerified === true : false,
+            status: matched ? 'approved' : 'pending',
           };
 
           // If signup, save to people store

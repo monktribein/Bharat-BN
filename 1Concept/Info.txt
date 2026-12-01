@@ -1,0 +1,34 @@
+
+PROJECT CONCEPT:
+BharatBN ka actual vision ek "Digital Bharat Ecosystem" banana hai jahan Businesses, People, Associations, Institutions aur Government-related entities ek common profile database ke through connected hon, AI-assisted onboarding ho, SEO se traffic aaye, social networking ho, aur partner network ke through revenue generate ho. Ye sirf directory nahi, balki LinkedIn + JustDial + IndiaMart + Social Network + Franchise Marketplace ka hybrid platform hai.
+
+
+
+Instead of separate databases for Businesses, People, Associations, etc., every profile on BharatBN is an Entity:
+
+entities (Core Identity): id, type (business | person | association | institution | government), name, slug, status (draft | pending_review | approved | suspended), owner_user_id, is_verified.
+entity_profiles (Flexible Profile Data): Stores bio/about, avatar, cover, contact info, social links, gallery, videos, credentials/education/experience, and view_count.
+entity_relationships (The Graph): Connects any two entities—e.g. Person -> works_at / founder_of -> Business, Business -> member_of -> Association, User -> follows -> Entity.
+url_registry & seo_metadata: Every entity gets one canonical slug/URL, JSON-LD schema, meta title/description, and sitemap entry.
+
+Every future module (Leads, Jobs, Franchise, Ads, Feed, Messaging) attaches to entity_id—zero data silos.
+
+Phase 1: Foundation (Start Here)
+Step	Module	What We Build
+1.1	Database Schema (PostgreSQL / Supabase)	Create unified tables: users, entities, entity_profiles, entity_relationships, url_registry, seo_metadata.
+1.2	Authentication & RBAC (backend/src/modules/auth)	Real JWT + Email/Phone OTP & password auth (strictly non-AI). Roles: user, owner, partner, admin, super_admin with route guards.
+1.3	Universal Entity Engine (backend/src/modules/entities)	Unified API (POST /entities, GET /entities/:slug, PATCH /entities/:id, POST /entities/:id/relationships) that powers both Businesses and People from one engine.
+1.4	Profile, SEO & Search Engines	Connect existing url-registry + taxonomy modules to entities; add indexed search across entity types, locations, and categories; dynamic sitemap.xml + JSON-LD.
+1.5	Frontend & Admin Wiring	Replace localStorage auth/people silos in AuthPageClient, /dashboard, /dashboard/person, /people/[slug], and admin/ with real API calls + JWT sessions.
+Phases 2–5 Roadmap (Built on Top of Phase 1)
+Phase 2 — Revenue MVP:
+AI Onboarding Assistant (AI generates descriptions, FAQs, SEO metadata, category tags, duplicate detection—never touches auth/payments/DB).
+Approval Workflow (Admin console queue moves entity pending_review -> approved and triggers SEO publish).
+Payment, Subscription & Commission Engine (Deterministic ledger + Razorpay/Stripe webhooks + Partner Dashboard crediting commission on approved/paid entities).
+Phase 3 — Expansion: Associations, Jobs, Industrial Exchange, and Franchise Opportunities—each just a module linked to entity_id.
+Phase 4 — Traffic Growth: Featured Ads, Promotions, and Auto-Publishing (via BullMQ background jobs).
+Phase 5 — Networking: Real Followers, Activity Feed, Direct Messaging, and Communities powered by entity_relationships.
+How Each Customer Flows Through the System
+Partner / Sales / Self-Signup creates a User -> creates an Entity (draft).
+Collect Info + AI Content: User enters basic details -> AI drafts description, FAQs, categories, SEO metadata -> User reviews & edits.
+Payment -> Approval -> Publish: Payment succeeds -> enters Admin Approval Queue -> Admin approves -> url_registry publishes the live SEO page -> Partner Commission is credited automatically -> Leads & Upsells begin.

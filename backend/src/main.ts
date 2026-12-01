@@ -38,6 +38,8 @@ async function bootstrap() {
       'AI-Powered Business Discovery & Enterprise Visibility Platform - Engine 7 API Specification',
     )
     .setVersion('1.0')
+    .addTag('auth', 'Deterministic Authentication & RBAC')
+    .addTag('entities', 'Universal Entity Engine & Relationships')
     .addTag('businesses', 'Directory Listings & Search')
     .addTag('claims', 'Business Claim & Verification Workflows')
     .addTag('franchise', 'Enterprise Franchise Brand & Branches')

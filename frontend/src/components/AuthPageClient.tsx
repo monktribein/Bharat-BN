@@ -18,6 +18,14 @@ import {
   ShieldCheck,
   Lock,
 } from 'lucide-react';
+import {
+  createEntity,
+  loginUser,
+  registerUser,
+  sendOtp,
+  setStoredAccessToken,
+  verifyOtp,
+} from '@/lib/entityApi';
 
 interface AuthPageClientProps {
   initialMode: 'login' | 'signup';
@@ -40,12 +48,41 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authSuccess, setAuthSuccess] = useState(false);
   const [successUser, setSuccessUser] = useState<any>(null);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
 
   // Sync mode with prop
   useEffect(() => {
     setMode(initialMode);
     setErrorMessage(null);
+    setOtpSent(false);
+    setOtpVerified(false);
+    setOtpCode('');
+    setDevOtpHint(null);
   }, [initialMode]);
+
+  const handleSendOtp = async () => {
+    setErrorMessage(null);
+    const target = emailOrPhone.trim();
+    if (!target) {
+      setErrorMessage('Enter your Email or Mobile number first to receive an OTP.');
+      return;
+    }
+    setIsSendingOtp(true);
+    try {
+      const res = await sendOtp(target);
+      setOtpSent(true);
+      setOtpVerified(false);
+      setDevOtpHint(res.devOtp || null);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Could not send OTP. Make sure backend is running.');
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +112,7 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
         const cleanName =
           name.trim() ||
@@ -91,22 +128,29 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
           // ================= PERSONAL PROFILE SESSION =================
           let matched: any = null;
 
-          // Check stored people in localStorage
-          try {
-            const stored = localStorage.getItem('bharatbn_people_store');
-            if (stored) {
-              const people = JSON.parse(stored);
-              if (Array.isArray(people)) {
-                matched = people.find((p: any) => {
-                  const em = (p.email || '').toLowerCase();
-                  const ph = (p.phone || '').replace(/[^0-9]/g, '');
-                  const hdl = (p.handle || '').toLowerCase().replace(/^@/, '');
-                  const search = inputContact.toLowerCase().replace(/^@/, '');
-                  return em === search || hdl === search || (ph && ph.includes(search.replace(/[^0-9]/g, '')));
-                });
+          // Check stored people in localStorage (only during login)
+          if (mode === 'login') {
+            try {
+              const stored = localStorage.getItem('bharatbn_people_store');
+              if (stored) {
+                const people = JSON.parse(stored);
+                if (Array.isArray(people)) {
+                  const search = inputContact.toLowerCase().replace(/^@/, '').trim();
+                  const searchDigits = search.replace(/[^0-9]/g, '');
+                  matched = people.find((p: any) => {
+                    const em = (p.email || '').toLowerCase().trim();
+                    const ph = (p.phone || '').replace(/[^0-9]/g, '');
+                    const hdl = (p.handle || '').toLowerCase().replace(/^@/, '').trim();
+                    return (
+                      (em && em === search) ||
+                      (hdl && hdl === search) ||
+                      (searchDigits.length >= 6 && ph && ph.includes(searchDigits))
+                    );
+                  });
+                }
               }
-            }
-          } catch {}
+            } catch {}
+          }
 
           // Default fallback profiles ONLY during login with exact demo credentials (never on signup)
           if (!matched && mode === 'login') {
@@ -157,13 +201,50 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
             slug: matched?.slug || cleanSlug,
             handle: matched?.handle || `@${cleanSlug}`,
             role: matched?.role || 'Creator & Professional',
-            badge: matched?.badge || 'Verified Member',
+            badge: matched?.badge || 'Member',
             email: matched?.email || (inputContact.includes('@') ? inputContact : `${cleanSlug}@bharatbn.com`),
             avatarUrl: matched?.avatarUrl || '/people/default-avatar.svg',
             coverUrl: matched?.coverUrl || '/people/default-cover.svg',
-            isVerified: matched ? matched.isVerified !== false : true,
-            status: 'approved',
+            isVerified: matched ? matched.isVerified === true : false,
+            status: matched ? 'approved' : 'pending',
           };
+
+          // Sync with BharatBN Backend Auth + Universal Entity Engine (Supabase)
+          try {
+            if (mode === 'signup') {
+              const authRes = await registerUser({
+                fullName: session.name,
+                email: inputContact.includes('@') ? inputContact : undefined,
+                phone: !inputContact.includes('@') ? inputContact : undefined,
+                password: password || 'BharatBN@123',
+                role: 'owner',
+              });
+              setStoredAccessToken(authRes.accessToken);
+              const createdEntity = await createEntity(authRes.accessToken, {
+                type: 'person',
+                name: session.name,
+                slug: session.slug,
+                profile: {
+                  headline: session.role,
+                  badge: session.badge,
+                  avatarUrl: session.avatarUrl,
+                  coverUrl: session.coverUrl,
+                  email: session.email,
+                },
+              });
+              if (createdEntity?.id) {
+                session.personId = createdEntity.id;
+              }
+            } else {
+              const authRes = await loginUser({
+                identifier: inputContact,
+                password: password || 'BharatBN@123',
+              });
+              setStoredAccessToken(authRes.accessToken);
+            }
+          } catch {
+            // Graceful fallback to local session if backend is offline in local dev
+          }
 
           // If signup, save to people store with 0 real followers
           if (mode === 'signup') {
@@ -187,7 +268,7 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
           setAuthSuccess(true);
           setIsSubmitting(false);
 
-          setTimeout(() => {
+          setTimeout(async () => {
             if (redirectUrl) {
               router.push(redirectUrl);
             } else {
@@ -271,7 +352,7 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
           setAuthSuccess(true);
           setIsSubmitting(false);
 
-          setTimeout(() => {
+          setTimeout(async () => {
             if (redirectUrl) {
               router.push(redirectUrl);
             } else {
@@ -449,19 +530,86 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
                   <label className="text-xs font-bold text-slate-700">
                     Email, Mobile, or @Handle
                   </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder={
-                      accountType === 'business'
-                        ? 'owner@business.com or 9876543210'
-                        : 'kashish@bharatbn.com or @kashish'
-                    }
-                    value={emailOrPhone}
-                    onChange={(e) => setEmailOrPhone(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#F95700] focus:ring-2 focus:ring-[#F95700]/10 transition"
-                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      required
+                      placeholder={
+                        accountType === 'business'
+                          ? 'owner@business.com or 9876543210'
+                          : 'kashish@bharatbn.com or @kashish'
+                      }
+                      value={emailOrPhone}
+                      onChange={(e) => {
+                        setEmailOrPhone(e.target.value);
+                        if (otpSent) {
+                          setOtpSent(false);
+                          setOtpVerified(false);
+                          setDevOtpHint(null);
+                        }
+                      }}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#F95700] focus:ring-2 focus:ring-[#F95700]/10 transition"
+                    />
+                    {mode === 'signup' && (
+                      <button
+                        type="button"
+                        onClick={handleSendOtp}
+                        disabled={isSendingOtp}
+                        className="px-3.5 py-2.5 rounded-xl bg-[#07213A] hover:bg-[#0C2D4E] text-white text-xs font-bold whitespace-nowrap transition cursor-pointer disabled:opacity-50"
+                      >
+                        {isSendingOtp ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP'}
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                {/* OTP Verification Field during Sign Up */}
+                {mode === 'signup' && otpSent && (
+                  <div className="space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-slate-700">
+                        Enter 6-Digit OTP
+                      </label>
+                      {otpVerified && (
+                        <span className="text-[11px] font-bold text-emerald-600">
+                          ✓ Verified
+                        </span>
+                      )}
+                    </div>
+                    {devOtpHint && (
+                      <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 font-medium">
+                        Dev OTP (no email provider configured): <strong>{devOtpHint}</strong>
+                      </p>
+                    )}
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        maxLength={6}
+                        placeholder="6-digit OTP"
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-mono tracking-widest focus:outline-none focus:border-[#F95700]"
+                      />
+                      {!otpVerified && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setErrorMessage(null);
+                            try {
+                              await verifyOtp(emailOrPhone.trim(), otpCode.trim());
+                              setOtpVerified(true);
+                            } catch (err: any) {
+                              setErrorMessage(err?.message || 'Invalid OTP');
+                            }
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap transition cursor-pointer"
+                        >
+                          Verify OTP
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Password Field */}
                 <div className="space-y-1">
