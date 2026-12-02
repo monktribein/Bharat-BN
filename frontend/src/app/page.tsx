@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import SearchBar from '@/components/SearchBar';
+import AddBusinessBanner from '@/components/AddBusinessBanner';
 import { getRealMetrics, toggleRealFollow } from '@/lib/realMetrics';
 import { realMigratedBusinesses, VerifiedBusiness } from '@/data/migratedBusinesses';
 import {
@@ -1200,6 +1201,9 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* 1.6 ADD YOUR BUSINESS HERE! Banner */}
+      <AddBusinessBanner />
 
       {/* ======================================================== */}
       {/* 2. SECTION: Key Business Categories                      */}
