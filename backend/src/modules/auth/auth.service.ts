@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
+import * as nodemailer from 'nodemailer';
 import { v4 as uuidv4 } from 'uuid';
 import { DatabaseService } from '../../database/database.service';
 import { AuthUser, JwtPayload, UserRole } from './auth.types';
@@ -272,7 +273,29 @@ export class AuthService {
     const isEmail = identifier.includes('@');
     let delivered = false;
 
-    if (isEmail && process.env.RESEND_API_KEY) {
+    if (isEmail && process.env.SMTP_USER && process.env.SMTP_PASS) {
+      try {
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST || 'smtp.gmail.com',
+          port: Number(process.env.SMTP_PORT || 465),
+          secure: true,
+          auth: {
+            user: process.env.SMTP_USER,
+            pass: process.env.SMTP_PASS,
+          },
+        });
+        await transporter.sendMail({
+          from: process.env.OTP_FROM_EMAIL || `BharatBN <${process.env.SMTP_USER}>`,
+          to: identifier,
+          subject: 'Your BharatBN Verification OTP',
+          html: `<div style="font-family:sans-serif;padding:16px"><h2>BharatBN Email Verification</h2><p>Your 6-digit verification OTP is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px;color:#F95700">${otp}</p><p>This code expires in 5 minutes.</p></div>`,
+        });
+        delivered = true;
+      } catch (err) {
+        console.error('[BharatBN OTP] SMTP send failed:', err);
+        delivered = false;
+      }
+    } else if (isEmail && process.env.RESEND_API_KEY) {
       try {
         const res = await fetch('https://api.resend.com/emails', {
           method: 'POST',

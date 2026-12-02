@@ -726,16 +726,16 @@ export default function PeopleDirectoryPage() {
                   </div>
 
                   {/* Profile Body */}
-                  <div className="px-5 pb-5 relative flex-1 flex flex-col">
+                  <div className="px-4 pb-3.5 relative flex-1 flex flex-col">
                     {/* Avatar + Follow inline row */}
-                    <div className="flex items-end justify-between -mt-8 mb-4">
+                    <div className="flex items-end justify-between -mt-7 mb-2.5">
                       <div className="relative flex-shrink-0">
                         <Link
                           href={`/people/${person.slug}`}
                           onClick={() => {
                             try { sessionStorage.setItem('bharatbn_viewed_person', JSON.stringify(person)); } catch {}
                           }}
-                          className="relative w-16 h-16 rounded-2xl bg-white ring-4 ring-white shadow-xl overflow-hidden block hover:ring-[#F95700]/30 transition-all"
+                          className="relative w-16 h-16 rounded-full bg-white ring-4 ring-white shadow-xl overflow-hidden block hover:ring-[#F95700]/30 transition-all"
                           title={`View ${person.name}'s profile`}
                         >
                           {person.avatarUrl ? (
@@ -838,15 +838,15 @@ export default function PeopleDirectoryPage() {
 
                     {/* Quote */}
                     {person.quote && (
-                      <div className="flex-1 mb-4">
-                        <p className="text-[11.5px] text-slate-500 italic bg-slate-50/80 border border-slate-100 px-3 py-2.5 rounded-xl line-clamp-2 leading-relaxed">
+                      <div className="flex-1 mb-2.5">
+                        <p className="text-[11px] text-slate-500 italic bg-slate-50/80 border border-slate-100 px-2.5 py-1.5 rounded-lg line-clamp-1 leading-relaxed">
                           &ldquo;{person.quote}&rdquo;
                         </p>
                       </div>
                     )}
 
-                    {/* Footer: Stats + View Profile */}
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 mt-auto">
+                    {/* Footer: Stats */}
+                    <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 mt-auto">
                       <div className="flex items-center gap-3 text-[11px] text-slate-500">
                         <span className="flex items-center gap-1">
                           <Users className="w-3 h-3 text-slate-400" />
@@ -854,17 +854,6 @@ export default function PeopleDirectoryPage() {
                           <span>{String(person.followersCount) === '1' ? 'follower' : 'followers'}</span>
                         </span>
                       </div>
-                      <Link
-                        href={`/people/${person.slug}`}
-                        onClick={() => {
-                          try { sessionStorage.setItem('bharatbn_viewed_person', JSON.stringify(person)); } catch {}
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-[11px] font-black transition-all shadow-sm hover:shadow-md"
-                        title={`View ${person.name}'s complete profile`}
-                      >
-                        <span>View Profile</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </Link>
                     </div>
                   </div>
                 </motion.div>

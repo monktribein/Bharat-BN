@@ -544,10 +544,6 @@ function SearchContent() {
               Browse over 1,600+ audited businesses across NCR and All India with direct contact and WhatsApp details.
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold self-start sm:self-auto">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>1,617 Audited Listings</span>
-          </div>
         </div>
 
         <SearchBar

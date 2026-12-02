@@ -16,6 +16,14 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import {
+  registerUser,
+  loginUser,
+  sendOtp,
+  verifyOtp,
+  createEntity,
+  setStoredAccessToken,
+} from '@/lib/entityApi';
 
 interface BusinessLoginModalProps {
   isOpen: boolean;
@@ -33,22 +41,52 @@ export default function BusinessLoginModal({
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
-  const [accountType, setAccountType] = useState<'business' | 'person'>('business');
+  const accountType = 'person' as 'person' | 'business';
 
   // Simple Form States
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loginSuccess, setLoginSuccess] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     setMode(initialMode);
     setErrorMessage(null);
+    setOtpSent(false);
+    setOtpVerified(false);
+    setOtpCode('');
+    setDevOtpHint(null);
   }, [initialMode, isOpen]);
+
+  const handleSendOtp = async () => {
+    setErrorMessage(null);
+    const targetEmail = emailOrPhone.trim();
+    if (!targetEmail || !targetEmail.includes('@')) {
+      setErrorMessage('Please enter a valid Email Address to receive OTP.');
+      return;
+    }
+    setIsSendingOtp(true);
+    try {
+      const res = await sendOtp(targetEmail);
+      setOtpSent(true);
+      setOtpVerified(false);
+      setDevOtpHint(res.devOtp || null);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Could not send OTP.');
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
 
   if (!isOpen || !mounted) return null;
 
@@ -60,11 +98,27 @@ export default function BusinessLoginModal({
     const inputPass = password.trim();
 
     if (mode === 'signup' && !name.trim()) {
-      setErrorMessage(
-        accountType === 'business'
-          ? 'Please enter your Business Name.'
-          : 'Please enter your Full Name.'
-      );
+      setErrorMessage('Please enter your Full Name.');
+      return;
+    }
+
+    if (mode === 'signup' && !phone.trim()) {
+      setErrorMessage('Please enter your Mobile Number.');
+      return;
+    }
+
+    if (mode === 'signup' && (!inputContact || !inputContact.includes('@'))) {
+      setErrorMessage('Please enter a valid Email Address.');
+      return;
+    }
+
+    if (mode === 'signup' && !otpVerified) {
+      if (!otpSent) {
+        void handleSendOtp();
+        setErrorMessage('OTP sent to your email. Please enter and verify the 6-digit OTP.');
+      } else {
+        setErrorMessage('Please verify your Email OTP before creating your account.');
+      }
       return;
     }
 
@@ -313,9 +367,7 @@ export default function BusinessLoginModal({
               {mode === 'login' ? 'Log In' : 'Sign Up'}
             </h2>
             <p className="text-xs text-slate-500">
-              {accountType === 'business'
-                ? 'Business Account'
-                : 'Personal Profile'}
+              BharatBN Account
             </p>
           </div>
           <button
@@ -326,44 +378,6 @@ export default function BusinessLoginModal({
             <X className="w-4 h-4" />
           </button>
         </div>
-
-        {/* Role Toggle (Business vs Personal) */}
-        {!loginSuccess && (
-          <div className="p-3 bg-slate-50 border-b border-slate-100">
-            <div className="grid grid-cols-2 p-1 bg-white rounded-xl border border-slate-200 gap-1 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => {
-                  setAccountType('business');
-                  setErrorMessage(null);
-                }}
-                className={`py-1.5 px-2 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  accountType === 'business'
-                    ? 'bg-[#C94A00] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Building2 className="w-3.5 h-3.5" />
-                <span>Business</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAccountType('person');
-                  setErrorMessage(null);
-                }}
-                className={`py-1.5 px-2 rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  accountType === 'person'
-                    ? 'bg-[#C94A00] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <User className="w-3.5 h-3.5" />
-                <span>Personal</span>
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* Form Body */}
         <div className="p-5">
@@ -386,37 +400,115 @@ export default function BusinessLoginModal({
                 </div>
               )}
 
-              {/* Name Field (Only on Sign Up) */}
+              {/* Name & Mobile Number Fields (Only on Sign Up) */}
               {mode === 'signup' && (
-                <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {accountType === 'business' ? 'Business Name' : 'Full Name'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder={accountType === 'business' ? 'e.g. Royal Auto Hub' : 'e.g. Rahul Sharma'}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#C94A00] transition"
-                  />
-                </div>
+                <>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Rahul Sharma"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#C94A00] transition"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Mobile Number
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="e.g. 9876543210"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#C94A00] transition"
+                    />
+                  </div>
+                </>
               )}
 
-              {/* Email or Phone Field */}
+              {/* Email (Sign Up with OTP) or Email/Mobile (Log In) */}
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Email or Mobile Number
+                  {mode === 'signup' ? 'Email Address' : 'Email or Mobile Number'}
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={emailOrPhone}
-                  onChange={(e) => setEmailOrPhone(e.target.value)}
-                  placeholder="name@example.com or 9876543210"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#C94A00] transition"
-                />
+                <div className="flex gap-1.5">
+                  <input
+                    type={mode === 'signup' ? 'email' : 'text'}
+                    required
+                    value={emailOrPhone}
+                    onChange={(e) => {
+                      setEmailOrPhone(e.target.value);
+                      if (otpSent) {
+                        setOtpSent(false);
+                        setOtpVerified(false);
+                        setDevOtpHint(null);
+                      }
+                    }}
+                    placeholder={mode === 'signup' ? 'name@example.com' : 'name@example.com or 9876543210'}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#C94A00] transition"
+                  />
+                  {mode === 'signup' && (
+                    <button
+                      type="button"
+                      onClick={handleSendOtp}
+                      disabled={isSendingOtp}
+                      className="px-3 py-2 rounded-lg bg-[#07213A] hover:bg-[#0C2D4E] text-white text-[11px] font-bold whitespace-nowrap transition cursor-pointer disabled:opacity-50"
+                    >
+                      {isSendingOtp ? 'Sending...' : otpSent ? 'Resend' : 'Send OTP'}
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {/* Email OTP Verification Box */}
+              {mode === 'signup' && otpSent && (
+                <div className="space-y-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-slate-700">Email OTP</span>
+                    {otpVerified && (
+                      <span className="text-[11px] font-bold text-emerald-600">✓ Verified</span>
+                    )}
+                  </div>
+                  {devOtpHint && (
+                    <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+                      Dev OTP: <strong>{devOtpHint}</strong>
+                    </p>
+                  )}
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      maxLength={6}
+                      placeholder="6-digit OTP"
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono tracking-widest focus:outline-none focus:border-[#C94A00]"
+                    />
+                    {!otpVerified && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setErrorMessage(null);
+                          try {
+                            await verifyOtp(emailOrPhone.trim(), otpCode.trim());
+                            setOtpVerified(true);
+                          } catch (err: any) {
+                            setErrorMessage(err?.message || 'Invalid OTP');
+                          }
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold whitespace-nowrap transition cursor-pointer"
+                      >
+                        Verify
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Password Field */}
               <div className="space-y-1">

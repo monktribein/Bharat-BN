@@ -27,6 +27,8 @@ import {
   UserCheck,
   Stethoscope,
   GraduationCap,
+  HeartHandshake,
+  Landmark,
   Scale,
   Briefcase,
   Users,
@@ -1168,6 +1170,35 @@ export default function HomePage() {
             <SearchBar darkBg={isDarkHero} />
           </motion.div>
         </motion.div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* 1.5 MAIN ENTITY CATEGORIES (Businesses, People, NGOs, Institutions, Govt) */}
+      {/* ======================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          {[
+            { label: 'Businesses', sub: 'Companies & MSMEs', href: '/search?type=business', icon: Building2, color: 'bg-orange-50 text-[#c2410c]' },
+            { label: 'People', sub: 'Founders & Creators', href: '/people', icon: Users, color: 'bg-blue-50 text-blue-700' },
+            { label: 'NGOs & Associations', sub: 'Societies & Trusts', href: '/search?type=association', icon: HeartHandshake, color: 'bg-emerald-50 text-emerald-700' },
+            { label: 'Institutions', sub: 'Colleges & Schools', href: '/search?type=institution', icon: GraduationCap, color: 'bg-indigo-50 text-indigo-700' },
+            { label: 'Government', sub: 'Public & Civic Bodies', href: '/search?type=government', icon: Landmark, color: 'bg-slate-100 text-slate-800' },
+          ].map((cat) => (
+            <Link
+              key={cat.label}
+              href={cat.href}
+              className="group bg-white border border-slate-200 hover:border-[#c2410c]/40 rounded-2xl p-4 flex items-center gap-3.5 transition"
+            >
+              <div className={`w-11 h-11 rounded-xl ${cat.color} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
+                <cat.icon className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-[#0d1c2f] truncate">{cat.label}</div>
+                <div className="text-[11px] text-slate-500 truncate">{cat.sub}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* ======================================================== */}

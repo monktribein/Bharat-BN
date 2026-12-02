@@ -362,10 +362,10 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none" />
 
-            {/* Top-Right Badge: Verified Voice • BharatBN™ */}
-            <div className="absolute top-4 right-4 sm:top-5 sm:right-6 z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900/80 backdrop-blur-md text-white text-[10.5px] font-bold tracking-wider border border-white/20 shadow-md">
-              <span className="w-2 h-2 rounded-full bg-[#006c4a] inline-block animate-pulse" />
-              <span className="uppercase">Verified Voice • BharatBN™</span>
+            {/* Top-Right Badge: Personal Headline / Quote */}
+            <div className="absolute top-4 right-4 sm:top-5 sm:right-6 z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-900/80 backdrop-blur-md text-white text-[10.5px] font-bold tracking-wider border border-white/20 shadow-md max-w-[75%] truncate">
+              <span className="w-2 h-2 rounded-full bg-[#006c4a] inline-block animate-pulse shrink-0" />
+              <span className="truncate">{person.quote || 'VERIFIED VOICE • BHARATBN™'}</span>
             </div>
           </div>
 
@@ -374,8 +374,8 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 -mt-14 sm:-mt-16 relative z-10">
               {/* Avatar + Main Details */}
               <div className="flex flex-col sm:flex-row sm:items-end gap-5">
-                {/* Rounded Square Avatar with border & shadow popping into the cover */}
-                <div className="relative w-28 h-28 md:w-32 md:h-32 rounded-2xl bg-white p-1.5 shadow-md flex-shrink-0 border-2 border-white">
+                {/* Circular Avatar with border & shadow popping into the cover */}
+                <div className="relative w-28 h-28 md:w-32 md:h-32 rounded-full bg-white p-1.5 shadow-md flex-shrink-0 border-2 border-white">
                   <img
                     src={person.avatarUrl || '/people/default-avatar.svg'}
                     alt={person.name}
@@ -383,7 +383,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = '/people/default-avatar.svg';
                     }}
-                    className="w-full h-full object-cover rounded-xl"
+                    className="w-full h-full object-cover rounded-full"
                   />
                   {/* Verified Emerald Badge */}
                   <span
@@ -395,7 +395,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                 </div>
 
                 {/* Name, Badge, Role, Location */}
-                <div className="flex flex-col gap-1.5 pb-1">
+                <div className="flex flex-col gap-1.5 pt-2 sm:pt-16 pb-1">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0d1c2f] tracking-tight">
                       {person.name}
@@ -417,8 +417,40 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                 </div>
               </div>
 
-              {/* Action Buttons Row */}
-              <div className="flex flex-wrap items-center gap-2.5">
+              {/* Action Column: Stats + Buttons */}
+              <div className="flex flex-col items-start lg:items-end gap-2.5">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700 font-medium">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenFollowModal('followers')}
+                    className="flex items-center gap-1 hover:text-blue-600 transition cursor-pointer"
+                  >
+                    <strong className="font-extrabold text-sm text-[#0d1c2f]">{formattedFollowers}</strong>
+                    <span>{followersCount === 1 ? 'Follower' : 'Followers'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenFollowModal('following')}
+                    className="flex items-center gap-1 hover:text-blue-600 transition cursor-pointer"
+                  >
+                    <strong className="font-extrabold text-sm text-[#0d1c2f]">{followingCount}</strong>
+                    <span>Following</span>
+                  </button>
+                  <div className="flex items-center gap-1">
+                    <strong className="font-extrabold text-sm text-[#0d1c2f]">
+                      {person.updates?.length ?? person.postsCount ?? 0}
+                    </strong>
+                    <span>Posts &amp; Updates</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <strong className="font-extrabold text-sm text-[#0d1c2f]">
+                      {viewsCount !== undefined && viewsCount !== null ? viewsCount : (person.viewsCount || 0)}
+                    </strong>
+                    <span>Profile Views</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
                 {/* Following Button */}
                 <button
                   type="button"
@@ -491,49 +523,7 @@ export default function PeopleProfileClient({ person: initialPerson, slug: propS
                     <YouTubeIcon className="w-3.5 h-3.5 text-[#FF0000] fill-current" />
                   </a>
                 )}
-              </div>
-            </div>
-
-            {/* Metrics Strip Container */}
-            <div className="mt-6 bg-[#eff4ff] rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-4 border border-[#dde9ff]">
-              <div className="flex flex-wrap items-center gap-6 sm:gap-8">
-                <button
-                  type="button"
-                  onClick={() => handleOpenFollowModal('followers')}
-                  className="flex items-center gap-1.5 text-xs text-slate-700 hover:text-blue-600 transition cursor-pointer font-medium"
-                >
-                  <strong className="font-extrabold text-sm text-[#0d1c2f]">{formattedFollowers}</strong>
-                  <span>{followersCount === 1 ? 'Follower' : 'Followers'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleOpenFollowModal('following')}
-                  className="flex items-center gap-1.5 text-xs text-slate-700 hover:text-blue-600 transition cursor-pointer font-medium"
-                >
-                  <strong className="font-extrabold text-sm text-[#0d1c2f]">{followingCount}</strong>
-                  <span>Following</span>
-                </button>
-
-                <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
-                  <strong className="font-extrabold text-sm text-[#0d1c2f]">
-                    {person.updates?.length ?? person.postsCount ?? 0}
-                  </strong>
-                  <span>Posts &amp; Updates</span>
                 </div>
-
-                <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
-                  <strong className="font-extrabold text-sm text-[#0d1c2f]">
-                    {viewsCount !== undefined && viewsCount !== null ? viewsCount : (person.viewsCount || 4)}
-                  </strong>
-                  <span>Profile Views</span>
-                </div>
-              </div>
-
-              {/* Right Badge: Updates Enabled */}
-              <div className="px-3 py-1 rounded-full bg-emerald-100 text-[#006c4a] text-xs font-bold flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Updates Enabled</span>
               </div>
             </div>
           </div>

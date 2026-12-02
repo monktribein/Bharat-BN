@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -101,6 +101,116 @@ interface PersonSession {
   communityStoriesList?: CommunityStoryItem[];
   socialLinks?: any;
   featuredVideo?: any;
+}
+
+function CustomSelect({
+  value,
+  onChange,
+  options,
+  placeholder,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  options: string[];
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#F95700] flex items-center justify-between gap-2 cursor-pointer text-left"
+      >
+        <span className={value ? 'text-slate-900 truncate' : 'text-slate-400 truncate'}>
+          {value || placeholder || 'Select'}
+        </span>
+        <ChevronDown className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto py-1">
+          {options.map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => {
+                onChange(opt);
+                setOpen(false);
+              }}
+              className={`w-full px-3.5 py-2 text-left text-xs sm:text-sm font-medium flex items-center justify-between hover:bg-orange-50 hover:text-[#F95700] transition cursor-pointer ${
+                value === opt ? 'bg-orange-50/80 text-[#F95700] font-semibold' : 'text-slate-700'
+              }`}
+            >
+              <span className="truncate">{opt}</span>
+              {value === opt && <Check className="w-3.5 h-3.5 text-[#F95700] flex-shrink-0" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StepFooterActions({
+  stepIndex,
+  totalSteps,
+  sectionKey,
+  savingSection,
+  savedSection,
+  onSkip,
+  onSaveNext,
+}: {
+  stepIndex: number;
+  totalSteps: number;
+  sectionKey: string;
+  savingSection: string | null;
+  savedSection: string | null;
+  onSkip: () => void;
+  onSaveNext: () => void;
+}) {
+  const isLast = stepIndex >= totalSteps - 1;
+  return (
+    <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+      {!isLast && (
+        <button
+          type="button"
+          onClick={onSkip}
+          className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer"
+        >
+          Skip for Now
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onSaveNext}
+        disabled={savingSection === sectionKey}
+        className="px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+      >
+        <Save className="w-4 h-4" />
+        <span>
+          {savingSection === sectionKey
+            ? 'Saving...'
+            : savedSection === sectionKey
+            ? '✓ Saved!'
+            : isLast
+            ? 'Save & Finish'
+            : 'Save & Continue →'}
+        </span>
+      </button>
+    </div>
+  );
 }
 
 export default function PersonDashboardPage() {
@@ -247,6 +357,29 @@ export default function PersonDashboardPage() {
     social: true,
     stats: false,
   });
+
+  const [activeWizardStep, setActiveWizardStep] = useState(0);
+  const [wizardStepStates, setWizardStepStates] = useState<Record<number, 'saved' | 'skipped'>>({});
+
+  const wizardModules = [
+    { id: 'basicInfo' as const, label: '1. About & Bio', icon: FileText },
+    { id: 'education' as const, label: '2. Education', icon: GraduationCap },
+    { id: 'experience' as const, label: '3. Experience', icon: Briefcase },
+    { id: 'achievements' as const, label: '4. Achievements', icon: Trophy },
+    { id: 'news' as const, label: '5. News & Media', icon: Newspaper },
+    { id: 'gallery' as const, label: '6. Photo Gallery', icon: Camera },
+    { id: 'videos' as const, label: '7. Video Gallery', icon: Video },
+    { id: 'posts' as const, label: '8. Posts & Updates', icon: Send },
+    { id: 'stories' as const, label: '9. Community Stories', icon: MessageSquare },
+    { id: 'social' as const, label: '10. Social Links', icon: Globe },
+    { id: 'stats' as const, label: '11. Audience Stats', icon: Users },
+  ];
+
+  const goToWizardStep = (index: number) => {
+    const clamped = Math.max(0, Math.min(wizardModules.length - 1, index));
+    setActiveWizardStep(clamped);
+    scrollToModule(wizardModules[clamped].id);
+  };
 
   const toggleSection = (key: keyof typeof openSections) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -1539,16 +1672,9 @@ export default function PersonDashboardPage() {
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-600 flex-shrink-0" />
             <span>
-              <strong>Profile Under Review:</strong> Your account is submitted for verification in the Admin Console. Once approved, you will receive an instant notification with your Official Blue Checkmark!
+              <strong>Profile Under Review:</strong> Your profile is submitted for verification by the BharatBN team. You will be notified once your Official Blue Checkmark is approved.
             </span>
           </div>
-          <Link
-            href="/admin/claims?tab=people"
-            className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs inline-flex items-center gap-1"
-          >
-            <span>Check Admin Queue</span>
-            <ExternalLink className="w-3 h-3" />
-          </Link>
         </div>
       )}
 
@@ -1848,41 +1974,56 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* QUICK MODULE JUMP NAVIGATION (Matching Image 1's 11 Profile Modules)      */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3 space-y-2">
-        <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1">
-          Quick Jump to Profile Modules (Fill in to reflect on your live profile)
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              Profile Setup Steps ({activeWizardStep + 1} of {wizardModules.length})
+            </div>
+            <div className="text-sm font-bold text-slate-900">
+              {wizardModules[activeWizardStep]?.label}
+            </div>
+          </div>
+        </div>
+        {/* Progress Bar */}
+        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#C2410C] rounded-full transition-all duration-300"
+            style={{ width: `${((activeWizardStep + 1) / wizardModules.length) * 100}%` }}
+          />
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          {[
-            { id: 'basicInfo' as const, label: '1. About & Bio', icon: FileText },
-            { id: 'education' as const, label: '2. Education', icon: GraduationCap },
-            { id: 'experience' as const, label: '3. Experience', icon: Briefcase },
-            { id: 'achievements' as const, label: '4. Achievements', icon: Trophy },
-            { id: 'news' as const, label: '5. News & Media', icon: Newspaper },
-            { id: 'gallery' as const, label: '6. Photo Gallery', icon: Camera },
-            { id: 'videos' as const, label: '7. Video Gallery', icon: Video },
-            { id: 'posts' as const, label: '8. Posts & Updates', icon: Send },
-            { id: 'stories' as const, label: '9. Community Stories', icon: MessageSquare },
-            { id: 'social' as const, label: '10. Social Links', icon: Globe },
-            { id: 'stats' as const, label: '11. Audience Stats', icon: Users },
-          ].map((mod) => (
-            <button
-              key={mod.id}
-              type="button"
-              onClick={() => scrollToModule(mod.id)}
-              className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 text-slate-700 hover:text-[#F95700] text-xs font-bold whitespace-nowrap flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
-            >
-              <mod.icon className="w-3.5 h-3.5 text-[#F95700]" />
-              <span>{mod.label}</span>
-            </button>
-          ))}
+          {wizardModules.map((mod, idx) => {
+            const state = wizardStepStates[idx];
+            const isActive = activeWizardStep === idx;
+            return (
+              <button
+                key={mod.id}
+                type="button"
+                onClick={() => goToWizardStep(idx)}
+                className={`px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
+                  isActive
+                    ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                    : state === 'saved'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : state === 'skipped'
+                    ? 'bg-slate-100 text-slate-500 border-slate-200'
+                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-600'
+                }`}
+              >
+                <mod.icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : state === 'saved' ? 'text-emerald-600' : 'text-slate-400'}`} />
+                <span>{mod.label}</span>
+                {state === 'saved' && !isActive && <Check className="w-3 h-3 text-emerald-600" />}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* ========================================================================= */}
       {/* MODULE 1: BASIC INFORMATION & BIO (Populates 'About')                     */}
       {/* ========================================================================= */}
-      <div id="section-basicInfo" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-basicInfo" className={activeWizardStep === 0 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('basicInfo')}
@@ -1931,23 +2072,50 @@ export default function PersonDashboardPage() {
 
               <div className="space-y-1">
                 <label className="block text-xs font-bold text-slate-700">Public Role / Category</label>
-                <input
-                  type="text"
+                <CustomSelect
                   value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  placeholder="e.g. Autonomous AI Researcher & Platform Pioneer"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#F95700]"
+                  onChange={setRole}
+                  placeholder="Select Role / Category"
+                  options={[
+                    'Business Owner',
+                    'Entrepreneur',
+                    'Doctor',
+                    'Teacher / Professor',
+                    'Software Engineer',
+                    'Advocate / Lawyer',
+                    'Chartered Accountant',
+                    'Content Creator',
+                    'Journalist',
+                    'Public Figure',
+                    'Consultant',
+                    'Student',
+                    'Other',
+                  ]}
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="block text-xs font-bold text-slate-700">Location</label>
-                <input
-                  type="text"
+                <CustomSelect
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. Bengaluru, KA"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#F95700]"
+                  onChange={setLocation}
+                  placeholder="Select City / Location"
+                  options={[
+                    'Delhi',
+                    'Mumbai',
+                    'Bengaluru',
+                    'Noida',
+                    'Gurugram',
+                    'Hyderabad',
+                    'Pune',
+                    'Chennai',
+                    'Kolkata',
+                    'Ahmedabad',
+                    'Jaipur',
+                    'Lucknow',
+                    'Chandigarh',
+                    'Indore',
+                  ]}
                 />
               </div>
 
@@ -1964,72 +2132,21 @@ export default function PersonDashboardPage() {
 
               <div className="space-y-1">
                 <label className="block text-xs font-bold text-slate-700">Badge Label</label>
-                <input
-                  type="text"
+                <CustomSelect
                   value={badge}
-                  onChange={(e) => setBadge(e.target.value)}
-                  placeholder="e.g. AI Innovator / Public Figure"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-[#F95700]"
+                  onChange={setBadge}
+                  placeholder="Select Badge"
+                  options={[
+                    'Member',
+                    'Founder',
+                    'Doctor',
+                    'Educator',
+                    'Creator',
+                    'Public Figure',
+                    'Advocate',
+                    'Consultant',
+                  ]}
                 />
-              </div>
-            </div>
-
-            {/* Profile Avatar & Cover Banner Controls */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-orange-50/50 border border-orange-200/60">
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-slate-800">Profile Photo / Logo Avatar</label>
-                <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-full bg-white border-2 border-slate-200 shadow-sm overflow-hidden flex-shrink-0 flex items-center justify-center">
-                    {avatarUrl ? (
-                      <img src={avatarUrl} alt="Preview" className="w-full h-full object-cover rounded-full" />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-tr from-[#07213A] to-[#F95700] text-white font-bold flex items-center justify-center text-lg">
-                        {(name || 'U').slice(0, 1).toUpperCase()}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 space-y-1.5">
-                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#07213A] hover:bg-[#0C2D4E] text-white text-xs font-bold transition shadow-xs cursor-pointer">
-                      <Camera className="w-3.5 h-3.5 text-[#F95700]" />
-                      <span>Upload Avatar</span>
-                      <input type="file" accept="image/*" onChange={handlePersonAvatarUpload} className="hidden" />
-                    </label>
-                    <input
-                      type="text"
-                      value={avatarUrl}
-                      onChange={(e) => setAvatarUrl(e.target.value)}
-                      placeholder="Or paste avatar URL"
-                      className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-700 focus:outline-none focus:border-[#F95700]"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-slate-800">Cover Banner</label>
-                <div className="flex items-center gap-3">
-                  <div className="w-24 h-14 rounded-xl bg-slate-800 border-2 border-slate-200 shadow-sm overflow-hidden flex-shrink-0">
-                    <img
-                      src={coverUrl || '/people/default-cover.svg'}
-                      alt="Banner Preview"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1 space-y-1.5">
-                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#07213A] hover:bg-[#0C2D4E] text-white text-xs font-bold transition shadow-xs cursor-pointer">
-                      <Camera className="w-3.5 h-3.5 text-[#F95700]" />
-                      <span>Upload Banner</span>
-                      <input type="file" accept="image/*" onChange={handlePersonCoverUpload} className="hidden" />
-                    </label>
-                    <input
-                      type="text"
-                      value={coverUrl}
-                      onChange={(e) => setCoverUrl(e.target.value)}
-                      placeholder="Or paste banner URL"
-                      className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-700 focus:outline-none focus:border-[#F95700]"
-                    />
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -2055,26 +2172,45 @@ export default function PersonDashboardPage() {
               />
             </div>
 
-            {/* Bottom Save Action for Basic Info */}
+            {/* Bottom Save & Skip Action for Basic Info */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100 mt-2">
               <span className="text-xs text-slate-500 font-medium">
                 Save name, handle, role, location, website, quote &amp; bio story
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('basicInfo')}
-                disabled={savingSection === 'basicInfo'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'basicInfo'
-                    ? 'Saving Basic Info...'
-                    : savedSection === 'basicInfo'
-                    ? '✓ Basic Info Saved!'
-                    : 'Save Basic Info & Bio'}
-                </span>
-              </button>
+              <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWizardStepStates((prev) => ({
+                      ...prev,
+                      0: prev[0] === 'saved' ? 'saved' : 'skipped',
+                    }));
+                    goToWizardStep(1);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer"
+                >
+                  Skip for Now
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWizardStepStates((prev) => ({ ...prev, 0: 'saved' }));
+                    handleSaveSection('basicInfo');
+                    goToWizardStep(1);
+                  }}
+                  disabled={savingSection === 'basicInfo'}
+                  className="px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>
+                    {savingSection === 'basicInfo'
+                      ? 'Saving...'
+                      : savedSection === 'basicInfo'
+                      ? '✓ Saved!'
+                      : 'Save & Continue →'}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -2083,7 +2219,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 2: EDUCATION & ACADEMIC QUALIFICATIONS                             */}
       {/* ========================================================================= */}
-      <div id="section-education" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-education" className={activeWizardStep === 1 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('education')}
@@ -2201,21 +2337,22 @@ export default function PersonDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">
                 {educationList.length} qualification(s) saved on public profile
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('education')}
-                disabled={savingSection === 'education'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'education'
-                    ? 'Saving Education...'
-                    : savedSection === 'education'
-                    ? '✓ Education Saved!'
-                    : 'Save Education Qualifications'}
-                </span>
-              </button>
+              <StepFooterActions
+                stepIndex={1}
+                totalSteps={wizardModules.length}
+                sectionKey="education"
+                savingSection={savingSection}
+                savedSection={savedSection}
+                onSkip={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 1: prev[1] === 'saved' ? 'saved' : 'skipped' }));
+                  goToWizardStep(2);
+                }}
+                onSaveNext={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 1: 'saved' }));
+                  handleSaveSection('education');
+                  goToWizardStep(2);
+                }}
+              />
             </div>
           </div>
         )}
@@ -2224,7 +2361,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 3: PROFESSIONAL & PUBLIC EXPERIENCE                                */}
       {/* ========================================================================= */}
-      <div id="section-experience" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-experience" className={activeWizardStep === 2 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('experience')}
@@ -2342,21 +2479,22 @@ export default function PersonDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">
                 {experienceList.length} professional experience record(s) listed
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('experience')}
-                disabled={savingSection === 'experience'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'experience'
-                    ? 'Saving Experience...'
-                    : savedSection === 'experience'
-                    ? '✓ Experience Saved!'
-                    : 'Save Professional Experience'}
-                </span>
-              </button>
+              <StepFooterActions
+                stepIndex={2}
+                totalSteps={wizardModules.length}
+                sectionKey="experience"
+                savingSection={savingSection}
+                savedSection={savedSection}
+                onSkip={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 2: prev[2] === 'saved' ? 'saved' : 'skipped' }));
+                  goToWizardStep(3);
+                }}
+                onSaveNext={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 2: 'saved' }));
+                  handleSaveSection('experience');
+                  goToWizardStep(3);
+                }}
+              />
             </div>
           </div>
         )}
@@ -2365,7 +2503,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 4: KEY ACHIEVEMENTS & RECOGNITIONS                                  */}
       {/* ========================================================================= */}
-      <div id="section-achievements" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-achievements" className={activeWizardStep === 3 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('achievements')}
@@ -2482,21 +2620,22 @@ export default function PersonDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">
                 {achievementsList.length} achievement(s) and award(s) highlighted
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('achievements')}
-                disabled={savingSection === 'achievements'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'achievements'
-                    ? 'Saving Achievements...'
-                    : savedSection === 'achievements'
-                    ? '✓ Achievements Saved!'
-                    : 'Save Achievements & Recognitions'}
-                </span>
-              </button>
+              <StepFooterActions
+                stepIndex={3}
+                totalSteps={wizardModules.length}
+                sectionKey="achievements"
+                savingSection={savingSection}
+                savedSection={savedSection}
+                onSkip={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 3: prev[3] === 'saved' ? 'saved' : 'skipped' }));
+                  goToWizardStep(4);
+                }}
+                onSaveNext={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 3: 'saved' }));
+                  handleSaveSection('achievements');
+                  goToWizardStep(4);
+                }}
+              />
             </div>
           </div>
         )}
@@ -2505,7 +2644,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 5: NEWS & MEDIA COVERAGE                                           */}
       {/* ========================================================================= */}
-      <div id="section-news" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-news" className={activeWizardStep === 4 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('news')}
@@ -2640,21 +2779,22 @@ export default function PersonDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">
                 {newsList.length} media article(s) and press coverage
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('news')}
-                disabled={savingSection === 'news'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'news'
-                    ? 'Saving News...'
-                    : savedSection === 'news'
-                    ? '✓ News Saved!'
-                    : 'Save News & Media'}
-                </span>
-              </button>
+              <StepFooterActions
+                stepIndex={4}
+                totalSteps={wizardModules.length}
+                sectionKey="news"
+                savingSection={savingSection}
+                savedSection={savedSection}
+                onSkip={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 4: prev[4] === 'saved' ? 'saved' : 'skipped' }));
+                  goToWizardStep(5);
+                }}
+                onSaveNext={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 4: 'saved' }));
+                  handleSaveSection('news');
+                  goToWizardStep(5);
+                }}
+              />
             </div>
           </div>
         )}
@@ -2663,7 +2803,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 6: PHOTO GALLERY MANAGER                                           */}
       {/* ========================================================================= */}
-      <div id="section-gallery" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-gallery" className={activeWizardStep === 5 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('gallery')}
@@ -2781,21 +2921,22 @@ export default function PersonDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">
                 {gallery.length} photo(s) in personal gallery
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('gallery')}
-                disabled={savingSection === 'gallery'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'gallery'
-                    ? 'Saving Gallery...'
-                    : savedSection === 'gallery'
-                    ? '✓ Gallery Saved!'
-                    : 'Save Photo Gallery'}
-                </span>
-              </button>
+              <StepFooterActions
+                stepIndex={5}
+                totalSteps={wizardModules.length}
+                sectionKey="gallery"
+                savingSection={savingSection}
+                savedSection={savedSection}
+                onSkip={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 5: prev[5] === 'saved' ? 'saved' : 'skipped' }));
+                  goToWizardStep(6);
+                }}
+                onSaveNext={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 5: 'saved' }));
+                  handleSaveSection('gallery');
+                  goToWizardStep(6);
+                }}
+              />
             </div>
           </div>
         )}
@@ -2804,7 +2945,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 7: VIDEO GALLERY & FEATURED VIDEO                                   */}
       {/* ========================================================================= */}
-      <div id="section-videos" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-videos" className={activeWizardStep === 6 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('videos')}
@@ -2991,7 +3132,7 @@ export default function PersonDashboardPage() {
       {/* MODULE 8: POSTS & UPDATES PUBLISHER                                       */}
       {/* ========================================================================= */}
       <div id="new-post" className="scroll-mt-24"></div>
-      <div id="section-posts" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden scroll-mt-24">
+      <div id="section-posts" className={activeWizardStep === 7 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden scroll-mt-24' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('posts')}
@@ -3138,21 +3279,22 @@ export default function PersonDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">
                 {updates.length} update(s) and announcements published on your feed
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('posts')}
-                disabled={savingSection === 'posts'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'posts'
-                    ? 'Saving Updates...'
-                    : savedSection === 'posts'
-                    ? '✓ Updates Saved!'
-                    : 'Save Posts & Updates'}
-                </span>
-              </button>
+              <StepFooterActions
+                stepIndex={7}
+                totalSteps={wizardModules.length}
+                sectionKey="posts"
+                savingSection={savingSection}
+                savedSection={savedSection}
+                onSkip={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 7: prev[7] === 'saved' ? 'saved' : 'skipped' }));
+                  goToWizardStep(8);
+                }}
+                onSaveNext={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 7: 'saved' }));
+                  handleSaveSection('posts');
+                  goToWizardStep(8);
+                }}
+              />
             </div>
           </div>
         )}
@@ -3161,7 +3303,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 9: COMMUNITY STORIES & COLLABS                                     */}
       {/* ========================================================================= */}
-      <div id="section-stories" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-stories" className={activeWizardStep === 8 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('stories')}
@@ -3224,21 +3366,22 @@ export default function PersonDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">
                 {communityStoriesList.length} community story(ies) displayed on profile
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('stories')}
-                disabled={savingSection === 'stories'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'stories'
-                    ? 'Saving Stories...'
-                    : savedSection === 'stories'
-                    ? '✓ Stories Saved!'
-                    : 'Save Community Stories'}
-                </span>
-              </button>
+              <StepFooterActions
+                stepIndex={8}
+                totalSteps={wizardModules.length}
+                sectionKey="stories"
+                savingSection={savingSection}
+                savedSection={savedSection}
+                onSkip={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 8: prev[8] === 'saved' ? 'saved' : 'skipped' }));
+                  goToWizardStep(9);
+                }}
+                onSaveNext={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 8: 'saved' }));
+                  handleSaveSection('stories');
+                  goToWizardStep(9);
+                }}
+              />
             </div>
           </div>
         )}
@@ -3247,7 +3390,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 10: OFFICIAL SOCIAL MEDIA & CHANNELS                               */}
       {/* ========================================================================= */}
-      <div id="section-social" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-social" className={activeWizardStep === 9 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('social')}
@@ -3346,21 +3489,22 @@ export default function PersonDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">
                 Saves YouTube, Instagram, X (Twitter), Facebook &amp; LinkedIn profile links
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('social')}
-                disabled={savingSection === 'social'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'social'
-                    ? 'Saving Social Channels...'
-                    : savedSection === 'social'
-                    ? '✓ Social Channels Saved!'
-                    : 'Save Social Media Channels'}
-                </span>
-              </button>
+              <StepFooterActions
+                stepIndex={9}
+                totalSteps={wizardModules.length}
+                sectionKey="social"
+                savingSection={savingSection}
+                savedSection={savedSection}
+                onSkip={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 9: prev[9] === 'saved' ? 'saved' : 'skipped' }));
+                  goToWizardStep(10);
+                }}
+                onSaveNext={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 9: 'saved' }));
+                  handleSaveSection('social');
+                  goToWizardStep(10);
+                }}
+              />
             </div>
           </div>
         )}
@@ -3369,7 +3513,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 11: AUDIENCE & CREATOR METRICS (Populates Followers Tab)           */}
       {/* ========================================================================= */}
-      <div id="section-stats" className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div id="section-stats" className={activeWizardStep === 10 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
         <button
           type="button"
           onClick={() => toggleSection('stats')}
@@ -3558,107 +3702,23 @@ export default function PersonDashboardPage() {
               <span className="text-xs text-slate-500 font-medium">
                 Verified audience metrics are automatically kept in sync across BharatBN.
               </span>
-              <button
-                type="button"
-                onClick={() => handleSaveSection('stats')}
-                disabled={savingSection === 'stats'}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>
-                  {savingSection === 'stats'
-                    ? 'Broadcasting Metrics...'
-                    : savedSection === 'stats'
-                    ? '✓ Live Audience Metrics Synced!'
-                    : 'Broadcast & Confirm Live Metrics'}
-                </span>
-              </button>
+              <StepFooterActions
+                stepIndex={10}
+                totalSteps={wizardModules.length}
+                sectionKey="stats"
+                savingSection={savingSection}
+                savedSection={savedSection}
+                onSkip={() => {}}
+                onSaveNext={() => {
+                  setWizardStepStates((prev) => ({ ...prev, 10: 'saved' }));
+                  handleSaveSection('stats');
+                }}
+              />
             </div>
           </div>
         )}
       </div>
 
-      {/* ========================================================================= */}
-      {/* FINAL MASTER SAVE CARD (After all 11 modules)                             */}
-      {/* ========================================================================= */}
-      <div className="bg-gradient-to-br from-[#07213A] to-[#0A2E52] rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 border border-slate-800">
-        <div className="space-y-1.5 text-center md:text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-bold uppercase tracking-wider">
-            <CheckCircle2 className="w-3.5 h-3.5 text-orange-400" />
-            <span>All 11 Modules Configured</span>
-          </div>
-          <h3 className="text-xl sm:text-2xl font-black tracking-tight">Save &amp; Publish Complete Profile</h3>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
-            Click to save and synchronize all 11 sections (Bio, Education, Experience, Achievements, News, Photos, Videos, Updates, Stories, Social, Metrics) together to your public live profile.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto flex-shrink-0">
-          <Link
-            href={`/people/${slug || 'profile'}`}
-            target="_blank"
-            className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition text-center backdrop-blur-sm border border-white/10"
-          >
-            Preview Live
-          </Link>
-          <button
-            type="button"
-            onClick={handleSaveAllModules}
-            disabled={isSavingAll}
-            className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white font-black text-xs sm:text-sm transition shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-          >
-            <Save className="w-4 h-4" />
-            <span>{isSavingAll ? 'Saving All Changes...' : saveAllSuccess ? '✓ All 11 Modules Saved!' : 'Save All Changes'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Floating Bottom Save Action Bar - Always visible across entire page */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-5xl z-50 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-300 shadow-2xl p-3.5 sm:p-4 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
-            ✓
-          </div>
-          <span className="text-xs font-semibold text-slate-700 truncate">
-            Editing Profile: <strong>{name || 'Personal Profile'}</strong> ({handle || '@user'})
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsInboxModalOpen(true)}
-            className="relative px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5 cursor-pointer"
-            title="View Direct Messages & Inquiries"
-          >
-            <Mail className="w-3.5 h-3.5 text-[#F95700]" />
-            <span>Inbox</span>
-            {unreadMessagesCount > 0 && (
-              <span className="px-1.5 py-0.5 bg-[#F95700] text-white text-[10px] font-black rounded-full leading-none">
-                {unreadMessagesCount}
-              </span>
-            )}
-          </button>
-
-          <Link
-            href={`/people/${slug || 'profile'}`}
-            target="_blank"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
-          >
-            Preview Live
-          </Link>
-
-          <button
-            type="button"
-            onClick={handleSaveAllModules}
-            disabled={isSavingAll}
-            className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#F95700] hover:bg-[#d94a00] shadow-md transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>{isSavingAll ? 'Saving...' : saveAllSuccess ? '✓ All 11 Saved!' : 'Save All Changes'}</span>
-          </button>
-        </div>
-      </div>
         </>
       )}
 

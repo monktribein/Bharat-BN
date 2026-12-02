@@ -37,9 +37,10 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
   const redirectUrl = searchParams.get('redirect') || searchParams.get('returnUrl') || '';
 
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
-  const [accountType, setAccountType] = useState<'business' | 'person'>('person');
+  const accountType = 'person' as 'person' | 'business';
 
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -107,6 +108,16 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
 
     if (!inputPass) {
       setErrorMessage('Please enter your password.');
+      return;
+    }
+
+    if (mode === 'signup' && !otpVerified) {
+      if (!otpSent) {
+        void handleSendOtp();
+        setErrorMessage('OTP sent to your email. Please enter and verify the 6-digit OTP.');
+      } else {
+        setErrorMessage('Please verify your Email OTP before creating your account.');
+      }
       return;
     }
 
@@ -436,46 +447,6 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
           </div>
 
           <div className="p-6 sm:p-8 space-y-5">
-            {/* Account Type Selector (Business vs Personal) */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Select Account Type
-              </label>
-              <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100/80 rounded-2xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAccountType('person');
-                    setErrorMessage(null);
-                  }}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
-                    accountType === 'person'
-                      ? 'bg-white text-[#F95700] shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <User className="w-4 h-4" />
-                  <span>Personal Profile</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAccountType('business');
-                    setErrorMessage(null);
-                  }}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
-                    accountType === 'business'
-                      ? 'bg-white text-[#07213A] shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Building2 className="w-4 h-4" />
-                  <span>Business</span>
-                </button>
-              </div>
-            </div>
-
             {/* Success Animation */}
             {authSuccess ? (
               <motion.div
@@ -504,41 +475,48 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
                   </div>
                 )}
 
-                {/* Name Field for Sign Up */}
+                {/* Name & Mobile Number Fields for Sign Up */}
                 {mode === 'signup' && (
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-700">
-                      {accountType === 'business' ? 'Business Name' : 'Full Name'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder={
-                        accountType === 'business'
-                          ? 'e.g. Apex Dental Clinic'
-                          : 'e.g. Kashish Saxena'
-                      }
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#F95700] focus:ring-2 focus:ring-[#F95700]/10 transition"
-                    />
-                  </div>
+                  <>
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-slate-700">
+                        Full Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Rahul Sharma"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#F95700] focus:ring-2 focus:ring-[#F95700]/10 transition"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-bold text-slate-700">
+                        Mobile Number
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="e.g. 9876543210"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#F95700] focus:ring-2 focus:ring-[#F95700]/10 transition"
+                      />
+                    </div>
+                  </>
                 )}
 
-                {/* Email or Mobile Number */}
+                {/* Email (Sign Up with OTP) or Email/Mobile (Log In) */}
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-slate-700">
-                    Email, Mobile, or @Handle
+                    {mode === 'signup' ? 'Email Address' : 'Email or Mobile Number'}
                   </label>
                   <div className="flex gap-2">
                     <input
-                      type="text"
+                      type={mode === 'signup' ? 'email' : 'text'}
                       required
-                      placeholder={
-                        accountType === 'business'
-                          ? 'owner@business.com or 9876543210'
-                          : 'kashish@bharatbn.com or @kashish'
-                      }
+                      placeholder={mode === 'signup' ? 'name@example.com' : 'name@example.com or 9876543210'}
                       value={emailOrPhone}
                       onChange={(e) => {
                         setEmailOrPhone(e.target.value);
