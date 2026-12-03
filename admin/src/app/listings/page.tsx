@@ -194,6 +194,40 @@ export default function AdminListingsPage() {
 
     syncDynamicListings();
     window.addEventListener('bharatbn_claims_updated', syncDynamicListings);
+
+    // Fetch migrated GlobalBN / database listings from backend
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+    fetch(`${apiBase}/businesses`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const rows = Array.isArray(json) ? json : json?.data;
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        const dbListings: ListingItem[] = rows.map((b: any) => ({
+          id: b.id || b.slug,
+          name: b.name || 'Untitled Business',
+          slug: b.slug || 'business',
+          city: b.city || b.location || 'India',
+          category: b.category || b.category_slug || 'General',
+          phone: b.phone || b.whatsapp || '—',
+          status: b.status === 'approved' || b.status === 'published' ? 'published' : 'pending_review',
+          isVerified: Boolean(b.isVerified || b.is_verified),
+          isSponsor: Boolean(b.isSponsor),
+          napScore: 95,
+          lastCrawled: 'GlobalBN / DB',
+        }));
+        setListings((prev) => {
+          const map = new Map<string, ListingItem>();
+          prev.forEach((item) => map.set(item.id, item));
+          dbListings.forEach((item) => {
+            if (!map.has(item.id)) map.set(item.id, item);
+          });
+          return Array.from(map.values());
+        });
+      })
+      .catch(() => {
+        // Ignore if backend is offline
+      });
+
     return () => window.removeEventListener('bharatbn_claims_updated', syncDynamicListings);
   }, []);
 

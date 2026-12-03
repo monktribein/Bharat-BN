@@ -10,6 +10,10 @@ import { ClaimsModule } from './modules/claims/claims.module';
 import { FranchiseModule } from './modules/franchise/franchise.module';
 import { LeadsModule } from './modules/leads/leads.module';
 import { PayAsYouRankModule } from './modules/pay-as-you-rank/pay-as-you-rank.module';
+import { CommerceModule } from './modules/commerce/commerce.module';
+import { AiProfileModule } from './modules/ai-profile/ai-profile.module';
+import { SocialModule } from './modules/social/social.module';
+import { MarketplaceModule } from './modules/marketplace/marketplace.module';
 
 @Module({
   imports: [
@@ -24,6 +28,10 @@ import { PayAsYouRankModule } from './modules/pay-as-you-rank/pay-as-you-rank.mo
     FranchiseModule,
     LeadsModule,
     PayAsYouRankModule,
+    CommerceModule,
+    AiProfileModule,
+    SocialModule,
+    MarketplaceModule,
   ],
 })
 export class AppModule {}
