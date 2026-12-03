@@ -170,7 +170,7 @@ export default function Navbar() {
     },
     {
       name: 'Pay-As-You-Rank™',
-      href: '/dashboard/seo-campaigns',
+      href: '/pay-as-you-rank',
       icon: ShieldCheck,
       isActive: pathname === '/dashboard/seo-campaigns' || pathname?.includes('pay-as-you-rank'),
     },
