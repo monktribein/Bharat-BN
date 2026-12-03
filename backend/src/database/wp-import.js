@@ -47,7 +47,8 @@ async function runImport() {
       const id = `WP-${item.id || item.ID}`;
       const slug = (item.slug || item.post_name || id).toLowerCase();
       const name = item.name || item.post_title || 'Untitled Listing';
-      const sourcePath = item.path || `/biz/${slug}`;
+      // Preserve original GlobalBN / WordPress URL (e.g. /{slug}) rather than forcing /biz/
+      const sourcePath = item.path || `/${slug}`;
 
       await client.query(
         `INSERT INTO entities (id, type, name, slug, status)

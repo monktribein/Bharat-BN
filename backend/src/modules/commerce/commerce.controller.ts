@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Param, Optional, Headers, UnauthorizedException } from '@nestjs/common';
 import * as crypto from 'crypto';
+import * as nodemailer from 'nodemailer';
 import { DatabaseService } from '../../database/database.service';
 
 export interface PlanDto {
@@ -331,6 +332,68 @@ export class CommerceController {
       bankRef: body.bankRef ?? `PAY-${Date.now()}`,
       settledAmountInr,
       status: 'settled',
+    };
+  }
+
+  @Post('admin/notify-profile-edited')
+  async notifyProfileEdited(
+    @Body() body: { entityId: string; email?: string; profileUrl?: string; businessName?: string },
+  ) {
+    const pool = this.db?.getPool();
+    let targetEmail = body.email;
+    let targetUrl = body.profileUrl;
+    let name = body.businessName || 'Your Business';
+
+    if (pool && body.entityId && (!targetEmail || !targetUrl)) {
+      try {
+        const res = await pool.query(
+          `SELECT e.name, e.slug, ep.email, ur.path
+           FROM entities e
+           LEFT JOIN entity_profiles ep ON ep.entity_id = e.id
+           LEFT JOIN url_registry ur ON ur.entity_id = e.id
+           WHERE e.id = $1 LIMIT 1`,
+          [body.entityId],
+        );
+        if (res.rows.length > 0) {
+          const row = res.rows[0];
+          name = row.name || name;
+          targetEmail = targetEmail || row.email;
+          targetUrl = targetUrl || `https://bharatbn.com${row.path || `/${row.slug}`}`;
+        }
+      } catch {
+        // Ignore DB lookup errors
+      }
+    }
+
+    const finalUrl = targetUrl || 'https://bharatbn.com';
+    let emailSent = false;
+
+    if (targetEmail && process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+      try {
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT || 587),
+          secure: Number(process.env.SMTP_PORT) === 465,
+          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        });
+        await transporter.sendMail({
+          from: process.env.SMTP_FROM || process.env.SMTP_USER,
+          to: targetEmail,
+          subject: `Your BharatBN profile (${name}) has been edited — Please check`,
+          html: `<p>Hello,</p><p>Your profile <strong>${name}</strong> on BharatBN has been edited by an administrator.</p><p>Please review your updated profile here: <a href="${finalUrl}">${finalUrl}</a></p>`,
+        });
+        emailSent = true;
+      } catch {
+        emailSent = false;
+      }
+    }
+
+    return {
+      success: true,
+      entityId: body.entityId,
+      email: targetEmail ?? null,
+      profileUrl: finalUrl,
+      emailSent,
     };
   }
 }

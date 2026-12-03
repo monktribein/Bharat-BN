@@ -2272,6 +2272,36 @@ export default function BusinessProfileClient({
           </div>
         )}
       </AnimatePresence>
+
+      {/* Frequently Asked Questions (All Profiles including GlobalBN) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#0d1c2f]">
+            Frequently Asked Questions
+          </h2>
+          <div className="divide-y divide-slate-200">
+            {[
+              {
+                q: `What services does ${business.name} offer?`,
+                a: `${business.name} provides ${business.category || 'verified services'} in ${business.city || 'India'}. Contact them directly via phone or WhatsApp on this profile for details.`,
+              },
+              {
+                q: `Where is ${business.name} located?`,
+                a: `${business.name} is located in ${business.city || 'India'}.`,
+              },
+              {
+                q: `How can I contact or enquire with ${business.name}?`,
+                a: `You can use the verified Call, WhatsApp, or Direct Enquiry buttons on this BharatBN profile to reach ${business.name} without middlemen.`,
+              },
+            ].map((faq, idx) => (
+              <div key={idx} className="py-3.5 first:pt-0 last:pb-0">
+                <h3 className="text-sm font-bold text-[#0d1c2f]">{faq.q}</h3>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

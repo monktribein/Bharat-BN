@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/associations',
     '/institutions',
     '/communities',
+    '/pay-as-you-rank',
   ];
 
   return staticRoutes.map((route) => ({

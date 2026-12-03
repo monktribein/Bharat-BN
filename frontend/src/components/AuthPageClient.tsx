@@ -113,10 +113,10 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
 
     if (mode === 'signup' && !otpVerified) {
       if (!otpSent) {
+        setErrorMessage(null);
         void handleSendOtp();
-        setErrorMessage('OTP sent to your email. Please enter and verify the 6-digit OTP.');
       } else {
-        setErrorMessage('Please verify your Email OTP before creating your account.');
+        setErrorMessage('Please enter and verify the 6-digit OTP to create your account.');
       }
       return;
     }
@@ -467,7 +467,7 @@ function AuthPageInner({ initialMode }: AuthPageClientProps) {
                 </div>
               </motion.div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
                 {/* Error Banner */}
                 {errorMessage && (
                   <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
