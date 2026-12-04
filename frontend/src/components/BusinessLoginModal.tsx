@@ -122,6 +122,14 @@ export default function BusinessLoginModal({
       return;
     }
 
+    if (mode === 'signup') {
+      const cleanPhone = phone.replace(/\D/g, '');
+      if (cleanPhone.length !== 10) {
+        setErrorMessage('Please enter a valid 10-digit mobile number.');
+        return;
+      }
+    }
+
     if (mode === 'signup' && !otpVerified) {
       if (!otpSent) {
         setErrorMessage(null);
@@ -432,9 +440,11 @@ export default function BusinessLoginModal({
                     <input
                       type="tel"
                       required
+                      maxLength={10}
+                      pattern="[0-9]{10}"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="e.g. 9876543210"
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="10-digit mobile number"
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#C94A00] transition"
                     />
                   </div>
