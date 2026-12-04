@@ -506,7 +506,7 @@ export default function UnifiedProfileShell({
               {kind === 'person' ? `${liveName} — At a Glance` : 'Quick Information'}
             </h3>
             <dl className="space-y-2 text-xs">
-              {(kind === 'person'
+              {(kind === 'person' && quickInfo.length <= 4
                 ? [
                     { label: 'Full Name', value: liveName },
                     { label: 'Role', value: liveSubtitle },

@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/institutions',
     '/communities',
     '/pay-as-you-rank',
+    '/sdm-dadri',
   ];
 
   return staticRoutes.map((route) => ({

@@ -90,7 +90,7 @@ export default function BusinessLoginModal({
 
   if (!isOpen || !mounted) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
@@ -112,16 +112,6 @@ export default function BusinessLoginModal({
       return;
     }
 
-    if (mode === 'signup' && !otpVerified) {
-      if (!otpSent) {
-        void handleSendOtp();
-        setErrorMessage('OTP sent to your email. Please enter and verify the 6-digit OTP.');
-      } else {
-        setErrorMessage('Please verify your Email OTP before creating your account.');
-      }
-      return;
-    }
-
     if (!inputContact) {
       setErrorMessage('Please enter your Email or Phone number.');
       return;
@@ -130,6 +120,25 @@ export default function BusinessLoginModal({
     if (!inputPass) {
       setErrorMessage('Please enter your password.');
       return;
+    }
+
+    if (mode === 'signup' && !otpVerified) {
+      if (!otpSent) {
+        setErrorMessage(null);
+        await handleSendOtp();
+        return;
+      }
+      if (!otpCode.trim()) {
+        setErrorMessage('Please enter the 6-digit OTP sent to your email.');
+        return;
+      }
+      try {
+        await verifyOtp(emailOrPhone.trim(), otpCode.trim());
+        setOtpVerified(true);
+      } catch (err: any) {
+        setErrorMessage(err?.message || 'Invalid OTP');
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -392,7 +401,7 @@ export default function BusinessLoginModal({
               <p className="text-xs text-slate-500">Opening your dashboard...</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-3.5">
+            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-3.5">
               {errorMessage && (
                 <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
@@ -432,85 +441,62 @@ export default function BusinessLoginModal({
                 </>
               )}
 
-              {/* Email (Sign Up with OTP) or Email/Mobile (Log In) */}
+              {/* Email (Sign Up) or Email/Mobile (Log In) */}
+              {!(mode === 'signup' && otpSent) && (
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700">
                   {mode === 'signup' ? 'Email Address' : 'Email or Mobile Number'}
                 </label>
-                <div className="flex gap-1.5">
-                  <input
-                    type={mode === 'signup' ? 'email' : 'text'}
-                    required
-                    value={emailOrPhone}
-                    onChange={(e) => {
-                      setEmailOrPhone(e.target.value);
-                      if (otpSent) {
-                        setOtpSent(false);
-                        setOtpVerified(false);
-                        setDevOtpHint(null);
-                      }
-                    }}
-                    placeholder={mode === 'signup' ? 'name@example.com' : 'name@example.com or 9876543210'}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#C94A00] transition"
-                  />
-                  {mode === 'signup' && (
+                <input
+                  type={mode === 'signup' ? 'email' : 'text'}
+                  required
+                  value={emailOrPhone}
+                  onChange={(e) => setEmailOrPhone(e.target.value)}
+                  placeholder={mode === 'signup' ? 'name@example.com' : 'name@example.com or 9876543210'}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-[#C94A00] transition"
+                />
+              </div>
+              )}
+
+              {/* Email OTP Verification Box (Step 2) */}
+              {mode === 'signup' && otpSent && (
+                <div className="space-y-2 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-800">Enter 6-Digit OTP</span>
                     <button
                       type="button"
-                      onClick={handleSendOtp}
-                      disabled={isSendingOtp}
-                      className="px-3 py-2 rounded-lg bg-[#07213A] hover:bg-[#0C2D4E] text-white text-[11px] font-bold whitespace-nowrap transition cursor-pointer disabled:opacity-50"
+                      onClick={() => {
+                        setOtpSent(false);
+                        setOtpVerified(false);
+                        setErrorMessage(null);
+                      }}
+                      className="text-[11px] font-semibold text-[#C94A00] hover:underline"
                     >
-                      {isSendingOtp ? 'Sending...' : otpSent ? 'Resend' : 'Send OTP'}
+                      ← Edit Details
                     </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Email OTP Verification Box */}
-              {mode === 'signup' && otpSent && (
-                <div className="space-y-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-slate-700">Email OTP</span>
-                    {otpVerified && (
-                      <span className="text-[11px] font-bold text-emerald-600">✓ Verified</span>
-                    )}
                   </div>
+                  <p className="text-[11px] text-slate-500">
+                    Sent to <strong>{emailOrPhone}</strong>
+                  </p>
                   {devOtpHint && (
                     <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1">
                       Dev OTP: <strong>{devOtpHint}</strong>
                     </p>
                   )}
-                  <div className="flex gap-1.5">
-                    <input
-                      type="text"
-                      maxLength={6}
-                      placeholder="6-digit OTP"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono tracking-widest focus:outline-none focus:border-[#C94A00]"
-                    />
-                    {!otpVerified && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setErrorMessage(null);
-                          try {
-                            await verifyOtp(emailOrPhone.trim(), otpCode.trim());
-                            setOtpVerified(true);
-                          } catch (err: any) {
-                            setErrorMessage(err?.message || 'Invalid OTP');
-                          }
-                        }}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold whitespace-nowrap transition cursor-pointer"
-                      >
-                        Verify
-                      </button>
-                    )}
-                  </div>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    required
+                    placeholder="Enter 6-digit OTP"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono tracking-widest focus:outline-none focus:border-[#C94A00]"
+                  />
                 </div>
               )}
 
               {/* Password Field */}
+              {!(mode === 'signup' && otpSent) && (
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-slate-700">Password</label>
                 <div className="relative">
@@ -531,19 +517,22 @@ export default function BusinessLoginModal({
                   </button>
                 </div>
               </div>
+              )}
 
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isSendingOtp}
                 className="w-full py-2.5 px-4 bg-[#C94A00] hover:bg-[#A83800] text-white font-bold text-xs rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 mt-1"
               >
                 <span>
-                  {isSubmitting
+                  {isSubmitting || isSendingOtp
                     ? 'Please wait...'
                     : mode === 'login'
                     ? 'Log In'
-                    : 'Create Account'}
+                    : otpSent
+                    ? 'Verify & Create Account'
+                    : 'Send OTP & Continue'}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
