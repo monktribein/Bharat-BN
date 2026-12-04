@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
 import { findBusinessBySlug } from '@/app/biz/[slug]/businessData';
-import BusinessProfileClient from '@/app/biz/[slug]/BusinessProfileClient';
+import UnifiedProfileShell from '@/components/UnifiedProfileShell';
 import AdsSidebar from '@/components/AdsSidebar';
 import allPagesRaw from '@/data/allPages.json';
 import allBlogsRaw from '@/data/allBlogs.json';
@@ -152,7 +152,37 @@ export default async function RootSlugPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <BusinessProfileClient initialBusiness={business} slug={slug} />
+        <UnifiedProfileShell
+          kind="business"
+          name={business.name}
+          subtitle={`${business.category || 'Verified Business'} · ${business.city || 'India'}`}
+          badge={business.category}
+          location={`${business.addressLine ? `${business.addressLine}, ` : ''}${business.city || ''}${business.state ? `, ${business.state}` : ''}`}
+          avatarUrl={business.gallery?.[0]?.url}
+          coverUrl={business.gallery?.[1]?.url || business.gallery?.[0]?.url}
+          rating={Number(business.rating) || 4.8}
+          reviewCount={Number(business.reviewsCount) || 0}
+          about={business.aboutStory || business.description || `${business.name} is a verified business on BharatBN.`}
+          phone={business.phone}
+          whatsapp={business.whatsapp}
+          website={business.website}
+          quickInfo={[
+            { label: 'Category', value: business.category || 'Business' },
+            { label: 'City', value: business.city || 'India' },
+            { label: 'State', value: business.state || 'India' },
+            { label: 'Pincode', value: business.pincode || '—' },
+          ]}
+          faqs={[
+            {
+              q: `What services does ${business.name} offer?`,
+              a: `${business.name} provides ${business.category || 'verified services'} in ${business.city || 'India'}. Contact them directly via Call or WhatsApp.`,
+            },
+            {
+              q: `Where is ${business.name} located?`,
+              a: `${business.name} is located in ${business.city || 'India'}${business.state ? `, ${business.state}` : ''}.`,
+            },
+          ]}
+        />
       </>
     );
   }

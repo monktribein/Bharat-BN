@@ -1202,9 +1202,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 1.6 ADD YOUR BUSINESS HERE! Banner */}
-      <AddBusinessBanner />
-
       {/* ======================================================== */}
       {/* 2. SECTION: Key Business Categories                      */}
       {/* ======================================================== */}
@@ -1674,6 +1671,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 3.6 ADD YOUR BUSINESS HERE! Banner */}
+      <AddBusinessBanner />
 
       {/* ========================================================================= */}
       {/* 3.8 SECTION: Proprietary Technology / Pay-As-You-Rank™ Showcase           */}

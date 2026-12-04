@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import PersonProfileForm from '@/components/PersonProfileForm';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User,
@@ -241,6 +242,30 @@ export default function PersonDashboardPage() {
   const [aboutText, setAboutText] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('/people/default-avatar.svg');
   const [coverUrl, setCoverUrl] = useState('/people/default-cover.svg');
+
+  useEffect(() => {
+    const syncFromStore = () => {
+      if (typeof window === 'undefined' || !slug) return;
+      try {
+        const raw = localStorage.getItem('bharatbn_people_profiles_store');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const saved = parsed?.[slug];
+        if (!saved) return;
+        if (saved.name) setName(saved.name);
+        if (saved.role) setRole(saved.role);
+        if (saved.badge) setBadge(saved.badge);
+        if (saved.location) setLocation(saved.location);
+        if (saved.avatarUrl) setAvatarUrl(saved.avatarUrl);
+        if (saved.coverUrl) setCoverUrl(saved.coverUrl);
+      } catch {
+        // Ignore
+      }
+    };
+    syncFromStore();
+    window.addEventListener('bharatbn_person_updated', syncFromStore);
+    return () => window.removeEventListener('bharatbn_person_updated', syncFromStore);
+  }, [slug]);
 
   // 2. Education & Academic Background
   const [educationList, setEducationList] = useState<EducationItem[]>([]);
@@ -1887,6 +1912,13 @@ export default function PersonDashboardPage() {
                 <ExternalLink className="w-3.5 h-3.5" />
               </Link>
 
+              <Link
+                href="/dashboard/person/complete"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#0F172A]/80 hover:bg-[#0F172A] backdrop-blur-md border border-white/20 transition flex items-center gap-1.5 shadow-sm"
+              >
+                <span>Full Profile Form</span>
+              </Link>
+
               <button
                 type="button"
                 onClick={() => handleSaveSection('hero')}
@@ -1974,7 +2006,9 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* QUICK MODULE JUMP NAVIGATION (Matching Image 1's 11 Profile Modules)      */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
+      <PersonProfileForm slug={slug} />
+
+      <div className="hidden bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
@@ -2023,7 +2057,7 @@ export default function PersonDashboardPage() {
       {/* ========================================================================= */}
       {/* MODULE 1: BASIC INFORMATION & BIO (Populates 'About')                     */}
       {/* ========================================================================= */}
-      <div id="section-basicInfo" className={activeWizardStep === 0 ? 'bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden' : 'hidden'}>
+      <div id="section-basicInfo" className="hidden">
         <button
           type="button"
           onClick={() => toggleSection('basicInfo')}

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getPersonBySlug } from './peopleData';
-import PeopleProfileClient from './PeopleProfileClient';
+import UnifiedProfileShell from '@/components/UnifiedProfileShell';
 
 export async function generateMetadata({
   params,
@@ -95,7 +95,33 @@ export default async function PersonPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
-      <PeopleProfileClient person={person} slug={slug} />
+      <UnifiedProfileShell
+        kind="person"
+        slug={slug}
+        name={person.name}
+        subtitle={person.role}
+        badge={person.badge}
+        location={person.location}
+        avatarUrl={person.avatarUrl}
+        coverUrl={person.coverUrl}
+        about={person.aboutText || `${person.name} is a verified ${person.role || 'Professional'} on BharatBN.`}
+        quickInfo={[
+          { label: 'Full Name', value: person.name },
+          { label: 'Role', value: person.role },
+          { label: 'Location', value: person.location },
+          { label: 'Category', value: person.badge || 'Public Figure' },
+        ]}
+        faqs={[
+          {
+            q: `Who is ${person.name}?`,
+            a: `${person.name} is a ${person.role} based in ${person.location}.`,
+          },
+          {
+            q: `How can I follow or connect with ${person.name}?`,
+            a: `Click Follow on this BharatBN profile to receive verified updates and announcements.`,
+          },
+        ]}
+      />
     </>
   );
 }

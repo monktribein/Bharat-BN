@@ -51,3 +51,4 @@ Ye plan aapke **BharatBN Documentation Pack (01 se 08)** ke sabhi PDFs ko deeply
 - **Final Pricing & Commission Splits:** ₹151 / ₹251 / ₹999 aur ₹20–₹30 CSC incentive ka final unit-economics approval.
 - **Verification & Moderation Policy:** Blue tick / verified badge ke exact rules aur Gov/People correction SLA.
 - **Fresh WordPress Export:** Migration se pehle latest MySQL + `wp-content/uploads` dump.
+![alt text](image.png)

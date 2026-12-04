@@ -614,6 +614,29 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {/* SEO & Google Visibility Card */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c2410c]">
+            <TrendingUp className="w-4 h-4" />
+            SEO &amp; Google Visibility
+          </div>
+          <h2 className="text-base font-extrabold text-[#0d1c2f]">
+            Canonical URL, Meta Title &amp; Schema.org Active
+          </h2>
+          <p className="text-xs text-slate-600">
+            Your profile is indexed with structured JSON-LD data and included in <code className="text-[#0d1c2f] font-semibold">/sitemap.xml</code>.
+          </p>
+        </div>
+        <Link
+          href="/pay-as-you-rank"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition"
+        >
+          Boost Google Rank
+          <ArrowUpRight className="w-4 h-4" />
+        </Link>
+      </div>
+
       {/* Switcher Banner if Logged In as Person */}
       {session && (session as any).accountType === 'person' && (
         <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200 text-orange-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm shadow-xs">
