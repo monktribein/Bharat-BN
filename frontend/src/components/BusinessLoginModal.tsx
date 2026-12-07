@@ -160,6 +160,24 @@ export default function BusinessLoginModal({
         });
         if (authRes?.accessToken) {
           setStoredAccessToken(authRes.accessToken);
+          const cleanSlug = name
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)/g, '');
+          try {
+            await createEntity(authRes.accessToken, {
+              type: 'person',
+              name: name.trim(),
+              slug: cleanSlug || undefined,
+              profile: {
+                email: inputContact,
+                phone: phone.replace(/\D/g, ''),
+                handle: cleanSlug ? `@${cleanSlug}` : undefined,
+                role: 'Creator & Professional',
+              },
+            });
+          } catch {}
         }
         authUser = authRes?.user || null;
       } else {
@@ -171,6 +189,24 @@ export default function BusinessLoginModal({
         });
         if (authRes?.accessToken) {
           setStoredAccessToken(authRes.accessToken);
+          const cleanSlug = name
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)/g, '');
+          try {
+            await createEntity(authRes.accessToken, {
+              type: 'person',
+              name: name.trim(),
+              slug: cleanSlug || undefined,
+              profile: {
+                email: inputContact,
+                phone: phone.replace(/\D/g, ''),
+                handle: cleanSlug ? `@${cleanSlug}` : undefined,
+                role: 'Creator & Professional',
+              },
+            });
+          } catch {}
         }
         authUser = authRes?.user || null;
       }
