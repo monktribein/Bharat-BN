@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import BusinessLoginModal from './BusinessLoginModal';
 import NewPostModal from './NewPostModal';
+import LanguageSelector from './LanguageSelector';
 import {
   AppNotification,
   getNotifications,
@@ -238,6 +239,7 @@ export default function Navbar() {
 
         {/* Action Buttons: Logged In as Business Owner vs Visitor */}
         <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 relative">
+          <LanguageSelector />
           {ownerSession ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
               {/* In-App Notifications Bell (Only Shown for Logged-In Users) */}
