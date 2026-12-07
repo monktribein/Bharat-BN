@@ -151,6 +151,7 @@ export default function BusinessLoginModal({
 
     setIsSubmitting(true);
 
+    let authUser: any = null;
     try {
       if (mode === 'login') {
         const authRes = await loginUser({
@@ -160,6 +161,7 @@ export default function BusinessLoginModal({
         if (authRes?.accessToken) {
           setStoredAccessToken(authRes.accessToken);
         }
+        authUser = authRes?.user || null;
       } else {
         const authRes = await registerUser({
           fullName: name.trim(),
@@ -170,6 +172,7 @@ export default function BusinessLoginModal({
         if (authRes?.accessToken) {
           setStoredAccessToken(authRes.accessToken);
         }
+        authUser = authRes?.user || null;
       }
     } catch (err: any) {
       setIsSubmitting(false);
@@ -184,6 +187,7 @@ export default function BusinessLoginModal({
       try {
         const cleanName =
           name.trim() ||
+          authUser?.fullName ||
           inputContact.split('@')[0].replace(/[^a-z0-9]/gi, ' ').trim() ||
           (accountType === 'business' ? 'My Business' : 'User');
 
