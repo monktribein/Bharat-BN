@@ -1728,7 +1728,7 @@ export default function PersonDashboardPage() {
               <span>Log In as Person</span>
             </button>
             <Link
-              href="/auth?mode=signup"
+              href="/signup"
               className="px-6 py-3 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md shadow-[#F95700]/25"
             >
               <Sparkles className="w-4 h-4" />
