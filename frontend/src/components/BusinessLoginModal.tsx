@@ -366,7 +366,6 @@ export default function BusinessLoginModal({
 
   return createPortal(
     <div
-      onClick={onClose}
       className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto"
     >
       <motion.div

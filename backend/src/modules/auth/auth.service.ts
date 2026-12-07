@@ -258,6 +258,7 @@ export class AuthService {
 
   async sendOtp(identifierRaw: string): Promise<{
     sent: boolean;
+    delivered: boolean;
     channel: 'email' | 'sms';
     expiresInSeconds: number;
     devOtp?: string;
@@ -322,6 +323,7 @@ export class AuthService {
 
     return {
       sent: true,
+      delivered,
       channel: isEmail ? 'email' : 'sms',
       expiresInSeconds: 300,
       ...(process.env.NODE_ENV !== 'production' && !delivered ? { devOtp: otp } : {}),
