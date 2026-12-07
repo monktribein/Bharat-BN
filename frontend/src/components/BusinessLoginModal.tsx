@@ -151,6 +151,35 @@ export default function BusinessLoginModal({
 
     setIsSubmitting(true);
 
+    try {
+      if (mode === 'login') {
+        const authRes = await loginUser({
+          identifier: inputContact,
+          password: inputPass,
+        });
+        if (authRes?.accessToken) {
+          setStoredAccessToken(authRes.accessToken);
+        }
+      } else {
+        const authRes = await registerUser({
+          fullName: name.trim(),
+          email: inputContact,
+          phone: phone.replace(/\D/g, ''),
+          password: inputPass,
+        });
+        if (authRes?.accessToken) {
+          setStoredAccessToken(authRes.accessToken);
+        }
+      }
+    } catch (err: any) {
+      setIsSubmitting(false);
+      setErrorMessage(
+        err?.message ||
+          (mode === 'login' ? 'Invalid email or password.' : 'Registration failed. Please try again.')
+      );
+      return;
+    }
+
     setTimeout(() => {
       try {
         const cleanName =
