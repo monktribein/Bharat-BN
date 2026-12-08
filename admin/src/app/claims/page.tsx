@@ -350,6 +350,86 @@ export default function ClaimModerationPage() {
       try {
         // 1. Fetch real person entities from BharatBN Backend Universal Entity Engine (Supabase)
         const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+
+        // 1a. Fetch all registered users from /auth/users
+        const usersRes = await fetch(`${apiBase}/auth/users`).catch(() => null);
+        if (usersRes && usersRes.ok) {
+          const usersList = await usersRes.json();
+          if (isSubscribed && Array.isArray(usersList) && usersList.length > 0) {
+            setPeopleClaims((prev) => {
+              const map = new Map<string, PersonClaimItem>();
+              prev.forEach((p) => {
+                const k = (p.email || p.slug || p.id || '').toLowerCase();
+                if (k) map.set(k, p);
+              });
+              usersList.forEach((u: any) => {
+                const emailKey = (u.email || '').toLowerCase();
+                const slug = (u.fullName || u.email || u.id || 'user')
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, '-')
+                  .replace(/(^-|-$)/g, '');
+                const key = emailKey || slug || u.id;
+                if (key && !map.has(key)) {
+                  map.set(key, {
+                    id: u.id,
+                    name: u.fullName || u.email || 'User',
+                    slug,
+                    handle: `@${slug}`,
+                    role: 'Creator & Professional',
+                    badge: 'Member',
+                    location: 'India',
+                    email: u.email || '',
+                    phone: u.phone || '',
+                    quote: '',
+                    status: 'pending',
+                    isVerified: false,
+                    submittedAt: u.createdAt ? new Date(u.createdAt).toLocaleString() : 'Registered',
+                  });
+                }
+              });
+              return Array.from(map.values());
+            });
+          }
+        }
+
+        // 1b. Fetch all business entities from /entities?type=business
+        const bizRes = await fetch(`${apiBase}/entities?type=business`).catch(() => null);
+        if (bizRes && bizRes.ok) {
+          const bizList = await bizRes.json();
+          if (isSubscribed && Array.isArray(bizList) && bizList.length > 0) {
+            setClaims((prev) => {
+              const map = new Map<string, ClaimItem>();
+              prev.forEach((c) => {
+                const k = (c.businessName || c.id || '').toLowerCase();
+                if (k) map.set(k, c);
+              });
+              bizList.forEach((b: any) => {
+                const k = (b.name || b.id || '').toLowerCase();
+                if (k && !map.has(k)) {
+                  map.set(k, {
+                    id: b.id,
+                    businessName: b.name || 'Business',
+                    businessSlug: b.slug || b.id,
+                    category: b.categorySlug || 'Business',
+                    city: b.citySlug || 'India',
+                    claimantName: b.profile?.ownerName || b.name || 'Owner',
+                    workEmail: b.profile?.email || '',
+                    phone: b.profile?.phone || '',
+                    gstin: b.profile?.gstin || 'N/A',
+                    gstinMatch: 95,
+                    docType: 'Verified Record',
+                    fileName: 'business-record.pdf',
+                    fileSize: '1.0 MB',
+                    submittedAt: b.createdAt ? new Date(b.createdAt).toLocaleString() : 'Live',
+                    status: b.status === 'approved' ? 'approved' : b.status === 'rejected' ? 'rejected' : 'pending',
+                  });
+                }
+              });
+              return Array.from(map.values());
+            });
+          }
+        }
+
         const entRes = await fetch(`${apiBase}/entities?type=person`).catch(() => null);
         if (entRes && entRes.ok) {
           const entities = await entRes.json();

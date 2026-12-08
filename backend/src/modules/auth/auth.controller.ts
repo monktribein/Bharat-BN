@@ -42,4 +42,10 @@ export class AuthController {
   me(@CurrentUser() user: JwtPayload) {
     return this.authService.getMe(user.sub);
   }
+
+  @Get('users')
+  @ApiOperation({ summary: 'List all registered users for admin' })
+  listUsers() {
+    return this.authService.listUsers();
+  }
 }

@@ -92,3 +92,5 @@ database/wp_export/*.xml
 # 12. Production env files
 .env.production
 **/.env.production
+.vercel
+.env*

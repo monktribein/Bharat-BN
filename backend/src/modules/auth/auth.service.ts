@@ -352,4 +352,27 @@ export class AuthService {
     this.otpStore.delete(identifier);
     return { verified: true };
   }
+
+  async listUsers(): Promise<AuthUser[]> {
+    const supabase = this.db.getSupabase();
+    if (supabase) {
+      const { data } = await supabase
+        .from('users')
+        .select('id, email, phone, full_name, role, is_active, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (Array.isArray(data)) {
+        return data.map((row: any) => ({
+          id: row.id,
+          email: row.email || undefined,
+          phone: row.phone || undefined,
+          fullName: row.full_name,
+          role: row.role,
+          isActive: row.is_active,
+          createdAt: row.created_at,
+        }));
+      }
+    }
+    return Array.from(this.memoryUsers.values());
+  }
 }
