@@ -282,6 +282,29 @@ export default function UnifiedProfileShell({
       </div>
 
       {/* 2-Column Main Content */}
+      {/* 5-Metric Impact Bar for Personal Profiles */}
+      {kind === 'person' && (
+        <section aria-label="Key Impact Metrics" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {[
+              { title: 'Public Engagement', value: (liveHighlights?.[0]?.label) || '10+ Yrs', sub: 'Active' },
+              { title: 'Public Events', value: (liveHighlights?.[1]?.label) || '100+', sub: 'Sessions' },
+              { title: 'Recognitions', value: (liveHighlights?.[2]?.label) || '25+', sub: 'State & Civic' },
+              { title: 'Followers', value: 'Verified', sub: 'BharatBN Network' },
+              { title: 'Trust Score', value: '3/3 Checks', sub: 'Verified Profile' },
+            ].map((m) => (
+              <div key={m.title} className="rounded-xl bg-white border border-[#E2E8F0] p-4 flex flex-col justify-between gap-1.5 shadow-2xs">
+                <span className="text-[11px] font-semibold text-[#475569]">{m.title}</span>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-lg font-extrabold text-[#0F172A] tabular-nums">{m.value}</span>
+                  <span className="text-[11px] font-medium text-emerald-700">{m.sub}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left 8 Columns */}
         <div className="lg:col-span-8 space-y-6">
@@ -292,22 +315,15 @@ export default function UnifiedProfileShell({
               {kind === 'person' ? `About ${liveName}` : 'About the Business'}
             </h2>
             <p className="text-sm text-[#475569] leading-relaxed">{liveAbout}</p>
+            {kind !== 'person' && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
               {(
-                liveHighlights ??
-                (kind === 'person'
-                  ? [
-                      { label: '10+ Years', sub: 'Public Engagement' },
-                      { label: '100+', sub: 'Public Events' },
-                      { label: '25+', sub: 'Recognitions' },
-                      { label: 'Verified', sub: 'BharatBN Profile' },
-                    ]
-                  : [
+                liveHighlights ?? [
                       { label: 'Verified', sub: 'Trusted Business' },
                       { label: '100+', sub: 'Happy Clients' },
                       { label: 'Direct', sub: 'Zero-Spam Leads' },
                       { label: 'PAN India', sub: 'Service Reach' },
-                    ])
+                    ]
               ).map((h) => (
                 <div key={h.label} className="rounded-xl bg-[#FFF7ED] border border-orange-100 p-3 text-center">
                   <div className="text-sm font-extrabold text-[#0F172A]">{h.label}</div>
@@ -315,6 +331,7 @@ export default function UnifiedProfileShell({
                 </div>
               ))}
             </div>
+            )}
           </section>
           )}
 
@@ -506,7 +523,7 @@ export default function UnifiedProfileShell({
               {kind === 'person' ? `${liveName} — At a Glance` : 'Quick Information'}
             </h3>
             <dl className="space-y-2 text-xs">
-              {(kind === 'person' && quickInfo.length <= 4
+              {(kind === 'person' && quickInfo.length === 0
                 ? [
                     { label: 'Full Name', value: liveName },
                     { label: 'Role', value: liveSubtitle },

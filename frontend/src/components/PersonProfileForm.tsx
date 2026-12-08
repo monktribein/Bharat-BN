@@ -136,6 +136,11 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
+      const sessionRaw = localStorage.getItem('bharatbn_owner_session');
+      if (sessionRaw) {
+        const session = JSON.parse(sessionRaw);
+        if (session?.name) setFullName(session.name);
+      }
       const raw = localStorage.getItem('bharatbn_people_profiles_store');
       if (!raw) return;
       const store = JSON.parse(raw);
