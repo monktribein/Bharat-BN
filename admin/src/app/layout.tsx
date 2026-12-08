@@ -475,7 +475,7 @@ export default function RootLayout({
               </div>
 
               <a
-                href={process.env.NEXT_PUBLIC_MAIN_SITE_URL || 'http://localhost:3000'}
+                href={process.env.NEXT_PUBLIC_MAIN_SITE_URL || 'https://bharatbn.com'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-slate-300 hover:text-white hover:bg-[#0A1E35] transition"

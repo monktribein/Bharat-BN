@@ -1180,7 +1180,7 @@ export default function ClaimModerationPage() {
                           </span>
                           <span className="text-slate-300">|</span>
                           <a
-                            href={`http://localhost:3000/biz/${selectedClaim.businessSlug}`}
+                            href={`https://bharatbn.com/biz/${selectedClaim.businessSlug}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-brand-600 hover:text-brand-700 font-medium inline-flex items-center gap-1"
@@ -1566,7 +1566,7 @@ export default function ClaimModerationPage() {
                             </span>
                             <span className="text-slate-300">|</span>
                             <a
-                              href={`http://localhost:3000/people/${selectedPerson.slug}`}
+                              href={`https://bharatbn.com/people/${selectedPerson.slug}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-[#F95700] hover:underline font-bold inline-flex items-center gap-1"

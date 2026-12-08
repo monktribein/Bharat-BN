@@ -60,7 +60,7 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
 
   // 1. Basic Info
   const [fullName, setFullName] = useState('');
-  const [categoryTag, setCategoryTag] = useState('Public Figure');
+  const [categoryTag, setCategoryTag] = useState('');
   const [tagline, setTagline] = useState('');
   const [location, setLocation] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
@@ -76,10 +76,10 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
   const [featuredVideoDuration, setFeaturedVideoDuration] = useState('');
 
   // 3. Highlight Stats (4 cards)
-  const [statYears, setStatYears] = useState('15+ Years');
-  const [statEvents, setStatEvents] = useState('100+');
-  const [statRecognitions, setStatRecognitions] = useState('25+');
-  const [statInitiatives, setStatInitiatives] = useState('Multiple');
+  const [statYears, setStatYears] = useState('');
+  const [statEvents, setStatEvents] = useState('');
+  const [statRecognitions, setStatRecognitions] = useState('');
+  const [statInitiatives, setStatInitiatives] = useState('');
 
   // 4. At a Glance
   const [profession, setProfession] = useState('');
@@ -90,7 +90,7 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
 
   // 5. Professional Journey
   const [journey, setJourney] = useState<JourneyItem[]>([
-    { period: 'Present', role: '', description: '' },
+    { period: '', role: '', description: '' },
   ]);
 
   // 6. Key Focus Areas
@@ -303,24 +303,40 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
         <h3 className="text-base font-bold text-[#0F172A]">1. Basic Info (Header)</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full Name *" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="text" value={categoryTag} onChange={(e) => setCategoryTag(e.target.value)} placeholder="Profile Category / Tag (e.g. Public Figure)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <select value={categoryTag} onChange={(e) => setCategoryTag(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white">
+            <option value="">Select Category / Role</option>
+            <option value="Public Figure">Public Figure</option>
+            <option value="Founder & CEO">Founder &amp; CEO</option>
+            <option value="Creator & Influencer">Creator &amp; Influencer</option>
+            <option value="Business Owner">Business Owner</option>
+            <option value="Doctor / Healthcare">Doctor / Healthcare</option>
+            <option value="Educator / Coach">Educator / Coach</option>
+            <option value="Author / Speaker">Author / Speaker</option>
+            <option value="Artist / Performer">Artist / Performer</option>
+            <option value="Politician / Leader">Politician / Leader</option>
+            <option value="Other">Other</option>
+          </select>
           <input type="text" value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Tagline / Professions (e.g. Nationalist Thinker | Public Speaker)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm sm:col-span-2" />
-          <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location (City, Country)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <select value={location} onChange={(e) => setLocation(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white">
+            <option value="">Select Location</option>
+            <option value="New Delhi, India">New Delhi, India</option>
+            <option value="Mumbai, Maharashtra">Mumbai, Maharashtra</option>
+            <option value="Bengaluru, Karnataka">Bengaluru, Karnataka</option>
+            <option value="Noida, Uttar Pradesh">Noida, Uttar Pradesh</option>
+            <option value="Gurugram, Haryana">Gurugram, Haryana</option>
+            <option value="Hyderabad, Telangana">Hyderabad, Telangana</option>
+            <option value="Chennai, Tamil Nadu">Chennai, Tamil Nadu</option>
+            <option value="Kolkata, West Bengal">Kolkata, West Bengal</option>
+            <option value="Pune, Maharashtra">Pune, Maharashtra</option>
+            <option value="Ahmedabad, Gujarat">Ahmedabad, Gujarat</option>
+            <option value="Jaipur, Rajasthan">Jaipur, Rajasthan</option>
+            <option value="Lucknow, Uttar Pradesh">Lucknow, Uttar Pradesh</option>
+            <option value="Chandigarh, India">Chandigarh, India</option>
+            <option value="Indore, Madhya Pradesh">Indore, Madhya Pradesh</option>
+            <option value="Surat, Gujarat">Surat, Gujarat</option>
+            <option value="Other, India">Other, India</option>
+          </select>
           <input type="text" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} placeholder="Website URL (e.g. pravixo.com)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <div className="flex gap-2">
-            <input type="text" value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} placeholder="Profile Photo URL" className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-            <label className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold cursor-pointer shrink-0">
-              <Upload className="w-3.5 h-3.5" /> Upload
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, setAvatarUrl)} />
-            </label>
-          </div>
-          <div className="flex gap-2">
-            <input type="text" value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} placeholder="Cover / Banner Image URL" className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-            <label className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold cursor-pointer shrink-0">
-              <Upload className="w-3.5 h-3.5" /> Upload
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileUpload(e, setCoverUrl)} />
-            </label>
-          </div>
         </div>
       </section>
       )}
@@ -329,13 +345,18 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
       {step === 1 && (
       <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
         <h3 className="text-base font-bold text-[#0F172A]">2. About Section &amp; Featured Video</h3>
-        <textarea rows={2} value={shortBio} onChange={(e) => setShortBio(e.target.value)} placeholder="Short Bio (2–3 line intro)" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-        <textarea rows={4} value={fullBio} onChange={(e) => setFullBio(e.target.value)} placeholder="Full Biography (for Read Full Biography)" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-600">Short Bio (2–3 line intro)</label>
+          <textarea rows={2} value={shortBio} onChange={(e) => setShortBio(e.target.value)} placeholder="Short Bio (2–3 line intro)" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+        </div>
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-600">Full Biography</label>
+          <textarea rows={4} value={fullBio} onChange={(e) => setFullBio(e.target.value)} placeholder="Full Biography (for Read Full Biography)" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input type="text" value={featuredVideoTitle} onChange={(e) => setFeaturedVideoTitle(e.target.value)} placeholder="Featured Video Title" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="text" value={featuredVideoDuration} onChange={(e) => setFeaturedVideoDuration(e.target.value)} placeholder="Duration (e.g. 12:36 min)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <input type="text" value={featuredVideoTitle} onChange={(e) => setFeaturedVideoTitle(e.target.value)} placeholder="Featured Video Title" className="rounded-lg border border-slate-200 px-3 py-2 text-sm sm:col-span-2" />
           <div className="flex gap-2">
-            <input type="text" value={featuredVideoUrl} onChange={(e) => setFeaturedVideoUrl(e.target.value)} placeholder="Featured Video URL" className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <input type="text" value={featuredVideoUrl} onChange={(e) => setFeaturedVideoUrl(e.target.value)} placeholder="YouTube / Instagram / Video Link or Upload" className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm" />
             <label className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold cursor-pointer shrink-0">
               <Upload className="w-3.5 h-3.5" /> Upload
               <input type="file" accept="video/*" className="hidden" onChange={(e) => handleFileUpload(e, setFeaturedVideoUrl)} />
@@ -349,25 +370,118 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
             </label>
           </div>
         </div>
+        {featuredVideoUrl && (
+          <div className="pt-2 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">Video Preview</span>
+              <a
+                href={featuredVideoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold text-[#D94F00] hover:underline"
+              >
+                Open Video ↗
+              </a>
+            </div>
+            {/youtu\.be\/|youtube\.com\/watch\?v=/.test(featuredVideoUrl) ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${
+                  featuredVideoUrl.includes('youtu.be/')
+                    ? featuredVideoUrl.split('youtu.be/')[1]?.split(/[?&]/)[0]
+                    : new URLSearchParams(featuredVideoUrl.split('?')[1] || '').get('v') || ''
+                }`}
+                title={featuredVideoTitle || 'Featured Video'}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full max-w-md aspect-video rounded-xl border border-slate-200 bg-black"
+              />
+            ) : (
+              <video
+                src={featuredVideoUrl}
+                controls
+                playsInline
+                poster={featuredVideoThumb || undefined}
+                className="w-full max-w-md aspect-video rounded-xl border border-slate-200 bg-black"
+              />
+            )}
+          </div>
+        )}
       </section>
       )}
 
       {/* 3. Highlight Stats & 4. At a Glance */}
       {step === 2 && (
-      <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
         <h3 className="text-base font-bold text-[#0F172A]">3. Highlight Stats &amp; 4. At a Glance</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <input type="text" value={statYears} onChange={(e) => setStatYears(e.target.value)} placeholder="Years (15+)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="text" value={statEvents} onChange={(e) => setStatEvents(e.target.value)} placeholder="Events (100+)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="text" value={statRecognitions} onChange={(e) => setStatRecognitions(e.target.value)} placeholder="Recognitions (25+)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="text" value={statInitiatives} onChange={(e) => setStatInitiatives(e.target.value)} placeholder="Social Initiatives" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-slate-500">Years Active</label>
+            <select value={statYears} onChange={(e) => setStatYears(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white">
+              <option value="">Select Years</option>
+              <option value="1+ Year">1+ Year</option>
+              <option value="3+ Years">3+ Years</option>
+              <option value="5+ Years">5+ Years</option>
+              <option value="10+ Years">10+ Years</option>
+              <option value="15+ Years">15+ Years</option>
+              <option value="20+ Years">20+ Years</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-slate-500">Events / Sessions</label>
+            <select value={statEvents} onChange={(e) => setStatEvents(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white">
+              <option value="">Select Events</option>
+              <option value="10+">10+</option>
+              <option value="25+">25+</option>
+              <option value="50+">50+</option>
+              <option value="100+">100+</option>
+              <option value="500+">500+</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-slate-500">Recognitions / Awards</label>
+            <select value={statRecognitions} onChange={(e) => setStatRecognitions(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white">
+              <option value="">Select Awards</option>
+              <option value="5+">5+</option>
+              <option value="10+">10+</option>
+              <option value="25+">25+</option>
+              <option value="50+">50+</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-slate-500">Projects / Initiatives</label>
+            <select value={statInitiatives} onChange={(e) => setStatInitiatives(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white">
+              <option value="">Select Projects</option>
+              <option value="5+">5+</option>
+              <option value="10+">10+</option>
+              <option value="25+">25+</option>
+              <option value="Multiple">Multiple</option>
+            </select>
+          </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input type="text" value={profession} onChange={(e) => setProfession(e.target.value)} placeholder="Profession" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="text" value={currentRole} onChange={(e) => setCurrentRole(e.target.value)} placeholder="Current Role" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="text" value={education} onChange={(e) => setEducation(e.target.value)} placeholder="Education" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="text" value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} placeholder="Experience (years)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          <input type="text" value={keyAreasSummary} onChange={(e) => setKeyAreasSummary(e.target.value)} placeholder="Key Areas (comma separated)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm sm:col-span-2" />
+          <select value={profession} onChange={(e) => setProfession(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white">
+            <option value="">Select Profession</option>
+            <option value="Entrepreneur / Founder">Entrepreneur / Founder</option>
+            <option value="Content Creator / Influencer">Content Creator / Influencer</option>
+            <option value="Doctor / Healthcare">Doctor / Healthcare</option>
+            <option value="Educator / Trainer">Educator / Trainer</option>
+            <option value="Consultant / Advisor">Consultant / Advisor</option>
+            <option value="Engineer / Tech Leader">Engineer / Tech Leader</option>
+            <option value="Public Speaker / Author">Public Speaker / Author</option>
+            <option value="Artist / Designer">Artist / Designer</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="text" value={currentRole} onChange={(e) => setCurrentRole(e.target.value)} placeholder="Current Role (e.g. Founder at XYZ)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <input type="text" value={education} onChange={(e) => setEducation(e.target.value)} placeholder="Education (e.g. MBA, B.Tech)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <select value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white">
+            <option value="">Select Experience (years)</option>
+            <option value="0–2 Years">0–2 Years</option>
+            <option value="3–5 Years">3–5 Years</option>
+            <option value="6–10 Years">6–10 Years</option>
+            <option value="10+ Years">10+ Years</option>
+            <option value="15+ Years">15+ Years</option>
+          </select>
+          <input type="text" value={keyAreasSummary} onChange={(e) => setKeyAreasSummary(e.target.value)} placeholder="Key Areas (comma separated, e.g. Marketing, AI, Branding)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm sm:col-span-2" />
         </div>
       </section>
       )}
@@ -383,7 +497,15 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
         </div>
         {journey.map((item, idx) => (
           <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-            <input type="text" value={item.period} onChange={(e) => { const n = [...journey]; n[idx].period = e.target.value; setJourney(n); }} placeholder="Period (e.g. 2018-2024)" className="sm:col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+            <select value={item.period} onChange={(e) => { const n = [...journey]; n[idx].period = e.target.value; setJourney(n); }} className="sm:col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="">Select Period</option>
+              <option value="Present">Present</option>
+              <option value="2024–Present">2024–Present</option>
+              <option value="2020–2024">2020–2024</option>
+              <option value="2015–2020">2015–2020</option>
+              <option value="2010–2015">2010–2015</option>
+              <option value="Earlier">Earlier</option>
+            </select>
             <input type="text" value={item.role} onChange={(e) => { const n = [...journey]; n[idx].role = e.target.value; setJourney(n); }} placeholder="Title / Role / Degree" className="sm:col-span-4 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
             <input type="text" value={item.description} onChange={(e) => { const n = [...journey]; n[idx].description = e.target.value; setJourney(n); }} placeholder="Short Description" className="sm:col-span-4 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
             <button type="button" onClick={() => setJourney(journey.filter((_, i) => i !== idx))} className="text-slate-400 hover:text-red-600">
