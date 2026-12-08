@@ -94,6 +94,19 @@ export default function UnifiedProfileShell({
   useEffect(() => {
     if (kind !== 'person' || !slug || typeof window === 'undefined') return;
     try {
+      const peopleRaw = localStorage.getItem('bharatbn_people_store');
+      if (peopleRaw) {
+        const peopleList = JSON.parse(peopleRaw);
+        const pMatch = Array.isArray(peopleList) ? peopleList.find((p: any) => p.slug === slug) : null;
+        if (pMatch) {
+          if (pMatch.name) setLiveName(pMatch.name);
+          if (pMatch.badge) setLiveBadge(pMatch.badge);
+          if (pMatch.avatarUrl) setLiveAvatar(pMatch.avatarUrl);
+          if (pMatch.coverUrl) setLiveCover(pMatch.coverUrl);
+          if (pMatch.role) setLiveSubtitle(pMatch.role);
+          if (pMatch.location) setLiveLocation(pMatch.location);
+        }
+      }
       const raw = localStorage.getItem('bharatbn_people_profiles_store');
       if (!raw) return;
       const parsed = JSON.parse(raw);
