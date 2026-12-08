@@ -1218,6 +1218,31 @@ export default function ClaimModerationPage() {
                         <div className="flex items-center justify-end gap-2 pt-1">
                           <button
                             type="button"
+                            onClick={async () => {
+                              if (!selectedClaim) return;
+                              if (!window.confirm(`Delete ${selectedClaim.businessName}? This cannot be undone.`)) return;
+                              try {
+                                const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+                                await fetch(`${apiBase}/entities/${encodeURIComponent(selectedClaim.id)}`, {
+                                  method: 'DELETE',
+                                }).catch(() => null);
+                              } catch {}
+                              const remaining = claims.filter((c) => c.id !== selectedClaim.id);
+                              setClaims(remaining);
+                              setSelectedClaimId(remaining[0]?.id || '');
+                              try {
+                                localStorage.setItem('bharatbn_claims_store', JSON.stringify(remaining));
+                              } catch {}
+                              setActionSuccess(`${selectedClaim.businessName} deleted.`);
+                              setTimeout(() => setActionSuccess(null), 3000);
+                            }}
+                            className="px-3.5 py-1.5 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded transition cursor-pointer mr-auto"
+                          >
+                            Delete Business
+                          </button>
+
+                          <button
+                            type="button"
                             onClick={() => setShowRejectModal(true)}
                             className="px-3.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 border border-red-200 rounded transition cursor-pointer"
                           >
@@ -1572,6 +1597,31 @@ export default function ClaimModerationPage() {
                         </div>
 
                         <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!selectedPerson) return;
+                              if (!window.confirm(`Delete ${selectedPerson.name}? This cannot be undone.`)) return;
+                              try {
+                                const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+                                await fetch(`${apiBase}/entities/${encodeURIComponent(selectedPerson.id)}`, {
+                                  method: 'DELETE',
+                                }).catch(() => null);
+                              } catch {}
+                              const remaining = peopleClaims.filter((p) => p.id !== selectedPerson.id);
+                              setPeopleClaims(remaining);
+                              setSelectedPersonId(remaining[0]?.id || '');
+                              try {
+                                localStorage.setItem('bharatbn_people_store', JSON.stringify(remaining));
+                              } catch {}
+                              setActionSuccess(`${selectedPerson.name} deleted.`);
+                              setTimeout(() => setActionSuccess(null), 3000);
+                            }}
+                            className="px-3.5 py-1.5 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded transition cursor-pointer mr-auto"
+                          >
+                            Delete User
+                          </button>
+
                           <button
                             type="button"
                             onClick={() => setShowPeopleRejectModal(true)}

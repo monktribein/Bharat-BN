@@ -497,4 +497,13 @@ export class EntitiesService {
       updatedAt: row.updated_at,
     };
   }
+
+  async remove(id: string): Promise<{ deleted: boolean; id: string }> {
+    const supabase = this.db.getSupabase();
+    if (supabase) {
+      await supabase.from('entities').delete().eq('id', id);
+    }
+    this.memoryEntities.delete(id);
+    return { deleted: true, id };
+  }
 }

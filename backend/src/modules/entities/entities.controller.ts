@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -94,5 +95,11 @@ export class EntitiesController {
     @CurrentUser() user: JwtPayload,
   ) {
     return this.entitiesService.addRelationship(id, dto, user);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete an entity by id' })
+  remove(@Param('id') id: string) {
+    return this.entitiesService.remove(id);
   }
 }
