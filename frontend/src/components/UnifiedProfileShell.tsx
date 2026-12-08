@@ -42,6 +42,7 @@ export interface UnifiedProfileProps {
   faqs: ProfileFaq[];
   highlights?: Array<{ label: string; sub: string }>;
   servicesOrFocus?: string[];
+  socialLinks?: Record<string, string>;
 }
 
 export default function UnifiedProfileShell({
@@ -64,6 +65,7 @@ export default function UnifiedProfileShell({
   faqs,
   highlights,
   servicesOrFocus,
+  socialLinks,
 }: UnifiedProfileProps) {
   const [activeTab, setActiveTab] = useState('Overview');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -539,6 +541,39 @@ export default function UnifiedProfileShell({
               ))}
             </dl>
           </div>
+
+          {/* Social Accounts */}
+          {(website || (socialLinks && Object.values(socialLinks).some(Boolean))) && (
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3">
+              <h3 className="font-bold text-sm text-[#0F172A]">Social Accounts &amp; Links</h3>
+              <div className="flex flex-wrap gap-2">
+                {website && (
+                  <a
+                    href={website.startsWith('http') ? website : `https://${website}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition"
+                  >
+                    Website ↗
+                  </a>
+                )}
+                {socialLinks &&
+                  Object.entries(socialLinks)
+                    .filter(([, url]) => Boolean(url && url.trim()))
+                    .map(([platform, url]) => (
+                      <a
+                        key={platform}
+                        href={url.startsWith('http') ? url : `https://${url}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 capitalize transition"
+                      >
+                        {platform} ↗
+                      </a>
+                    ))}
+              </div>
+            </div>
+          )}
 
           {/* Contact / Enquiry Box */}
           <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3">
