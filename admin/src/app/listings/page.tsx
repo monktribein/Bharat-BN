@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import allBusinessesData from '@/data/allBusinesses.json';
 import Link from 'next/link';
 import {
   Building2,
@@ -146,9 +147,23 @@ const mockListings: ListingItem[] = [
   },
 ];
 
+const importedGlobalBusinesses: ListingItem[] = (Array.isArray(allBusinessesData) ? allBusinessesData : []).map((b: any) => ({
+  id: b.id || `WP-${b.wpId || b.slug}`,
+  name: b.name || 'Business',
+  slug: b.slug || b.id,
+  city: b.city || 'India',
+  category: b.category || 'Business',
+  phone: b.phone || '',
+  status: 'published',
+  isVerified: Boolean(b.isVerified),
+  isSponsor: false,
+  napScore: 95,
+  lastCrawled: b.memberSince || 'Synced',
+}));
+
 function AdminListingsPageInner() {
   const searchParams = useSearchParams();
-  const [listings, setListings] = useState<ListingItem[]>(mockListings);
+  const [listings, setListings] = useState<ListingItem[]>([...mockListings, ...importedGlobalBusinesses]);
   const [peopleListings, setPeopleListings] = useState<ListingItem[]>([]);
   const [query, setQuery] = useState('');
   const [cityFilter, setCityFilter] = useState('all');
