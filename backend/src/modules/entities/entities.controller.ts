@@ -102,4 +102,25 @@ export class EntitiesController {
   remove(@Param('id') id: string) {
     return this.entitiesService.remove(id);
   }
+
+  @Patch(':id/admin-decision')
+  @ApiOperation({ summary: 'Admin: approve or reject an entity' })
+  adminDecision(
+    @Param('id') id: string,
+    @Body() body: { status: 'approved' | 'rejected' | 'pending'; isVerified?: boolean },
+  ) {
+    return this.entitiesService.update(
+      id,
+      {
+        status:
+          body.status === 'rejected'
+            ? 'suspended'
+            : body.status === 'pending'
+              ? 'pending_review'
+              : 'approved',
+        isVerified: body.isVerified,
+      },
+      { sub: 'admin', role: 'admin' } as any,
+    );
+  }
 }

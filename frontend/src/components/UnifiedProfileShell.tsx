@@ -302,11 +302,11 @@ export default function UnifiedProfileShell({
         <section aria-label="Key Impact Metrics" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[
-              { title: 'Public Engagement', value: (liveHighlights?.[0]?.label) || '10+ Yrs', sub: 'Active' },
-              { title: 'Public Events', value: (liveHighlights?.[1]?.label) || '100+', sub: 'Sessions' },
-              { title: 'Recognitions', value: (liveHighlights?.[2]?.label) || '25+', sub: 'State & Civic' },
-              { title: 'Followers', value: 'Verified', sub: 'BharatBN Network' },
-              { title: 'Trust Score', value: '3/3 Checks', sub: 'Verified Profile' },
+              { title: 'Public Engagement', value: liveHighlights?.[0]?.label || '—', sub: 'Active' },
+              { title: 'Public Events', value: liveHighlights?.[1]?.label || '—', sub: 'Sessions' },
+              { title: 'Recognitions', value: liveHighlights?.[2]?.label || '—', sub: 'Awards' },
+              { title: 'Followers', value: isVerified ? 'Verified' : 'Pending', sub: 'BharatBN Network' },
+              { title: 'Trust Score', value: isVerified ? 'Verified' : 'Pending', sub: 'Profile Status' },
             ].map((m) => (
               <div key={m.title} className="rounded-xl bg-white border border-[#E2E8F0] p-4 flex flex-col justify-between gap-1.5 shadow-2xs">
                 <span className="text-[11px] font-semibold text-[#475569]">{m.title}</span>

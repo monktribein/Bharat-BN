@@ -339,10 +339,15 @@ function ClaimModerationPageInner() {
   // Sync tab query parameter on mount & navigation
   useEffect(() => {
     const tab = searchParams?.get('tab');
+    const idParam = searchParams?.get('id');
     if (tab === 'people') setModerationType('people');
     else if (tab === 'verification') setModerationType('verification');
     else if (tab === 'reports') setModerationType('reports');
     else setModerationType('business');
+    if (idParam) {
+      setSelectedPersonId(idParam);
+      setSelectedClaimId(idParam);
+    }
   }, [searchParams]);
 
   // Multi-tier Real-Time Sync Engine: API, LocalStorage, Cross-Port Iframe & Focus
@@ -370,7 +375,10 @@ function ClaimModerationPageInner() {
                 const key = emailKey || slug || u.id;
                 if (key && !map.has(key)) {
                   const existing = prev.find(
-                    (p) => (p.email || p.slug || p.id || '').toLowerCase() === key
+                    (p) =>
+                      (emailKey && (p.email || '').toLowerCase() === emailKey) ||
+                      (slug && p.slug === slug) ||
+                      p.id === u.id
                   );
                   map.set(
                     key,
@@ -884,6 +892,14 @@ function ClaimModerationPageInner() {
 
     if (selectedPerson.email) {
       const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+      fetch(`${apiBase}/entities/${encodeURIComponent(selectedPerson.id)}/admin-decision`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status: decision,
+          isVerified: decision === 'approved',
+        }),
+      }).catch(() => null);
       fetch(`${apiBase}/auth/send-decision-email`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1263,7 +1279,7 @@ function ClaimModerationPageInner() {
                           </span>
                           <span className="text-slate-300">|</span>
                           <a
-                            href={`https://bharatbn.com/biz/${selectedClaim.businessSlug}`}
+                            href={`${typeof window !== 'undefined' && window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://bharatbn.com'}/biz/${selectedClaim.businessSlug}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-brand-600 hover:text-brand-700 font-medium inline-flex items-center gap-1"
@@ -1649,7 +1665,7 @@ function ClaimModerationPageInner() {
                             </span>
                             <span className="text-slate-300">|</span>
                             <a
-                              href={`https://bharatbn.com/people/${selectedPerson.slug}`}
+                              href={`${typeof window !== 'undefined' && window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://bharatbn.com'}/people/${selectedPerson.slug}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-[#F95700] hover:underline font-bold inline-flex items-center gap-1"

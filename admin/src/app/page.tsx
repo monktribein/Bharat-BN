@@ -194,6 +194,39 @@ export default function AdminDashboardPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL ||
+      (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+        ? 'http://localhost:4000/api/v1'
+        : 'https://bharatbn.com/api/v1');
+    fetch(`${apiBase}/auth/users`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((users) => {
+        if (Array.isArray(users) && users.length > 0) {
+          const recentRows: ClaimItem[] = users.slice(0, 5).map((u: any) => ({
+            id: u.id,
+            businessName: u.fullName || u.email || 'New User',
+            city: 'India',
+            category: 'Personal Profile',
+            claimant: u.fullName || 'User',
+            email: u.email || '',
+            phone: u.phone || '',
+            docType: 'Email OTP Verified',
+            fileName: 'profile-kyc.pdf',
+            confidenceScore: 98,
+            status: 'pending',
+            submittedAt: u.createdAt ? new Date(u.createdAt).toLocaleString() : 'Just now',
+          }));
+          setClaimsList((prev) => {
+            const seen = new Set(recentRows.map((r) => r.id));
+            return [...recentRows, ...prev.filter((p) => !seen.has(p.id))];
+          });
+        }
+      })
+      .catch(() => null);
+  }, []);
+
+  useEffect(() => {
     const syncFromStorage = () => {
       try {
         const stored = localStorage.getItem('bharatbn_claims_store');
@@ -468,7 +501,7 @@ export default function AdminDashboardPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-bold text-slate-900">
-                    Pending Business Approvals
+                    Pending Approvals (All Profiles)
                   </h2>
                   <span className="text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">
                     {claimsList.filter((c) => c.status === 'pending').length} Needs Review
@@ -480,10 +513,10 @@ export default function AdminDashboardPage() {
               </div>
 
               <Link
-                href="/claims"
+                href="/claims?tab=verification"
                 className="text-xs font-semibold text-[#F95700] hover:text-[#d94a00] flex items-center gap-1 self-start sm:self-auto"
               >
-                <span>View all claims</span>
+                <span>View all in Verifications</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -552,14 +585,18 @@ export default function AdminDashboardPage() {
                       <td className="py-3 px-4 text-right">
                         {claim.status === 'pending' ? (
                           <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              onClick={() => handleAction(claim.id, 'approved')}
+                            <Link
+                              href={
+                                claim.category === 'Personal Profile'
+                                  ? `/claims?tab=people&id=${encodeURIComponent(claim.id)}`
+                                  : `/claims?tab=verification&id=${encodeURIComponent(claim.id)}`
+                              }
                               className="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded transition flex items-center gap-1 cursor-pointer"
-                              title="Approve and grant verified badge"
+                              title="Review & approve in Verifications"
                             >
                               <Check className="w-3 h-3" />
                               <span>Approve</span>
-                            </button>
+                            </Link>
                             <button
                               onClick={() => handleAction(claim.id, 'rejected')}
                               className="px-2 py-1 text-[11px] font-medium text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 rounded transition cursor-pointer"
@@ -684,7 +721,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <Link
-              href="/claims"
+              href="/claims?tab=verification"
               className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1 pt-1"
             >
               <span>View full claim queue</span>

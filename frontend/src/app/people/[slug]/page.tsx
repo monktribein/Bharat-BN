@@ -105,6 +105,7 @@ export default async function PersonPage({
         avatarUrl={person.avatarUrl}
         coverUrl={person.coverUrl}
         about={person.aboutText || `${person.name} is a verified ${person.role || 'Professional'} on BharatBN.`}
+        socialLinks={person.socialLinks}
         quickInfo={[
           { label: 'Full Name', value: person.name },
           { label: 'Role', value: person.role },

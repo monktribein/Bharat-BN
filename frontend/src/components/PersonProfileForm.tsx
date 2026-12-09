@@ -96,11 +96,7 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
   ]);
 
   // 6. Key Focus Areas
-  const [focusAreas, setFocusAreas] = useState<string[]>([
-    'Youth Empowerment',
-    'Social Development',
-    'Cultural & National Values',
-  ]);
+  const [focusAreas, setFocusAreas] = useState<string[]>([]);
 
   // 7. News & Media
   const [news, setNews] = useState<NewsItem[]>([]);

@@ -67,13 +67,6 @@ const navSections: NavSection[] = [
     title: 'Review Queue',
     items: [
       {
-        name: 'Pending Approvals',
-        href: '/claims?tab=people',
-        icon: UserCheck,
-        badge: 'Pending',
-        badgeVariant: 'amber',
-      },
-      {
         name: 'Claim Requests',
         href: '/claims',
         icon: ShieldAlert,
