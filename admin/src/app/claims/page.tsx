@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck,
@@ -302,6 +303,7 @@ const defaultPeopleClaims: PersonClaimItem[] = [
 
 export default function ClaimModerationPage() {
   // Top Moderation Category Mode: 'business' vs 'people'
+  const searchParams = useSearchParams();
   const [moderationType, setModerationType] = useState<'business' | 'verification' | 'people' | 'reports'>('business');
   const [claimEntityFilter, setClaimEntityFilter] = useState<'all' | 'business' | 'person' | 'association' | 'institution'>('all');
 
@@ -335,18 +337,12 @@ export default function ClaimModerationPage() {
 
   // Sync tab query parameter on mount & navigation
   useEffect(() => {
-    const syncTab = () => {
-      if (typeof window === 'undefined') return;
-      const tab = new URLSearchParams(window.location.search).get('tab');
-      if (tab === 'people') setModerationType('people');
-      else if (tab === 'verification') setModerationType('verification');
-      else if (tab === 'reports') setModerationType('reports');
-      else setModerationType('business');
-    };
-    syncTab();
-    window.addEventListener('popstate', syncTab);
-    return () => window.removeEventListener('popstate', syncTab);
-  }, []);
+    const tab = searchParams?.get('tab');
+    if (tab === 'people') setModerationType('people');
+    else if (tab === 'verification') setModerationType('verification');
+    else if (tab === 'reports') setModerationType('reports');
+    else setModerationType('business');
+  }, [searchParams]);
 
   // Multi-tier Real-Time Sync Engine: API, LocalStorage, Cross-Port Iframe & Focus
   useEffect(() => {
@@ -962,62 +958,27 @@ export default function ClaimModerationPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              Moderation &amp; Verification Center
+              {moderationType === 'business'
+                ? 'Claim & Package Requests'
+                : moderationType === 'verification'
+                  ? 'Verification & Approval Center'
+                  : moderationType === 'reports'
+                    ? 'Reports & Flags'
+                    : 'Personal & People Approvals'}
             </h1>
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
               {pendingCount + pendingPeopleCount} Total Pending
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Review and verify business entity ownership (GSTIN) and public figure creator profiles.
+            {moderationType === 'business'
+              ? 'Manage package upgrades, custom feature requests, and contact inquiries.'
+              : moderationType === 'verification'
+                ? 'Review and verify business entity ownership (GSTIN) and KYC documents.'
+                : moderationType === 'reports'
+                  ? 'Review flagged profiles, spam reports, and content moderation.'
+                  : 'Review, verify, and approve public figure and creator profiles.'}
           </p>
-        </div>
-
-        {/* Category Switcher Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs shadow-inner">
-          <button
-            type="button"
-            onClick={() => setModerationType('business')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              moderationType === 'business'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Building2 className="w-3.5 h-3.5 text-brand-600" />
-            <span>Business Claims</span>
-            <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-bold">
-              {pendingCount}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setModerationType('verification')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
-              moderationType === 'verification'
-                ? 'bg-[#0C192C] text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-50'
-            }`}
-          >
-            <span>Business Verifications</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setModerationType('people')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-              moderationType === 'people'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <UserCheck className="w-3.5 h-3.5 text-[#F95700]" />
-            <span>Personal &amp; People Approvals</span>
-            <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-orange-100 text-[#F95700] font-bold">
-              {pendingPeopleCount}
-            </span>
-          </button>
         </div>
       </div>
 
@@ -1052,14 +1013,13 @@ export default function ClaimModerationPage() {
         </div>
       )}
 
-      {(moderationType === 'business' || moderationType === 'verification') && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2.5">
-          <div className="text-xs font-semibold text-slate-700">
-            {moderationType === 'verification'
-              ? 'Verification & Approval Queue (GSTIN / KYC)'
-              : 'Claims & Contact Requests'}
-          </div>
-          {moderationType === 'business' && (
+      {moderationType === 'business' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-4 py-3">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Package, Feature &amp; Contact Requests</h2>
+              <p className="text-xs text-slate-500">Requests from businesses, people, NGOs, institutions, or government profiles for packages or custom dashboard features.</p>
+            </div>
             <select
               value={claimEntityFilter}
               onChange={(e) => setClaimEntityFilter(e.target.value as any)}
@@ -1067,15 +1027,20 @@ export default function ClaimModerationPage() {
             >
               <option value="all">All Entity Types</option>
               <option value="business">Business</option>
-              <option value="person">Personal Profile</option>
-              <option value="association">NGOs &amp; Associations</option>
+              <option value="person">People</option>
+              <option value="association">NGOs</option>
               <option value="institution">Institutions</option>
+              <option value="government">Government</option>
             </select>
-          )}
+          </div>
+          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1.5">
+            <p className="text-sm font-bold text-slate-800">No Package or Feature Requests Yet</p>
+            <p className="text-xs text-slate-500">When a user or business contacts BharatBN for a package or custom feature, it will appear here.</p>
+          </div>
         </div>
       )}
 
-      {(moderationType === 'business' || moderationType === 'verification') && (
+      {moderationType === 'verification' && (
         <div className="space-y-5">
           <div className="flex items-center justify-between">
             <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">

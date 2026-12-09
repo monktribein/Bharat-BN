@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   Building2,
@@ -146,19 +147,22 @@ const mockListings: ListingItem[] = [
 ];
 
 export default function AdminListingsPage() {
+  const searchParams = useSearchParams();
   const [listings, setListings] = useState<ListingItem[]>(mockListings);
   const [peopleListings, setPeopleListings] = useState<ListingItem[]>([]);
   const [query, setQuery] = useState('');
   const [cityFilter, setCityFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [entityTypeFilter, setEntityTypeFilter] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const t = new URLSearchParams(window.location.search).get('type');
-      if (t) setEntityTypeFilter(t);
-    }
+    const t = searchParams?.get('type');
+    setEntityTypeFilter(t || 'all');
+  }, [searchParams]);
+
+  useEffect(() => {
     const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
     fetch(`${apiBase}/auth/users`)
       .then((r) => (r.ok ? r.json() : []))
@@ -575,29 +579,35 @@ export default function AdminListingsPage() {
         </div>
 
         {/* Pagination Bar */}
+        {filtered.length > 0 && (
         <div className="p-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="font-mono text-[11px]">
-            Showing 1-{filtered.length} of {listings.length} records
+            Showing {Math.min((currentPage - 1) * 12 + 1, filtered.length)}-{Math.min(currentPage * 12, filtered.length)} of {filtered.length} records
           </div>
 
           <div className="flex items-center gap-1">
             <button
-              disabled
-              className="p-1 rounded border border-slate-200 bg-white text-slate-300 cursor-not-allowed"
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="p-1 rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:text-slate-300 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <span className="px-2 py-0.5 font-mono text-[11px] font-semibold bg-white border border-slate-200 rounded text-slate-800">
-              Page 1 of 18,452
+              Page {currentPage} of {Math.max(1, Math.ceil(filtered.length / 12))}
             </span>
             <button
-              onClick={() => alert('Loading page 2...')}
-              className="p-1 rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              type="button"
+              disabled={currentPage >= Math.max(1, Math.ceil(filtered.length / 12))}
+              onClick={() => setCurrentPage((p) => Math.min(Math.max(1, Math.ceil(filtered.length / 12)), p + 1))}
+              className="p-1 rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:text-slate-300 disabled:cursor-not-allowed"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

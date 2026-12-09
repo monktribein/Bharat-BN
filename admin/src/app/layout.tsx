@@ -4,7 +4,7 @@ import './globals.css';
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   LayoutDashboard,
   ShieldAlert,
@@ -190,6 +190,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
 
   // Admin Auth State
@@ -201,6 +202,7 @@ export default function RootLayout({
     loginTime: number;
   } | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [allProfilesOpen, setAllProfilesOpen] = useState(false);
 
   // Check Admin Session on mount & listen to changes
   useEffect(() => {
@@ -426,12 +428,17 @@ export default function RootLayout({
                     </div>
                     {section.items.map((item) => {
                       const Icon = item.icon;
+                      const currentTab = searchParams?.get('tab');
+                      const currentFull = currentTab ? `${pathname}?tab=${currentTab}` : pathname;
                       const isActive =
                         item.href === '/'
                           ? pathname === '/' || pathname === '/admin'
-                          : pathname?.startsWith(item.href) || pathname?.startsWith('/admin' + item.href);
+                          : item.href.includes('?')
+                            ? currentFull === item.href
+                            : pathname === item.href && !currentTab;
 
                       return (
+                        <div key={item.name}>
                         <Link
                           key={item.name}
                           href={item.href}
@@ -451,7 +458,24 @@ export default function RootLayout({
                             />
                             <span className="truncate">{item.name}</span>
                           </div>
-                          {item.badge && (
+                          {item.name === 'All Profiles' ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setAllProfilesOpen((prev) => !prev);
+                              }}
+                              className="p-0.5 rounded hover:bg-slate-700/60 text-slate-300 cursor-pointer"
+                              title="Toggle Profile Types"
+                            >
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform ${
+                                  allProfilesOpen ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </button>
+                          ) : item.badge ? (
                             <span
                               className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded flex-shrink-0 ${
                                 item.badgeVariant === 'amber'
@@ -471,8 +495,28 @@ export default function RootLayout({
                                 ? (pendingPeopleCount > 0 ? `${pendingPeopleCount} Pending` : 'Verified')
                                 : item.badge}
                             </span>
-                          )}
+                          ) : null}
                         </Link>
+                        {item.name === 'All Profiles' && allProfilesOpen && (
+                          <div className="ml-6 mt-1 space-y-0.5 border-l border-slate-700/60 pl-2.5">
+                            {[
+                              { label: 'Businesses', href: '/listings?type=business' },
+                              { label: 'People', href: '/listings?type=person' },
+                              { label: 'NGOs', href: '/listings?type=association' },
+                              { label: 'Institutions', href: '/listings?type=institution' },
+                              { label: 'Government', href: '/listings?type=government' },
+                            ].map((sub) => (
+                              <Link
+                                key={sub.label}
+                                href={sub.href}
+                                className="block px-2 py-1.5 rounded text-[11px] font-medium text-slate-400 hover:text-white hover:bg-[#0A1E35] transition"
+                              >
+                                {sub.label}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                        </div>
                       );
                     })}
                   </div>
