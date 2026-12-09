@@ -375,4 +375,59 @@ export class AuthService {
     }
     return Array.from(this.memoryUsers.values());
   }
+
+  async sendDecisionEmail(payload: {
+    email: string;
+    name: string;
+    entityType: 'business' | 'person';
+    decision: 'approved' | 'rejected';
+    reason?: string;
+  }): Promise<{ sent: boolean }> {
+    const to = (payload.email || '').trim();
+    if (!to || !to.includes('@') || !process.env.RESEND_API_KEY) {
+      return { sent: false };
+    }
+
+    const isApproved = payload.decision === 'approved';
+    const label = payload.entityType === 'business' ? 'Business Listing' : 'Personal Profile';
+    const subject = isApproved
+      ? `Your BharatBN ${label} Has Been Approved!`
+      : `Update on Your BharatBN ${label} Request`;
+
+    const html = isApproved
+      ? `<div style="font-family:sans-serif;padding:24px;max-width:560px;margin:auto;border:1px solid #e2e8f0;border-radius:12px">
+          <h2 style="color:#0f172a;margin-bottom:8px">Congratulations, ${payload.name}!</h2>
+          <p style="color:#334155;font-size:14px;line-height:1.6">Your BharatBN <strong>${label}</strong> has been <strong>approved</strong> and verified with the Official BharatBN Checkmark.</p>
+          <p style="color:#334155;font-size:14px;line-height:1.6">You can now manage your profile and updates directly from your BharatBN Dashboard.</p>
+          <p style="margin-top:20px;font-size:12px;color:#64748b">— Team BharatBN (bharatbn.com)</p>
+        </div>`
+      : `<div style="font-family:sans-serif;padding:24px;max-width:560px;margin:auto;border:1px solid #e2e8f0;border-radius:12px">
+          <h2 style="color:#0f172a;margin-bottom:8px">Update on Your BharatBN ${label}</h2>
+          <p style="color:#334155;font-size:14px;line-height:1.6">Hello ${payload.name}, your BharatBN <strong>${label}</strong> request was <strong>not approved</strong> at this time.</p>
+          <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;margin:16px 0">
+            <p style="margin:0;color:#991b1b;font-size:13px"><strong>Reason:</strong> ${payload.reason || 'Verification details did not meet BharatBN guidelines.'}</p>
+          </div>
+          <p style="color:#334155;font-size:14px;line-height:1.6">Please update your details from your dashboard and resubmit for verification.</p>
+          <p style="margin-top:20px;font-size:12px;color:#64748b">— Team BharatBN (bharatbn.com)</p>
+        </div>`;
+
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.OTP_FROM_EMAIL || 'BharatBN <no-reply@bharatbn.com>',
+          to: [to],
+          subject,
+          html,
+        }),
+      });
+      return { sent: res.ok };
+    } catch {
+      return { sent: false };
+    }
+  }
 }

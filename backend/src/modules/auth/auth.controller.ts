@@ -48,4 +48,19 @@ export class AuthController {
   listUsers() {
     return this.authService.listUsers();
   }
+
+  @Post('send-decision-email')
+  @ApiOperation({ summary: 'Send approval or rejection email to user/business via Resend' })
+  sendDecisionEmail(
+    @Body()
+    body: {
+      email: string;
+      name: string;
+      entityType: 'business' | 'person';
+      decision: 'approved' | 'rejected';
+      reason?: string;
+    },
+  ) {
+    return this.authService.sendDecisionEmail(body);
+  }
 }

@@ -824,6 +824,21 @@ export default function ClaimModerationPage() {
     setShowRejectModal(false);
     setNotes('');
 
+    if (selectedClaim.workEmail) {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+      fetch(`${apiBase}/auth/send-decision-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: selectedClaim.workEmail,
+          name: selectedClaim.claimantName || selectedClaim.businessName,
+          entityType: 'business',
+          decision,
+          reason: decision === 'rejected' ? selectedReason : undefined,
+        }),
+      }).catch(() => null);
+    }
+
     try {
       localStorage.setItem('bharatbn_claims_store', JSON.stringify(updated));
       window.dispatchEvent(new Event('bharatbn_claims_updated'));
@@ -857,6 +872,21 @@ export default function ClaimModerationPage() {
     setPeopleClaims(updated);
     setShowPeopleRejectModal(false);
     setPeopleNotes('');
+
+    if (selectedPerson.email) {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+      fetch(`${apiBase}/auth/send-decision-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: selectedPerson.email,
+          name: selectedPerson.name,
+          entityType: 'person',
+          decision,
+          reason: decision === 'rejected' ? selectedPeopleReason : undefined,
+        }),
+      }).catch(() => null);
+    }
 
     try {
       // Sync to bharatbn_people_store
