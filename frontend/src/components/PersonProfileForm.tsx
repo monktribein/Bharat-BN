@@ -272,37 +272,89 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
     }
   }
 
+  const strengthPct = Math.round(((step + 1) / STEPS.length) * 100);
+
   return (
-    <form onSubmit={handleSave} className="space-y-6">
-      {/* Stepper Header (Progress Bar + Step Pills) */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
-        <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-          <span>Profile Setup Steps ({step + 1} of {STEPS.length})</span>
-          <span className="text-[#C2410C]">{STEPS[step]}</span>
+    <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+      {/* Left 280px Sticky Stepper Sidebar */}
+      <aside className="lg:sticky lg:top-20 bg-white border border-slate-200 rounded-2xl p-5 space-y-5 shadow-2xs">
+        {/* Profile Strength Ring */}
+        <div className="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+          <div className="relative w-12 h-12 shrink-0 flex items-center justify-center">
+            <svg className="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
+              <path
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke="#F1F5F9"
+                strokeWidth="3.2"
+              />
+              <path
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke="#EA580C"
+                strokeWidth="3.2"
+                strokeDasharray={`${strengthPct}, 100`}
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="absolute text-[11px] font-extrabold text-[#0F172A]">{strengthPct}%</span>
+          </div>
+          <div>
+            <div className="text-xs font-extrabold text-[#0F172A]">Profile Strength</div>
+            <div className="text-[11px] text-slate-500">Step {step + 1} of {STEPS.length}</div>
+          </div>
         </div>
-        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-[#C2410C] transition-all duration-300"
-            style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
-          />
+
+        {/* Vertical Stepper */}
+        <nav className="space-y-1.5">
+          {STEPS.map((label, idx) => {
+            const active = step === idx;
+            const done = idx < step;
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setStep(idx)}
+                className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-between cursor-pointer ${
+                  active
+                    ? 'bg-orange-50 text-[#C2410C] border border-[#EA580C]/40 shadow-2xs'
+                    : done
+                      ? 'text-slate-700 hover:bg-slate-50 border border-transparent'
+                      : 'text-slate-500 hover:bg-slate-50 border border-transparent'
+                }`}
+              >
+                <span className="truncate">{label}</span>
+                {done && <span className="text-[10px] font-extrabold text-emerald-600">✓</span>}
+              </button>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* Right Main Editor Column */}
+      <div className="space-y-5">
+        {/* Top Sparkline / Quick Stats Strip */}
+        <div className="grid grid-cols-3 gap-3">
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
+            <div>
+              <div className="text-[11px] font-semibold text-slate-500">Completion</div>
+              <div className="text-base font-extrabold text-[#0F172A]">{strengthPct}%</div>
+            </div>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-[#C2410C]">Active</span>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
+            <div>
+              <div className="text-[11px] font-semibold text-slate-500">Current Section</div>
+              <div className="text-xs font-extrabold text-[#0F172A] truncate max-w-[140px]">{STEPS[step]}</div>
+            </div>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between">
+            <div>
+              <div className="text-[11px] font-semibold text-slate-500">Public Status</div>
+              <div className="text-xs font-extrabold text-emerald-700">Live Sync</div>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {STEPS.map((label, idx) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setStep(idx)}
-              className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                step === idx
-                  ? 'bg-[#0F172A] text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* 1. Basic Info */}
       {step === 0 && (
@@ -766,6 +818,7 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
             {step < STEPS.length - 1 ? 'Save & Continue →' : 'Save Complete Profile'}
           </button>
         </div>
+      </div>
       </div>
     </form>
   );
