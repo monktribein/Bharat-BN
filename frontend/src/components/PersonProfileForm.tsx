@@ -63,6 +63,8 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
   const [categoryTag, setCategoryTag] = useState('');
   const [tagline, setTagline] = useState('');
   const [location, setLocation] = useState('');
+  const [dob, setDob] = useState('');
+  const [pincode, setPincode] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
@@ -342,6 +344,34 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
             <option value="Other, India">Other, India</option>
           </select>
           <input type="text" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} placeholder="Website URL (e.g. pravixo.com)" className="rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-slate-500">Date of Birth</label>
+            <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-semibold text-slate-500">Pincode (auto-fills Location)</label>
+            <input
+              type="text"
+              maxLength={6}
+              value={pincode}
+              onChange={async (e) => {
+                const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                setPincode(val);
+                if (val.length === 6) {
+                  try {
+                    const r = await fetch(`https://api.postalpincode.in/pincode/${val}`);
+                    const d = await r.json();
+                    const po = d?.[0]?.PostOffice?.[0];
+                    if (po?.District && po?.State) {
+                      setLocation(`${po.District}, ${po.State}`);
+                    }
+                  } catch {}
+                }
+              }}
+              placeholder="6-digit Pincode (e.g. 201301)"
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            />
+          </div>
         </div>
       </section>
       )}
@@ -574,9 +604,26 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
         </div>
         {updates.map((item, idx) => (
           <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-            <input type="text" value={item.title} onChange={(e) => { const n = [...updates]; n[idx].title = e.target.value; setUpdates(n); }} placeholder="Update Title" className="sm:col-span-5 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-            <input type="text" value={item.date} onChange={(e) => { const n = [...updates]; n[idx].date = e.target.value; setUpdates(n); }} placeholder="Date" className="sm:col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-            <input type="text" value={item.locationTag} onChange={(e) => { const n = [...updates]; n[idx].locationTag = e.target.value; setUpdates(n); }} placeholder="Location / Tag" className="sm:col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+            <select
+              value={['Announcement', 'Event / Keynote', 'Award / Recognition', 'New Launch', 'Media Feature'].includes(item.title) ? item.title : item.title ? 'Other' : ''}
+              onChange={(e) => {
+                const n = [...updates];
+                n[idx].title = e.target.value === 'Other' ? '' : e.target.value;
+                setUpdates(n);
+              }}
+              className="sm:col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs bg-white"
+            >
+              <option value="">Select Update Type</option>
+              <option value="Announcement">Announcement</option>
+              <option value="Event / Keynote">Event / Keynote</option>
+              <option value="Award / Recognition">Award / Recognition</option>
+              <option value="New Launch">New Launch</option>
+              <option value="Media Feature">Media Feature</option>
+              <option value="Other">Other (Custom)</option>
+            </select>
+            <input type="text" value={item.title} onChange={(e) => { const n = [...updates]; n[idx].title = e.target.value; setUpdates(n); }} placeholder="Update Title" className="sm:col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+            <input type="date" value={item.date} onChange={(e) => { const n = [...updates]; n[idx].date = e.target.value; setUpdates(n); }} className="sm:col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+            <input type="text" value={item.locationTag} onChange={(e) => { const n = [...updates]; n[idx].locationTag = e.target.value; setUpdates(n); }} placeholder="Location / Tag" className="sm:col-span-2 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
             <button type="button" onClick={() => setUpdates(updates.filter((_, i) => i !== idx))} className="text-slate-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
           </div>
         ))}
