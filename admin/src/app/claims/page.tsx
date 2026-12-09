@@ -361,10 +361,6 @@ function ClaimModerationPageInner() {
           if (isSubscribed && Array.isArray(usersList) && usersList.length > 0) {
             setPeopleClaims((prev) => {
               const map = new Map<string, PersonClaimItem>();
-              prev.forEach((p) => {
-                const k = (p.email || p.slug || p.id || '').toLowerCase();
-                if (k) map.set(k, p);
-              });
               usersList.forEach((u: any) => {
                 const emailKey = (u.email || '').toLowerCase();
                 const slug = (u.fullName || u.email || u.id || 'user')
@@ -373,22 +369,32 @@ function ClaimModerationPageInner() {
                   .replace(/(^-|-$)/g, '');
                 const key = emailKey || slug || u.id;
                 if (key && !map.has(key)) {
-                  map.set(key, {
-                    id: u.id,
-                    name: u.fullName || u.email || 'User',
-                    slug,
-                    handle: `@${slug}`,
-                    role: 'Creator & Professional',
-                    badge: 'Member',
-                    location: 'India',
-                    email: u.email || '',
-                    phone: u.phone || '',
-                    quote: '',
-                    status: 'pending',
-                    isVerified: false,
-                    submittedAt: u.createdAt ? new Date(u.createdAt).toLocaleString() : 'Registered',
-                  });
+                  const existing = prev.find(
+                    (p) => (p.email || p.slug || p.id || '').toLowerCase() === key
+                  );
+                  map.set(
+                    key,
+                    existing || {
+                      id: u.id,
+                      name: u.fullName || u.email || 'User',
+                      slug,
+                      handle: `@${slug}`,
+                      role: 'Creator & Professional',
+                      badge: 'Member',
+                      location: 'India',
+                      email: u.email || '',
+                      phone: u.phone || '',
+                      quote: '',
+                      status: 'pending',
+                      isVerified: false,
+                      submittedAt: u.createdAt ? new Date(u.createdAt).toLocaleString() : 'Registered',
+                    }
+                  );
                 }
+              });
+              prev.forEach((p) => {
+                const k = (p.email || p.slug || p.id || '').toLowerCase();
+                if (k && !map.has(k)) map.set(k, p);
               });
               return Array.from(map.values());
             });
