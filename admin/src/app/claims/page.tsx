@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -301,11 +301,12 @@ const defaultPeopleClaims: PersonClaimItem[] = [
   },
 ];
 
-export default function ClaimModerationPage() {
+function ClaimModerationPageInner() {
   // Top Moderation Category Mode: 'business' vs 'people'
   const searchParams = useSearchParams();
   const [moderationType, setModerationType] = useState<'business' | 'verification' | 'people' | 'reports'>('business');
   const [claimEntityFilter, setClaimEntityFilter] = useState<'all' | 'business' | 'person' | 'association' | 'institution'>('all');
+  const [verificationEntityFilter, setVerificationEntityFilter] = useState<'business' | 'person' | 'association' | 'institution' | 'government'>('business');
 
   // Business Claims State
   const [claims, setClaims] = useState<ClaimItem[]>(defaultClaims);
@@ -1041,6 +1042,39 @@ export default function ClaimModerationPage() {
       )}
 
       {moderationType === 'verification' && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2.5">
+          <div className="text-xs font-semibold text-slate-700">
+            Verification Queue (Approved / Not Approved)
+          </div>
+          <select
+            value={verificationEntityFilter}
+            onChange={(e) => {
+              const val = e.target.value as any;
+              setVerificationEntityFilter(val);
+              if (val === 'person') setModerationType('people');
+            }}
+            className="text-xs font-medium text-slate-700 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white"
+          >
+            <option value="business">Businesses</option>
+            <option value="person">People</option>
+            <option value="association">NGOs</option>
+            <option value="institution">Institutions</option>
+            <option value="government">Government</option>
+          </select>
+        </div>
+      )}
+
+      {moderationType === 'verification' &&
+        (verificationEntityFilter === 'association' ||
+          verificationEntityFilter === 'institution' ||
+          verificationEntityFilter === 'government') && (
+          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1.5">
+            <p className="text-sm font-bold text-slate-800">No Verification Requests Yet</p>
+            <p className="text-xs text-slate-500">Verification requests for this entity type will appear here once submitted.</p>
+          </div>
+        )}
+
+      {moderationType === 'verification' && verificationEntityFilter === 'business' && (
         <div className="space-y-5">
           <div className="flex items-center justify-between">
             <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -1934,5 +1968,13 @@ export default function ClaimModerationPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function ClaimModerationPage() {
+  return (
+    <Suspense fallback={null}>
+      <ClaimModerationPageInner />
+    </Suspense>
   );
 }

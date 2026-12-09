@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -146,7 +146,7 @@ const mockListings: ListingItem[] = [
   },
 ];
 
-export default function AdminListingsPage() {
+function AdminListingsPageInner() {
   const searchParams = useSearchParams();
   const [listings, setListings] = useState<ListingItem[]>(mockListings);
   const [peopleListings, setPeopleListings] = useState<ListingItem[]>([]);
@@ -163,7 +163,12 @@ export default function AdminListingsPage() {
   }, [searchParams]);
 
   useEffect(() => {
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL ||
+      (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+        ? 'http://localhost:4000/api/v1'
+        : 'https://bharatbn.com/api/v1');
+
     fetch(`${apiBase}/auth/users`)
       .then((r) => (r.ok ? r.json() : []))
       .then((users) => {
@@ -183,6 +188,33 @@ export default function AdminListingsPage() {
               lastCrawled: u.createdAt ? new Date(u.createdAt).toLocaleDateString() : 'Active',
             }))
           );
+        }
+      })
+      .catch(() => null);
+
+    fetch(`${apiBase}/entities?type=business`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((bizList) => {
+        if (Array.isArray(bizList) && bizList.length > 0) {
+          setListings((prev) => {
+            const seen = new Set(prev.map((x) => x.id));
+            const extra: ListingItem[] = bizList
+              .filter((b: any) => !seen.has(b.id))
+              .map((b: any) => ({
+                id: b.id,
+                name: b.name || 'Business',
+                slug: b.slug || b.id,
+                city: b.citySlug || 'India',
+                category: b.categorySlug || 'Business',
+                phone: b.profile?.phone || '',
+                status: b.status === 'approved' ? 'published' : 'pending_review',
+                isVerified: Boolean(b.isVerified),
+                isSponsor: false,
+                napScore: 95,
+                lastCrawled: b.createdAt ? new Date(b.createdAt).toLocaleDateString() : 'Live',
+              }));
+            return [...extra, ...prev];
+          });
         }
       })
       .catch(() => null);
@@ -610,5 +642,13 @@ export default function AdminListingsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function AdminListingsPage() {
+  return (
+    <Suspense fallback={null}>
+      <AdminListingsPageInner />
+    </Suspense>
   );
 }

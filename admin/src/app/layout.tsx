@@ -1,7 +1,7 @@
 'use client';
 
 import './globals.css';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -184,7 +184,7 @@ const initialNotifications: AdminNotification[] = [
   },
 ];
 
-export default function RootLayout({
+function RootLayoutInner({
   children,
 }: {
   children: React.ReactNode;
@@ -683,5 +683,13 @@ export default function RootLayout({
         </div>
       </body>
     </html>
+  );
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={null}>
+      <RootLayoutInner>{children}</RootLayoutInner>
+    </Suspense>
   );
 }
