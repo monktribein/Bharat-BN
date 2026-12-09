@@ -302,7 +302,8 @@ const defaultPeopleClaims: PersonClaimItem[] = [
 
 export default function ClaimModerationPage() {
   // Top Moderation Category Mode: 'business' vs 'people'
-  const [moderationType, setModerationType] = useState<'business' | 'people'>('business');
+  const [moderationType, setModerationType] = useState<'business' | 'verification' | 'people' | 'reports'>('business');
+  const [claimEntityFilter, setClaimEntityFilter] = useState<'all' | 'business' | 'person' | 'association' | 'institution'>('all');
 
   // Business Claims State
   const [claims, setClaims] = useState<ClaimItem[]>(defaultClaims);
@@ -332,14 +333,19 @@ export default function ClaimModerationPage() {
     setMounted(true);
   }, []);
 
-  // Check URL query parameters for ?tab=people on mount
+  // Sync tab query parameter on mount & navigation
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('tab') === 'people') {
-        setModerationType('people');
-      }
-    }
+    const syncTab = () => {
+      if (typeof window === 'undefined') return;
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      if (tab === 'people') setModerationType('people');
+      else if (tab === 'verification') setModerationType('verification');
+      else if (tab === 'reports') setModerationType('reports');
+      else setModerationType('business');
+    };
+    syncTab();
+    window.addEventListener('popstate', syncTab);
+    return () => window.removeEventListener('popstate', syncTab);
   }, []);
 
   // Multi-tier Real-Time Sync Engine: API, LocalStorage, Cross-Port Iframe & Focus
@@ -987,6 +993,18 @@ export default function ClaimModerationPage() {
 
           <button
             type="button"
+            onClick={() => setModerationType('verification')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
+              moderationType === 'verification'
+                ? 'bg-[#0C192C] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <span>Business Verifications</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setModerationType('people')}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
               moderationType === 'people'
@@ -1027,7 +1045,37 @@ export default function ClaimModerationPage() {
       {/* ========================================================================= */}
       {/* 2. TAB A: BUSINESS CLAIMS MODERATION                                      */}
       {/* ========================================================================= */}
-      {moderationType === 'business' && (
+      {moderationType === 'reports' && (
+        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2">
+          <p className="text-sm font-bold text-slate-800">Reports &amp; Flags</p>
+          <p className="text-xs text-slate-500">No spam or flagged profiles reported yet.</p>
+        </div>
+      )}
+
+      {(moderationType === 'business' || moderationType === 'verification') && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2.5">
+          <div className="text-xs font-semibold text-slate-700">
+            {moderationType === 'verification'
+              ? 'Verification & Approval Queue (GSTIN / KYC)'
+              : 'Claims & Contact Requests'}
+          </div>
+          {moderationType === 'business' && (
+            <select
+              value={claimEntityFilter}
+              onChange={(e) => setClaimEntityFilter(e.target.value as any)}
+              className="text-xs font-medium text-slate-700 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white"
+            >
+              <option value="all">All Entity Types</option>
+              <option value="business">Business</option>
+              <option value="person">Personal Profile</option>
+              <option value="association">NGOs &amp; Associations</option>
+              <option value="institution">Institutions</option>
+            </select>
+          )}
+        </div>
+      )}
+
+      {(moderationType === 'business' || moderationType === 'verification') && (
         <div className="space-y-5">
           <div className="flex items-center justify-between">
             <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">

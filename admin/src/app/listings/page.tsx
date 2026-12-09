@@ -147,10 +147,42 @@ const mockListings: ListingItem[] = [
 
 export default function AdminListingsPage() {
   const [listings, setListings] = useState<ListingItem[]>(mockListings);
+  const [peopleListings, setPeopleListings] = useState<ListingItem[]>([]);
   const [query, setQuery] = useState('');
   const [cityFilter, setCityFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [entityTypeFilter, setEntityTypeFilter] = useState('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const t = new URLSearchParams(window.location.search).get('type');
+      if (t) setEntityTypeFilter(t);
+    }
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+    fetch(`${apiBase}/auth/users`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((users) => {
+        if (Array.isArray(users)) {
+          setPeopleListings(
+            users.map((u: any) => ({
+              id: u.id,
+              name: u.fullName || u.email || 'User',
+              slug: (u.fullName || u.id || 'user').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+              city: 'India',
+              category: 'Personal Profile',
+              phone: u.phone || u.email || '',
+              status: 'published',
+              isVerified: true,
+              isSponsor: false,
+              napScore: 100,
+              lastCrawled: u.createdAt ? new Date(u.createdAt).toLocaleDateString() : 'Active',
+            }))
+          );
+        }
+      })
+      .catch(() => null);
+  }, []);
 
   // Synchronize submitted businesses (e.g. Apple) from localStorage claims store
   useEffect(() => {
@@ -231,7 +263,16 @@ export default function AdminListingsPage() {
     return () => window.removeEventListener('bharatbn_claims_updated', syncDynamicListings);
   }, []);
 
-  const filtered = listings.filter((item) => {
+  const activeSource =
+    entityTypeFilter === 'person'
+      ? peopleListings
+      : entityTypeFilter === 'association' ||
+          entityTypeFilter === 'institution' ||
+          entityTypeFilter === 'government'
+        ? []
+        : listings;
+
+  const filtered = activeSource.filter((item) => {
     if (cityFilter !== 'all' && !item.city.toLowerCase().includes(cityFilter.toLowerCase())) {
       return false;
     }
@@ -353,6 +394,19 @@ export default function AdminListingsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <select
+            value={entityTypeFilter}
+            onChange={(e) => setEntityTypeFilter(e.target.value)}
+            className="text-xs px-2.5 py-1.5 rounded border border-slate-200 focus:outline-none focus:border-brand-500 bg-white text-slate-700 font-medium"
+          >
+            <option value="all">All Profiles</option>
+            <option value="business">Businesses</option>
+            <option value="person">People</option>
+            <option value="association">NGOs</option>
+            <option value="institution">Institutions</option>
+            <option value="government">Government</option>
+          </select>
+
           <select
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
