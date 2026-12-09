@@ -701,6 +701,25 @@ export default function PersonDashboardPage() {
       // Also hydrate from central sync cache ONLY for the logged-in user's slug
       const activeSlug = parsedSession?.slug?.toLowerCase().trim();
       if (!activeSlug) return;
+
+      // Sync latest verification/approval status from backend
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+      fetch(`${apiBase}/entities/${encodeURIComponent(activeSlug)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((ent) => {
+          if (ent && (ent.status === 'approved' || ent.isVerified)) {
+            setSession((prev) => {
+              if (!prev) return prev;
+              const updated = { ...prev, isVerified: true, status: 'approved' as const };
+              try {
+                localStorage.setItem('bharatbn_owner_session', JSON.stringify(updated));
+              } catch {}
+              return updated;
+            });
+          }
+        })
+        .catch(() => null);
+
       fetch('/api/sync')
         .then((r) => r.json())
         .then((syncData) => {
