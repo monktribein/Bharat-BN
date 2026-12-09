@@ -631,7 +631,7 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
           <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
             <input type="text" value={item.headline} onChange={(e) => { const n = [...news]; n[idx].headline = e.target.value; setNews(n); }} placeholder="Headline" className="sm:col-span-4 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
             <input type="text" value={item.source} onChange={(e) => { const n = [...news]; n[idx].source = e.target.value; setNews(n); }} placeholder="Source (e.g. Jagran)" className="sm:col-span-2 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-            <input type="text" value={item.date} onChange={(e) => { const n = [...news]; n[idx].date = e.target.value; setNews(n); }} placeholder="Date" className="sm:col-span-2 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+            <input type="date" value={item.date} onChange={(e) => { const n = [...news]; n[idx].date = e.target.value; setNews(n); }} className="sm:col-span-2 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
             <input type="text" value={item.articleUrl} onChange={(e) => { const n = [...news]; n[idx].articleUrl = e.target.value; setNews(n); }} placeholder="Article Link" className="sm:col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs" />
             <button type="button" onClick={() => setNews(news.filter((_, i) => i !== idx))} className="text-slate-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
           </div>

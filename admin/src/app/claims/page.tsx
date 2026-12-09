@@ -892,14 +892,28 @@ function ClaimModerationPageInner() {
 
     if (selectedPerson.email) {
       const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-      fetch(`${apiBase}/entities/${encodeURIComponent(selectedPerson.id)}/admin-decision`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          status: decision,
-          isVerified: decision === 'approved',
-        }),
-      }).catch(() => null);
+      (async () => {
+        try {
+          let res = await fetch(`${apiBase}/entities/${encodeURIComponent(selectedPerson.id)}/admin-decision`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: decision,
+              isVerified: decision === 'approved',
+            }),
+          });
+          if (!res.ok && selectedPerson.slug) {
+            res = await fetch(`${apiBase}/entities/${encodeURIComponent(selectedPerson.slug)}/admin-decision`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                status: decision,
+                isVerified: decision === 'approved',
+              }),
+            });
+          }
+        } catch {}
+      })();
       fetch(`${apiBase}/auth/send-decision-email`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
