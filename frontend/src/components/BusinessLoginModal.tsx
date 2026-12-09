@@ -77,6 +77,28 @@ export default function BusinessLoginModal({
     }
     setIsSendingOtp(true);
     try {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL ||
+        (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+          ? 'http://localhost:4000/api/v1'
+          : 'https://bharatbn.com/api/v1');
+      const usersRes = await fetch(`${apiBase}/auth/users`).catch(() => null);
+      if (usersRes && usersRes.ok) {
+        const usersList = await usersRes.json();
+        const cleanPhone = phone.replace(/\D/g, '');
+        const exists = Array.isArray(usersList)
+          ? usersList.find(
+              (u: any) =>
+                (u.email && u.email.toLowerCase() === targetEmail.toLowerCase()) ||
+                (cleanPhone && u.phone && u.phone.replace(/\D/g, '') === cleanPhone)
+            )
+          : null;
+        if (exists) {
+          setErrorMessage('This email or mobile number is already registered. Please Log In.');
+          setIsSendingOtp(false);
+          return;
+        }
+      }
       const res = await sendOtp(targetEmail);
       setOtpSent(true);
       setOtpVerified(false);
