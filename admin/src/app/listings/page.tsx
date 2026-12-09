@@ -164,7 +164,13 @@ const importedGlobalBusinesses: ListingItem[] = (Array.isArray(allBusinessesData
 function AdminListingsPageInner() {
   const searchParams = useSearchParams();
   const [listings, setListings] = useState<ListingItem[]>([...mockListings, ...importedGlobalBusinesses]);
-  const [peopleListings, setPeopleListings] = useState<ListingItem[]>([]);
+  const defaultPeopleListings: ListingItem[] = [
+    { id: 'BBN-PPL-AI-001', name: 'AI', slug: 'ai', city: 'Bengaluru, KA', category: 'AI Innovator', phone: 'ai@bharatbn.com', status: 'published', isVerified: true, isSponsor: false, napScore: 100, lastCrawled: 'Active' },
+    { id: 'BBN-PPL-KASHISH-001', name: 'Kashish Saxena', slug: 'kashish', city: 'Noida, UP', category: 'Public Figure', phone: 'kashish.saxena.123056@gmail.com', status: 'published', isVerified: true, isSponsor: false, napScore: 100, lastCrawled: 'Active' },
+    { id: 'BBN-PPL-ANAND-SAHU-001', name: 'Anand Sahu', slug: 'anand-sahu', city: 'New Delhi, India', category: 'Public Figure', phone: 'anand@bharatbn.com', status: 'published', isVerified: true, isSponsor: false, napScore: 100, lastCrawled: '18 Nov 2026' },
+    { id: 'BBN-PPL-RAJESH-002', name: 'Dr. Rajesh Sharma', slug: 'dr-rajesh', city: 'Mumbai, MH', category: 'Healthcare', phone: 'rajesh@bharatbn.com', status: 'published', isVerified: true, isSponsor: false, napScore: 100, lastCrawled: '17 Nov 2026' },
+  ];
+  const [peopleListings, setPeopleListings] = useState<ListingItem[]>(defaultPeopleListings);
   const [query, setQuery] = useState('');
   const [cityFilter, setCityFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -188,21 +194,20 @@ function AdminListingsPageInner() {
       .then((r) => (r.ok ? r.json() : []))
       .then((users) => {
         if (Array.isArray(users)) {
-          setPeopleListings(
-            users.map((u: any) => ({
-              id: u.id,
-              name: u.fullName || u.email || 'User',
-              slug: (u.fullName || u.id || 'user').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-              city: 'India',
-              category: 'Personal Profile',
-              phone: u.phone || u.email || '',
-              status: 'published',
-              isVerified: true,
-              isSponsor: false,
-              napScore: 100,
-              lastCrawled: u.createdAt ? new Date(u.createdAt).toLocaleDateString() : 'Active',
-            }))
-          );
+          const remotePeople: ListingItem[] = users.map((u: any) => ({
+            id: u.id,
+            name: u.fullName || u.email || 'User',
+            slug: (u.fullName || u.id || 'user').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            city: 'India',
+            category: 'Personal Profile',
+            phone: u.phone || u.email || '',
+            status: 'published',
+            isVerified: true,
+            isSponsor: false,
+            napScore: 100,
+            lastCrawled: u.createdAt ? new Date(u.createdAt).toLocaleDateString() : 'Active',
+          }));
+          setPeopleListings([...remotePeople, ...defaultPeopleListings]);
         }
       })
       .catch(() => null);
