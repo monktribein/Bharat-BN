@@ -375,14 +375,6 @@ export default function Navbar() {
                     )}
                   </Link>
 
-                  <Link
-                    href="/dashboard/person"
-                    className="w-9 h-9 rounded-xl text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition shadow-xs flex-shrink-0"
-                    title="Profile Dashboard"
-                  >
-                    <LayoutDashboard className="w-4 h-4 text-slate-600" />
-                  </Link>
-
                   <button
                     type="button"
                     onClick={() => setIsNewPostModalOpen(true)}
@@ -397,7 +389,15 @@ export default function Navbar() {
                 /* === BUSINESS OWNER LOGGED IN === */
                 <>
                   <Link
-                    href="/dashboard"
+                    href={
+                      (ownerSession.accountType as string) === 'ngo'
+                        ? '/dashboard/ngo'
+                        : (ownerSession.accountType as string) === 'gov'
+                          ? '/dashboard/gov'
+                          : (ownerSession.accountType as string) === 'institution'
+                            ? '/dashboard/institution'
+                            : '/dashboard'
+                    }
                     className="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-center transition shadow-xs overflow-hidden cursor-pointer flex-shrink-0"
                     title={`${ownerSession.businessName} (Owner Account) - Go to Dashboard`}
                   >
@@ -412,22 +412,6 @@ export default function Navbar() {
                         {(ownerSession.businessName || 'B').slice(0, 1).toUpperCase()}
                       </div>
                     )}
-                  </Link>
-
-                  <Link
-                    href={
-                      (ownerSession.accountType as string) === 'ngo'
-                        ? '/dashboard/ngo'
-                        : (ownerSession.accountType as string) === 'gov'
-                          ? '/dashboard/gov'
-                          : (ownerSession.accountType as string) === 'institution'
-                            ? '/dashboard/institution'
-                            : '/dashboard'
-                    }
-                    className="w-9 h-9 rounded-xl text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition shadow-xs flex-shrink-0"
-                    title="Dashboard"
-                  >
-                    <LayoutDashboard className="w-4 h-4 text-slate-600" />
                   </Link>
                 </>
               )}
