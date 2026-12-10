@@ -39,52 +39,24 @@ export default function GovDashboardPage() {
   const [activeStep, setActiveStep] = useState<GovStep>('schemes');
   const [savedToast, setSavedToast] = useState(false);
 
-  // Department & Nodal Contact
-  const [deptName, setDeptName] = useState('Directorate of MSME & Innovation');
-  const [slug, setSlug] = useState('directorate-of-msme-innovation');
-  const [ministry, setMinistry] = useState('Dept. of Industries & Commerce, Govt. of Karnataka');
-  const [govEmail, setGovEmail] = useState('nodal-msme@karnataka.gov.in');
-  const [helpline, setHelpline] = useState('1800-425-9393');
-  const [nodalOfficer, setNodalOfficer] = useState('Shri Rajesh Kulkarni, IAS');
-  const [officeAddress, setOfficeAddress] = useState(
-    'Khanija Bhavan, Race Course Rd, Bengaluru 560001'
-  );
-  const [rtiPortalUrl, setRtiPortalUrl] = useState('https://rtionline.gov.in');
-  const [grievanceUrl, setGrievanceUrl] = useState('https://pgportal.gov.in');
+  // Department & Nodal Contact (no fake defaults)
+  const [deptName, setDeptName] = useState('');
+  const [slug, setSlug] = useState('');
+  const [ministry, setMinistry] = useState('');
+  const [govEmail, setGovEmail] = useState('');
+  const [helpline, setHelpline] = useState('');
+  const [nodalOfficer, setNodalOfficer] = useState('');
+  const [officeAddress, setOfficeAddress] = useState('');
+  const [rtiPortalUrl, setRtiPortalUrl] = useState('');
+  const [grievanceUrl, setGrievanceUrl] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [coverUrl, setCoverUrl] = useState('');
 
   // Featured Public Schemes
-  const [schemes, setSchemes] = useState<PublicScheme[]>([
-    {
-      id: 's1',
-      title: 'Karnataka Elevate MSME Seed Grant 2026-27',
-      maxGrant: '₹25,00,000',
-      deadline: '31 Dec 2026',
-      eligibility: 'Udyam-registered micro and small enterprises in Karnataka.',
-    },
-    {
-      id: 's2',
-      title: 'Green Manufacturing & Solar Subsidy',
-      maxGrant: '₹15,00,000',
-      deadline: '15 Jan 2027',
-      eligibility: 'Manufacturing MSMEs adopting rooftop solar or ZLD systems.',
-    },
-  ]);
+  const [schemes, setSchemes] = useState<PublicScheme[]>([]);
 
   // Tenders & Circulars
-  const [tenders, setTenders] = useState<TenderItem[]>([
-    {
-      id: 't1',
-      refNo: 'KA/MSME/2026/041',
-      title: 'RFP for District Industrial Innovation Hubs',
-      closingDate: '28 Dec 2026',
-    },
-    {
-      id: 't2',
-      refNo: 'KA/MSME/2026/044',
-      title: 'Empanelment of ZED Certification Consultants',
-      closingDate: '10 Jan 2027',
-    },
-  ]);
+  const [tenders, setTenders] = useState<TenderItem[]>([]);
 
   useEffect(() => {
     try {
@@ -93,6 +65,8 @@ export default function GovDashboardPage() {
         const sess = JSON.parse(sessRaw);
         if (sess?.businessName) setDeptName(sess.businessName);
         if (sess?.businessSlug) setSlug(sess.businessSlug);
+        if (sess?.ownerEmail) setGovEmail(sess.ownerEmail);
+        if (sess?.phone) setHelpline(sess.phone);
       }
       const govRaw = localStorage.getItem('bharatbn_gov_profile_store');
       if (govRaw) {
@@ -105,6 +79,8 @@ export default function GovDashboardPage() {
         if (d.officeAddress) setOfficeAddress(d.officeAddress);
         if (d.rtiPortalUrl) setRtiPortalUrl(d.rtiPortalUrl);
         if (d.grievanceUrl) setGrievanceUrl(d.grievanceUrl);
+        if (d.avatarUrl) setAvatarUrl(d.avatarUrl);
+        if (d.coverUrl) setCoverUrl(d.coverUrl);
         if (Array.isArray(d.schemes)) setSchemes(d.schemes);
         if (Array.isArray(d.tenders)) setTenders(d.tenders);
       }
@@ -123,6 +99,8 @@ export default function GovDashboardPage() {
       officeAddress,
       rtiPortalUrl,
       grievanceUrl,
+      avatarUrl,
+      coverUrl,
       schemes,
       tenders,
       updatedAt: new Date().toISOString(),
@@ -225,14 +203,63 @@ export default function GovDashboardPage() {
       )}
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {/* Cover Banner & Department DP Upload */}
+        <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="relative h-36 sm:h-44 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900">
+            {coverUrl && (
+              <img src={coverUrl} alt="Department Cover" className="w-full h-full object-cover" />
+            )}
+            <label className="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white text-xs font-semibold cursor-pointer">
+              Upload Cover
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  const r = new FileReader();
+                  r.onload = () => typeof r.result === 'string' && setCoverUrl(r.result);
+                  r.readAsDataURL(f);
+                }}
+              />
+            </label>
+          </div>
+          <div className="px-5 pb-4 -mt-10 flex items-end gap-4 relative z-10">
+            <label className="w-20 h-20 rounded-2xl border-4 border-white bg-slate-100 shadow-md overflow-hidden flex items-center justify-center cursor-pointer shrink-0">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="DP" className="w-full h-full object-cover" />
+              ) : (
+                <Landmark className="w-8 h-8 text-slate-400" />
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  const r = new FileReader();
+                  r.onload = () => typeof r.result === 'string' && setAvatarUrl(r.result);
+                  r.readAsDataURL(f);
+                }}
+              />
+            </label>
+            <div className="pt-10">
+              <p className="text-sm font-bold text-slate-900">{deptName || 'Your Department'}</p>
+              <p className="text-xs text-slate-500">Click DP or Upload Cover to customize portal branding</p>
+            </div>
+          </div>
+        </section>
+
         {/* 5 KPI Strip */}
         <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {[
             { label: 'Active Schemes', value: String(schemes.length) },
-            { label: 'Citizens Benefited', value: '14,280' },
+            { label: 'Citizens Benefited', value: '0' },
             { label: 'Open Tenders', value: String(tenders.length) },
-            { label: 'RTI Queries', value: '38' },
-            { label: 'Grants Disbursed', value: '₹18.4Cr' },
+            { label: 'RTI Queries', value: '0' },
+            { label: 'Grants Disbursed', value: '₹0' },
           ].map((kpi) => (
             <div key={kpi.label} className="bg-white border border-slate-200 rounded-2xl p-4">
               <p className="text-xs text-slate-500">{kpi.label}</p>
