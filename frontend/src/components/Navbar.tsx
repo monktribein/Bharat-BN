@@ -377,11 +377,10 @@ export default function Navbar() {
 
                   <Link
                     href="/dashboard/person"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition shadow-xs whitespace-nowrap"
-                    title="Manage Personal / Creator Profile Dashboard"
+                    className="w-9 h-9 rounded-xl text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition shadow-xs flex-shrink-0"
+                    title="Profile Dashboard"
                   >
                     <LayoutDashboard className="w-4 h-4 text-slate-600" />
-                    <span>Profile Dashboard</span>
                   </Link>
 
                   <button
@@ -416,22 +415,19 @@ export default function Navbar() {
                   </Link>
 
                   <Link
-                    href="/dashboard"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition shadow-xs whitespace-nowrap"
-                    title="Go to Business Operations Dashboard"
+                    href={
+                      (ownerSession.accountType as string) === 'ngo'
+                        ? '/dashboard/ngo'
+                        : (ownerSession.accountType as string) === 'gov'
+                          ? '/dashboard/gov'
+                          : (ownerSession.accountType as string) === 'institution'
+                            ? '/dashboard/institution'
+                            : '/dashboard'
+                    }
+                    className="w-9 h-9 rounded-xl text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center transition shadow-xs flex-shrink-0"
+                    title="Dashboard"
                   >
                     <LayoutDashboard className="w-4 h-4 text-slate-600" />
-                    <span>Dashboard</span>
-                  </Link>
-
-                  {/* List Business Button (Visible AFTER business signs in!) */}
-                  <Link
-                    href="/claim/new"
-                    className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-[#C94A00] hover:bg-[#A83800] transition cursor-pointer shadow-xs whitespace-nowrap flex-shrink-0"
-                    title="List another branch or new business"
-                  >
-                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                    <span>List Business</span>
                   </Link>
                 </>
               )}
