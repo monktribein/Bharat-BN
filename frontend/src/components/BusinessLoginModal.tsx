@@ -41,7 +41,7 @@ export default function BusinessLoginModal({
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
-  const accountType = 'person' as 'person' | 'business';
+  const [accountType, setAccountType] = useState<'person' | 'business' | 'ngo' | 'gov' | 'institution'>('person');
 
   // Simple Form States
   const [name, setName] = useState('');
@@ -406,7 +406,7 @@ export default function BusinessLoginModal({
           }
 
           const ownerSession = {
-            accountType: 'business',
+            accountType,
             businessId: matchedBiz?.id || `BBN-CLM-${Date.now().toString(36).toUpperCase()}`,
             businessName: matchedBiz?.businessName || cleanName,
             businessSlug: matchedBiz?.businessSlug || cleanSlug,
@@ -419,14 +419,36 @@ export default function BusinessLoginModal({
               (cleanName.toLowerCase() === 'apple' ? '/apple-logo.svg' : undefined),
           };
 
-          // If signup, save to claims store
+          // If signup, save to claims store & persist to Supabase entities
           if (mode === 'signup') {
             try {
+              const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+              fetch(`${apiBase}/entities`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  type: accountType,
+                  name: cleanName,
+                  slug: cleanSlug,
+                  status: 'pending_review',
+                  email: ownerSession.ownerEmail,
+                  phone: ownerSession.phone,
+                }),
+              }).catch(() => null);
+
               const currentClaims = JSON.parse(localStorage.getItem('bharatbn_claims_store') || '[]');
               currentClaims.unshift({
                 ...ownerSession,
-                category: 'Business & Commercial',
-                isVerified: true,
+                status: 'pending',
+                category:
+                  accountType === 'ngo'
+                    ? 'NGO & Non-Profit'
+                    : accountType === 'gov'
+                      ? 'Government'
+                      : accountType === 'institution'
+                        ? 'Institution'
+                        : 'Business & Commercial',
+                isVerified: false,
                 rating: 4.8,
                 reviewsCount: 1,
               });
@@ -445,7 +467,15 @@ export default function BusinessLoginModal({
           setTimeout(() => {
             onClose();
             setLoginSuccess(false);
-            router.push('/dashboard');
+            const targetRoute =
+              accountType === 'ngo'
+                ? '/dashboard/ngo'
+                : accountType === 'gov'
+                  ? '/dashboard/gov'
+                  : accountType === 'institution'
+                    ? '/dashboard/institution'
+                    : '/dashboard';
+            router.push(targetRoute);
           }, 600);
         }
       } catch (err) {
@@ -507,12 +537,28 @@ export default function BusinessLoginModal({
                 </div>
               )}
 
-              {/* Name & Mobile Number Fields (Only on Sign Up) */}
+              {/* Category & Name & Mobile Number Fields (Only on Sign Up) */}
               {mode === 'signup' && (
                 <>
                   <div className="space-y-1">
                     <label className="block text-xs font-semibold text-slate-700">
-                      Full Name
+                      Profile Category
+                    </label>
+                    <select
+                      value={accountType}
+                      onChange={(e) => setAccountType(e.target.value as 'person' | 'business' | 'ngo' | 'gov' | 'institution')}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-[#C94A00] transition"
+                    >
+                      <option value="person">People / Public Figure</option>
+                      <option value="business">Business / Enterprise</option>
+                      <option value="ngo">NGO / Non-Profit</option>
+                      <option value="gov">Government Body / Official</option>
+                      <option value="institution">Institution / University</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {accountType === 'person' ? 'Full Name' : 'Organization / Profile Name'}
                     </label>
                     <input
                       type="text"
