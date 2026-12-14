@@ -54,6 +54,7 @@ interface CsrInquiry {
 export default function NgoDashboardPage() {
   const [activeTab, setActiveTab] = useState<NgoTab>('overview');
   const [savedToast, setSavedToast] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
 
   // NGO Profile Form State
   const [ngoName, setNgoName] = useState('SevaKiran Foundation');
@@ -126,6 +127,16 @@ export default function NgoDashboardPage() {
         const sess = JSON.parse(sessRaw);
         if (sess?.businessName) setNgoName(sess.businessName);
         if (sess?.businessSlug) setSlug(sess.businessSlug);
+        if (sess?.isVerified || sess?.status === 'approved') setIsVerified(true);
+        if (sess?.businessSlug) {
+          const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+          fetch(`${apiBase}/entities/${encodeURIComponent(sess.businessSlug)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((ent) => {
+              if (ent && (ent.status === 'approved' || ent.isVerified)) setIsVerified(true);
+            })
+            .catch(() => null);
+        }
       }
       const ngoRaw = localStorage.getItem('bharatbn_ngo_profile_store');
       if (ngoRaw) {
@@ -218,9 +229,15 @@ export default function NgoDashboardPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg sm:text-xl font-black text-slate-900">{ngoName}</h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <ShieldCheck className="w-3.5 h-3.5" /> 80G &amp; 12A Verified
-                </span>
+                {isVerified ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <ShieldCheck className="w-3.5 h-3.5" /> 80G &amp; 12A Verified
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                    Pending Verification
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
                 {tagline} &bull; {location}

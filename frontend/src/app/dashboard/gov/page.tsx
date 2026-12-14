@@ -38,6 +38,7 @@ interface TenderItem {
 export default function GovDashboardPage() {
   const [activeStep, setActiveStep] = useState<GovStep>('schemes');
   const [savedToast, setSavedToast] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
 
   // Department & Nodal Contact (no fake defaults)
   const [deptName, setDeptName] = useState('');
@@ -67,6 +68,16 @@ export default function GovDashboardPage() {
         if (sess?.businessSlug) setSlug(sess.businessSlug);
         if (sess?.ownerEmail) setGovEmail(sess.ownerEmail);
         if (sess?.phone) setHelpline(sess.phone);
+        if (sess?.isVerified || sess?.status === 'approved') setIsVerified(true);
+        if (sess?.businessSlug) {
+          const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+          fetch(`${apiBase}/entities/${encodeURIComponent(sess.businessSlug)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((ent) => {
+              if (ent && (ent.status === 'approved' || ent.isVerified)) setIsVerified(true);
+            })
+            .catch(() => null);
+        }
       }
       const govRaw = localStorage.getItem('bharatbn_gov_profile_store');
       if (govRaw) {
@@ -198,9 +209,15 @@ export default function GovDashboardPage() {
                   <h1 className="text-lg sm:text-xl font-black text-slate-900">
                     {deptName || 'Your Department'}
                   </h1>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <ShieldCheck className="w-3.5 h-3.5" /> Official .gov.in Verified
-                  </span>
+                  {isVerified ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <ShieldCheck className="w-3.5 h-3.5" /> Official .gov.in Verified
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                      Pending Verification
+                    </span>
+                  )}
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
                   {ministry || 'Click DP or Upload Cover to customize portal branding'}

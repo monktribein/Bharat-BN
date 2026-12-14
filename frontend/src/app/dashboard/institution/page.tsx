@@ -30,6 +30,7 @@ interface DegreeProgram {
 export default function InstitutionDashboardPage() {
   const [activeStep, setActiveStep] = useState<InstStep>('campus');
   const [savedToast, setSavedToast] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
 
   const [instName, setInstName] = useState('Deccan Institute of Technology & Design');
   const [slug, setSlug] = useState('deccan-institute-of-technology-design');
@@ -67,6 +68,16 @@ export default function InstitutionDashboardPage() {
         const sess = JSON.parse(sessRaw);
         if (sess?.businessName) setInstName(sess.businessName);
         if (sess?.businessSlug) setSlug(sess.businessSlug);
+        if (sess?.isVerified || sess?.status === 'approved') setIsVerified(true);
+        if (sess?.businessSlug) {
+          const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+          fetch(`${apiBase}/entities/${encodeURIComponent(sess.businessSlug)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((ent) => {
+              if (ent && (ent.status === 'approved' || ent.isVerified)) setIsVerified(true);
+            })
+            .catch(() => null);
+        }
       }
       const instRaw = localStorage.getItem('bharatbn_institution_profile_store');
       if (instRaw) {
@@ -158,9 +169,15 @@ export default function InstitutionDashboardPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg sm:text-xl font-black text-slate-900">{instName}</h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <ShieldCheck className="w-3.5 h-3.5" /> {naacGrade}
-                </span>
+                {isVerified ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <ShieldCheck className="w-3.5 h-3.5" /> {naacGrade || 'Verified'}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                    Pending Verification
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
                 {affiliation} &bull; {location}
