@@ -1744,14 +1744,14 @@ export default function PersonDashboardPage() {
               className="px-6 py-3 rounded-xl bg-[#07213A] hover:bg-[#0C2D4E] text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer shadow-md"
             >
               <LogIn className="w-4 h-4 text-[#F95700]" />
-              <span>Log In as Person</span>
+              <span>Log In</span>
             </button>
             <Link
               href="/signup"
               className="px-6 py-3 rounded-xl bg-[#F95700] hover:bg-[#d94a00] text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md shadow-[#F95700]/25"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Create Personal Account</span>
+              <span>Create Account</span>
             </Link>
           </div>
         </div>
