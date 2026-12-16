@@ -430,4 +430,12 @@ export class AuthService {
       return { sent: false };
     }
   }
+
+  async deleteUser(id: string) {
+    const supabase = this.db.getSupabase();
+    if (supabase) {
+      await supabase.from('users').delete().eq('id', id);
+    }
+    return { deleted: true, id };
+  }
 }

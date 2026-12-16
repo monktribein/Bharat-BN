@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ShieldCheck,
   ExternalLink,
@@ -23,19 +24,34 @@ type GovStep = 'schemes' | 'tenders' | 'helpdesk' | 'rti';
 interface PublicScheme {
   id: string;
   title: string;
+  description?: string;
   maxGrant: string;
+  startDate?: string;
   deadline: string;
   eligibility: string;
+  applicationLink?: string;
+  status?: 'Active' | 'Upcoming' | 'Closed';
 }
 
 interface TenderItem {
   id: string;
   refNo: string;
   title: string;
+  category?: string;
+  description?: string;
+  estimatedValue?: string;
+  emd?: string;
+  tenderFee?: string;
+  publishedDate?: string;
   closingDate: string;
+  openingDate?: string;
+  contactPerson?: string;
+  documentLink?: string;
+  status?: 'Open' | 'Closed' | 'Awarded';
 }
 
 export default function GovDashboardPage() {
+  const router = useRouter();
   const [activeStep, setActiveStep] = useState<GovStep>('schemes');
   const [savedToast, setSavedToast] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
@@ -50,6 +66,11 @@ export default function GovDashboardPage() {
   const [officeAddress, setOfficeAddress] = useState('');
   const [rtiPortalUrl, setRtiPortalUrl] = useState('');
   const [grievanceUrl, setGrievanceUrl] = useState('');
+  const [tollFreeHelpline, setTollFreeHelpline] = useState('');
+  const [helpdeskEmail, setHelpdeskEmail] = useState('');
+  const [workingHours, setWorkingHours] = useState('');
+  const [grievanceOfficer, setGrievanceOfficer] = useState('');
+  const [citizenCharterUrl, setCitizenCharterUrl] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
 
@@ -62,6 +83,16 @@ export default function GovDashboardPage() {
   useEffect(() => {
     try {
       const sessRaw = localStorage.getItem('bharatbn_owner_session');
+      if (!sessRaw) {
+        router.push('/');
+        return;
+      }
+      const onAuthChanged = () => {
+        if (!localStorage.getItem('bharatbn_owner_session')) {
+          router.push('/');
+        }
+      };
+      window.addEventListener('bharatbn_auth_changed', onAuthChanged);
       if (sessRaw) {
         const sess = JSON.parse(sessRaw);
         if (sess?.businessName) setDeptName(sess.businessName);
@@ -79,21 +110,29 @@ export default function GovDashboardPage() {
             .catch(() => null);
         }
       }
+      const activeSlug = sessRaw ? JSON.parse(sessRaw)?.businessSlug : '';
       const govRaw = localStorage.getItem('bharatbn_gov_profile_store');
       if (govRaw) {
         const d = JSON.parse(govRaw);
-        if (d.deptName) setDeptName(d.deptName);
-        if (d.ministry) setMinistry(d.ministry);
-        if (d.govEmail) setGovEmail(d.govEmail);
-        if (d.helpline) setHelpline(d.helpline);
-        if (d.nodalOfficer) setNodalOfficer(d.nodalOfficer);
-        if (d.officeAddress) setOfficeAddress(d.officeAddress);
-        if (d.rtiPortalUrl) setRtiPortalUrl(d.rtiPortalUrl);
-        if (d.grievanceUrl) setGrievanceUrl(d.grievanceUrl);
-        if (d.avatarUrl) setAvatarUrl(d.avatarUrl);
-        if (d.coverUrl) setCoverUrl(d.coverUrl);
-        if (Array.isArray(d.schemes)) setSchemes(d.schemes);
-        if (Array.isArray(d.tenders)) setTenders(d.tenders);
+        if (!activeSlug || d.slug === activeSlug) {
+          if (d.deptName) setDeptName(d.deptName);
+          if (d.ministry) setMinistry(d.ministry);
+          if (d.govEmail) setGovEmail(d.govEmail);
+          if (d.helpline) setHelpline(d.helpline);
+          if (d.nodalOfficer) setNodalOfficer(d.nodalOfficer);
+          if (d.officeAddress) setOfficeAddress(d.officeAddress);
+          if (d.rtiPortalUrl) setRtiPortalUrl(d.rtiPortalUrl);
+          if (d.grievanceUrl) setGrievanceUrl(d.grievanceUrl);
+          if (d.tollFreeHelpline) setTollFreeHelpline(d.tollFreeHelpline);
+          if (d.helpdeskEmail) setHelpdeskEmail(d.helpdeskEmail);
+          if (d.workingHours) setWorkingHours(d.workingHours);
+          if (d.grievanceOfficer) setGrievanceOfficer(d.grievanceOfficer);
+          if (d.citizenCharterUrl) setCitizenCharterUrl(d.citizenCharterUrl);
+          if (d.avatarUrl) setAvatarUrl(d.avatarUrl);
+          if (d.coverUrl) setCoverUrl(d.coverUrl);
+          if (Array.isArray(d.schemes)) setSchemes(d.schemes);
+          if (Array.isArray(d.tenders)) setTenders(d.tenders);
+        }
       }
     } catch {}
   }, []);
@@ -110,6 +149,11 @@ export default function GovDashboardPage() {
       officeAddress,
       rtiPortalUrl,
       grievanceUrl,
+      tollFreeHelpline,
+      helpdeskEmail,
+      workingHours,
+      grievanceOfficer,
+      citizenCharterUrl,
       avatarUrl,
       coverUrl,
       schemes,
@@ -118,6 +162,15 @@ export default function GovDashboardPage() {
     };
     try {
       localStorage.setItem('bharatbn_gov_profile_store', JSON.stringify(payload));
+      if (avatarUrl) {
+        const sRaw = localStorage.getItem('bharatbn_owner_session');
+        if (sRaw) {
+          const s = JSON.parse(sRaw);
+          s.logoUrl = avatarUrl;
+          localStorage.setItem('bharatbn_owner_session', JSON.stringify(s));
+          window.dispatchEvent(new Event('bharatbn_auth_changed'));
+        }
+      }
     } catch {}
 
     const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
@@ -138,6 +191,13 @@ export default function GovDashboardPage() {
 
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 3000);
+    if (e) {
+      const order: GovStep[] = ['schemes', 'tenders', 'helpdesk', 'rti'];
+      const idx = order.indexOf(activeStep);
+      if (idx >= 0 && idx < order.length - 1) {
+        setActiveStep(order[idx + 1]);
+      }
+    }
   };
 
   const readinessFields = [
@@ -161,6 +221,21 @@ export default function GovDashboardPage() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {savedToast && (
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-4 py-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              Government portal details saved and synced.
+            </span>
+            <Link
+              href={`/gov/${slug}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold"
+            >
+              <ExternalLink className="w-3.5 h-3.5" /> View Public Preview
+            </Link>
+          </div>
+        )}
         {/* Cover Banner & Department Header (Stitch Layout: Banner on top, Info & Actions below) */}
         <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
           <div className="relative h-36 sm:h-44 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900">
@@ -199,7 +274,20 @@ export default function GovDashboardPage() {
                     const f = e.target.files?.[0];
                     if (!f) return;
                     const r = new FileReader();
-                    r.onload = () => typeof r.result === 'string' && setAvatarUrl(r.result);
+                    r.onload = () => {
+                      if (typeof r.result === 'string') {
+                        setAvatarUrl(r.result);
+                        try {
+                          const sRaw = localStorage.getItem('bharatbn_owner_session');
+                          if (sRaw) {
+                            const s = JSON.parse(sRaw);
+                            s.logoUrl = r.result;
+                            localStorage.setItem('bharatbn_owner_session', JSON.stringify(s));
+                            window.dispatchEvent(new Event('bharatbn_auth_changed'));
+                          }
+                        } catch {}
+                      }
+                    };
                     r.readAsDataURL(f);
                   }}
                 />
@@ -386,9 +474,13 @@ export default function GovDashboardPage() {
                           {
                             id: `s-${Date.now()}`,
                             title: '',
+                            description: '',
                             maxGrant: '',
+                            startDate: '',
                             deadline: '',
                             eligibility: '',
+                            applicationLink: '',
+                            status: 'Active',
                           },
                         ])
                       }
@@ -416,21 +508,43 @@ export default function GovDashboardPage() {
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <input
                             type="text"
-                            placeholder="Scheme Title"
+                            placeholder="Scheme Name"
                             value={sc.title}
                             onChange={(e) => {
                               const copy = [...schemes];
                               copy[idx].title = e.target.value;
                               setSchemes(copy);
                             }}
-                            className="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                            className="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                          />
+                          <textarea
+                            rows={2}
+                            placeholder="Description"
+                            value={sc.description || ''}
+                            onChange={(e) => {
+                              const copy = [...schemes];
+                              copy[idx].description = e.target.value;
+                              setSchemes(copy);
+                            }}
+                            className="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                           />
                           <input
                             type="text"
-                            placeholder="Max Grant / Subsidy"
+                            placeholder="Eligibility"
+                            value={sc.eligibility}
+                            onChange={(e) => {
+                              const copy = [...schemes];
+                              copy[idx].eligibility = e.target.value;
+                              setSchemes(copy);
+                            }}
+                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Benefit / Amount (e.g. ₹25,00,000)"
                             value={sc.maxGrant}
                             onChange={(e) => {
                               const copy = [...schemes];
@@ -439,28 +553,56 @@ export default function GovDashboardPage() {
                             }}
                             className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                           />
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-semibold text-slate-500">Start Date</label>
+                            <input
+                              type="date"
+                              value={sc.startDate || ''}
+                              onChange={(e) => {
+                                const copy = [...schemes];
+                                copy[idx].startDate = e.target.value;
+                                setSchemes(copy);
+                              }}
+                              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-semibold text-slate-500">End Date</label>
+                            <input
+                              type="date"
+                              value={sc.deadline}
+                              onChange={(e) => {
+                                const copy = [...schemes];
+                                copy[idx].deadline = e.target.value;
+                                setSchemes(copy);
+                              }}
+                              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                            />
+                          </div>
                           <input
-                            type="text"
-                            placeholder="Application Deadline"
-                            value={sc.deadline}
+                            type="url"
+                            placeholder="Application Link (https://...)"
+                            value={sc.applicationLink || ''}
                             onChange={(e) => {
                               const copy = [...schemes];
-                              copy[idx].deadline = e.target.value;
+                              copy[idx].applicationLink = e.target.value;
                               setSchemes(copy);
                             }}
                             className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                           />
-                          <input
-                            type="text"
-                            placeholder="Eligibility Summary"
-                            value={sc.eligibility}
+                          <select
+                            value={sc.status || 'Active'}
                             onChange={(e) => {
                               const copy = [...schemes];
-                              copy[idx].eligibility = e.target.value;
+                              copy[idx].status = e.target.value as 'Active' | 'Upcoming' | 'Closed';
                               setSchemes(copy);
                             }}
-                            className="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
-                          />
+                            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                          >
+                            <option value="Active">Active</option>
+                            <option value="Upcoming">Upcoming</option>
+                            <option value="Closed">Closed</option>
+                          </select>
                         </div>
                       </div>
                     ))}
@@ -480,7 +622,22 @@ export default function GovDashboardPage() {
                     onClick={() =>
                       setTenders([
                         ...tenders,
-                        { id: `t-${Date.now()}`, refNo: '', title: '', closingDate: '' },
+                        {
+                          id: `t-${Date.now()}`,
+                          refNo: '',
+                          title: '',
+                          category: '',
+                          description: '',
+                          estimatedValue: '',
+                          emd: '',
+                          tenderFee: '',
+                          publishedDate: '',
+                          closingDate: '',
+                          openingDate: '',
+                          contactPerson: '',
+                          documentLink: '',
+                          status: 'Open',
+                        },
                       ])
                     }
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#C2410C] text-white text-xs font-bold cursor-pointer"
@@ -489,62 +646,260 @@ export default function GovDashboardPage() {
                   </button>
                 </div>
                 {tenders.map((t, idx) => (
-                  <div key={t.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                    <input
-                      type="text"
-                      placeholder="Ref No."
-                      value={t.refNo}
-                      onChange={(e) => {
-                        const copy = [...tenders];
-                        copy[idx].refNo = e.target.value;
-                        setTenders(copy);
-                      }}
-                      className="sm:col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Tender / Circular Title"
-                      value={t.title}
-                      onChange={(e) => {
-                        const copy = [...tenders];
-                        copy[idx].title = e.target.value;
-                        setTenders(copy);
-                      }}
-                      className="sm:col-span-6 rounded-lg border border-slate-200 px-3 py-2 text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Closing Date"
-                      value={t.closingDate}
-                      onChange={(e) => {
-                        const copy = [...tenders];
-                        copy[idx].closingDate = e.target.value;
-                        setTenders(copy);
-                      }}
-                      className="sm:col-span-2 rounded-lg border border-slate-200 px-3 py-2 text-xs"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setTenders(tenders.filter((_, i) => i !== idx))}
-                      className="text-slate-400 hover:text-red-600 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                  <div
+                    key={t.id}
+                    className="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/50"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase text-slate-500">
+                        Tender #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setTenders(tenders.filter((_, i) => i !== idx))}
+                        className="text-slate-400 hover:text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        placeholder="Tender Title"
+                        value={t.title}
+                        onChange={(e) => {
+                          const copy = [...tenders];
+                          copy[idx].title = e.target.value;
+                          setTenders(copy);
+                        }}
+                        className="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Tender / Reference No."
+                        value={t.refNo}
+                        onChange={(e) => {
+                          const copy = [...tenders];
+                          copy[idx].refNo = e.target.value;
+                          setTenders(copy);
+                        }}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Category (e.g. Goods / IT Hardware)"
+                        value={t.category || ''}
+                        onChange={(e) => {
+                          const copy = [...tenders];
+                          copy[idx].category = e.target.value;
+                          setTenders(copy);
+                        }}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                      />
+                      <textarea
+                        rows={2}
+                        placeholder="Description"
+                        value={t.description || ''}
+                        onChange={(e) => {
+                          const copy = [...tenders];
+                          copy[idx].description = e.target.value;
+                          setTenders(copy);
+                        }}
+                        className="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Estimated Value (e.g. ₹45,00,000)"
+                        value={t.estimatedValue || ''}
+                        onChange={(e) => {
+                          const copy = [...tenders];
+                          copy[idx].estimatedValue = e.target.value;
+                          setTenders(copy);
+                        }}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="EMD (Earnest Money Deposit)"
+                        value={t.emd || ''}
+                        onChange={(e) => {
+                          const copy = [...tenders];
+                          copy[idx].emd = e.target.value;
+                          setTenders(copy);
+                        }}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Tender Fee (e.g. ₹1,000)"
+                        value={t.tenderFee || ''}
+                        onChange={(e) => {
+                          const copy = [...tenders];
+                          copy[idx].tenderFee = e.target.value;
+                          setTenders(copy);
+                        }}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Contact Person"
+                        value={t.contactPerson || ''}
+                        onChange={(e) => {
+                          const copy = [...tenders];
+                          copy[idx].contactPerson = e.target.value;
+                          setTenders(copy);
+                        }}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                      />
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-semibold text-slate-500">
+                          Published Date
+                        </label>
+                        <input
+                          type="date"
+                          value={t.publishedDate || ''}
+                          onChange={(e) => {
+                            const copy = [...tenders];
+                            copy[idx].publishedDate = e.target.value;
+                            setTenders(copy);
+                          }}
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-semibold text-slate-500">
+                          Bid Submission Last Date
+                        </label>
+                        <input
+                          type="date"
+                          value={t.closingDate}
+                          onChange={(e) => {
+                            const copy = [...tenders];
+                            copy[idx].closingDate = e.target.value;
+                            setTenders(copy);
+                          }}
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-semibold text-slate-500">
+                          Bid Opening Date
+                        </label>
+                        <input
+                          type="date"
+                          value={t.openingDate || ''}
+                          onChange={(e) => {
+                            const copy = [...tenders];
+                            copy[idx].openingDate = e.target.value;
+                            setTenders(copy);
+                          }}
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-semibold text-slate-500">Status</label>
+                        <select
+                          value={t.status || 'Open'}
+                          onChange={(e) => {
+                            const copy = [...tenders];
+                            copy[idx].status = e.target.value as 'Open' | 'Closed' | 'Awarded';
+                            setTenders(copy);
+                          }}
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                        >
+                          <option value="Open">Open</option>
+                          <option value="Closed">Closed</option>
+                          <option value="Awarded">Awarded</option>
+                        </select>
+                      </div>
+                      <input
+                        type="url"
+                        placeholder="Document / Tender Link (https://...)"
+                        value={t.documentLink || ''}
+                        onChange={(e) => {
+                          const copy = [...tenders];
+                          copy[idx].documentLink = e.target.value;
+                          setTenders(copy);
+                        }}
+                        className="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                      />
+                    </div>
                   </div>
                 ))}
               </section>
             )}
 
-            {(activeStep === 'helpdesk' || activeStep === 'rti') && (
+            {activeStep === 'helpdesk' && (
+              <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+                <h2 className="text-base font-bold text-slate-900">3. Citizen Helpdesk</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-700">Toll-Free Helpline</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 1800-11-1234"
+                      value={tollFreeHelpline}
+                      onChange={(e) => setTollFreeHelpline(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-700">Helpdesk Email</label>
+                    <input
+                      type="email"
+                      placeholder="e.g. helpdesk@meity.gov.in"
+                      value={helpdeskEmail}
+                      onChange={(e) => setHelpdeskEmail(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-700">Working Hours</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Mon-Fri, 9:30 AM - 6:00 PM"
+                      value={workingHours}
+                      onChange={(e) => setWorkingHours(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-700">
+                      Grievance Redressal Officer
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Anita Sharma (Director)"
+                      value={grievanceOfficer}
+                      onChange={(e) => setGrievanceOfficer(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <label className="text-xs font-semibold text-slate-700">Citizen Charter Link</label>
+                    <input
+                      type="url"
+                      placeholder="https://example.gov.in/citizen-charter.pdf"
+                      value={citizenCharterUrl}
+                      onChange={(e) => setCitizenCharterUrl(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                    />
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {activeStep === 'rti' && (
               <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
                 <h2 className="text-base font-bold text-slate-900">
-                  Citizen Helpdesk &amp; RTI Transparency Links
+                  4. RTI &amp; Transparency Links
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-xs font-semibold text-slate-700">RTI Online Portal</label>
                     <input
                       type="url"
+                      placeholder="https://rtionline.gov.in"
                       value={rtiPortalUrl}
                       onChange={(e) => setRtiPortalUrl(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
@@ -556,6 +911,7 @@ export default function GovDashboardPage() {
                     </label>
                     <input
                       type="url"
+                      placeholder="https://pgportal.gov.in"
                       value={grievanceUrl}
                       onChange={(e) => setGrievanceUrl(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
@@ -570,7 +926,8 @@ export default function GovDashboardPage() {
                 type="submit"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-bold shadow-xs cursor-pointer"
               >
-                <Save className="w-4 h-4" /> Save &amp; Preview Public Page
+                <Save className="w-4 h-4" />{' '}
+                {activeStep === 'rti' ? 'Save Profile' : 'Save & Next →'}
               </button>
             </div>
           </form>

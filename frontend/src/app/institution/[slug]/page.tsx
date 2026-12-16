@@ -2,7 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import UnifiedProfileShell from '@/components/UnifiedProfileShell';
+import Link from 'next/link';
+import {
+  ShieldCheck,
+  GraduationCap,
+  MapPin,
+  PhoneCall,
+  Briefcase,
+  ArrowLeft,
+} from 'lucide-react';
+
+interface DegreeProgram {
+  id: string;
+  name: string;
+  duration: string;
+  seats: string;
+  annualFee: string;
+}
 
 export default function InstitutionPublicProfilePage() {
   const params = useParams();
@@ -14,12 +30,16 @@ export default function InstitutionPublicProfilePage() {
       .split('-')
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' '),
-    affiliation: 'AICTE Approved • Accredited Institution',
+    affiliation: 'Accredited Institution',
     location: 'India',
-    aisheCode: 'C-41208',
-    naacGrade: 'NAAC A+',
-    helpline: '+91 20 2565 8900',
-    website: 'https://deccantech.edu.in',
+    aisheCode: '',
+    naacGrade: '',
+    admissionsEmail: '',
+    helpline: '',
+    website: '',
+    placementRate: '',
+    avgPackage: '',
+    programs: [] as DegreeProgram[],
   });
 
   useEffect(() => {
@@ -35,8 +55,12 @@ export default function InstitutionPublicProfilePage() {
             location: d.location || prev.location,
             aisheCode: d.aisheCode || prev.aisheCode,
             naacGrade: d.naacGrade || prev.naacGrade,
+            admissionsEmail: d.admissionsEmail || prev.admissionsEmail,
             helpline: d.helpline || prev.helpline,
             website: d.website || prev.website,
+            placementRate: d.placementRate || prev.placementRate,
+            avgPackage: d.avgPackage || prev.avgPackage,
+            programs: Array.isArray(d.programs) ? d.programs : prev.programs,
           }));
         }
       }
@@ -61,28 +85,103 @@ export default function InstitutionPublicProfilePage() {
   }, [slug]);
 
   return (
-    <UnifiedProfileShell
-      kind="business"
-      slug={slug}
-      name={inst.instName}
-      subtitle={inst.affiliation}
-      badge={inst.naacGrade}
-      location={inst.location}
-      about={`${inst.instName} — ${inst.affiliation}. Explore degree programs, 2026 placement records, AISHE/NAAC credentials, and admissions on BharatBN.`}
-      socialLinks={inst.website ? { website: inst.website } : undefined}
-      quickInfo={[
-        { label: 'Institution', value: inst.instName },
-        { label: 'Affiliation', value: inst.affiliation },
-        { label: 'NAAC Grade', value: inst.naacGrade },
-        { label: 'AISHE Code', value: inst.aisheCode },
-        { label: 'Helpline', value: inst.helpline },
-      ]}
-      faqs={[
-        {
-          q: `How do I apply for admissions at ${inst.instName}?`,
-          a: `Use the direct inquiry form on this BharatBN profile or call the admissions helpline (${inst.helpline}).`,
-        },
-      ]}
-    />
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <Link
+          href="/dashboard/institution"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Institution Dashboard
+        </Link>
+
+        {/* Hero */}
+        <section className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0">
+              <GraduationCap className="w-8 h-8" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900">{inst.instName}</h1>
+                {inst.naacGrade && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <ShieldCheck className="w-3.5 h-3.5" /> {inst.naacGrade}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1">{inst.affiliation}</p>
+              <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5" /> {inst.location}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left: Programs & Placements */}
+          <div className="lg:col-span-8 space-y-6">
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <h2 className="text-base font-bold text-slate-900">Programs &amp; Degrees</h2>
+              {inst.programs.length === 0 ? (
+                <p className="text-xs text-slate-500">No degree programs added yet.</p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {inst.programs.map((p) => (
+                    <div key={p.id} className="border border-slate-200 rounded-xl p-4 space-y-2">
+                      <h3 className="text-sm font-bold text-slate-900">{p.name}</h3>
+                      <p className="text-xs text-slate-500">{p.duration} &bull; {p.seats}</p>
+                      <p className="text-xs font-bold text-[#C2410C]">{p.annualFee || 'Fee on request'}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-[#C2410C]" /> Placement Highlights
+              </h2>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span className="text-[11px] text-slate-500 block">Placement Rate</span>
+                  <span className="text-lg font-black text-slate-900">{inst.placementRate || '—'}</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span className="text-[11px] text-slate-500 block">Average Package</span>
+                  <span className="text-lg font-black text-slate-900">{inst.avgPackage || '—'}</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* Right: Admissions & Accreditation */}
+          <aside className="lg:col-span-4 space-y-6">
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <PhoneCall className="w-4 h-4 text-[#C2410C]" /> Admissions &amp; Accreditation
+              </h2>
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between py-1.5 border-b border-slate-100">
+                  <span className="text-slate-500">AISHE Code</span>
+                  <span className="font-semibold text-slate-900">{inst.aisheCode || '—'}</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-slate-100">
+                  <span className="text-slate-500">NAAC Grade</span>
+                  <span className="font-semibold text-slate-900">{inst.naacGrade || '—'}</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-slate-100">
+                  <span className="text-slate-500">Admissions Email</span>
+                  <span className="font-semibold text-slate-900 truncate max-w-[160px]">{inst.admissionsEmail || '—'}</span>
+                </div>
+                <div className="flex justify-between py-1.5">
+                  <span className="text-slate-500">Helpline</span>
+                  <span className="font-semibold text-slate-900">{inst.helpline || '—'}</span>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
   );
 }

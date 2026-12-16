@@ -42,6 +42,7 @@ export default function BusinessLoginModal({
   const [mounted, setMounted] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [accountType, setAccountType] = useState<'person' | 'business' | 'ngo' | 'gov' | 'institution'>('person');
+  const [isCatOpen, setIsCatOpen] = useState(false);
 
   // Simple Form States
   const [name, setName] = useState('');
@@ -251,7 +252,24 @@ export default function BusinessLoginModal({
 
         const cleanSlug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
-        if (accountType === 'person') {
+        let effectiveType = accountType;
+        if (mode === 'login') {
+          try {
+            const govRaw = localStorage.getItem('bharatbn_gov_profile_store');
+            const ngoRaw = localStorage.getItem('bharatbn_ngo_profile_store');
+            const instRaw = localStorage.getItem('bharatbn_institution_profile_store');
+            const emailLower = (inputContact || authUser?.email || '').toLowerCase().trim();
+            if (govRaw && JSON.parse(govRaw)?.govEmail?.toLowerCase() === emailLower) {
+              effectiveType = 'gov';
+            } else if (ngoRaw && JSON.parse(ngoRaw)?.email?.toLowerCase() === emailLower) {
+              effectiveType = 'ngo';
+            } else if (instRaw && JSON.parse(instRaw)?.admissionsEmail?.toLowerCase() === emailLower) {
+              effectiveType = 'institution';
+            }
+          } catch {}
+        }
+
+        if (effectiveType === 'person') {
           // ================= PERSONAL PROFILE SESSION =================
           let matched: any = null;
 
@@ -343,7 +361,7 @@ export default function BusinessLoginModal({
               currentPeople.unshift({
                 ...session,
                 email: inputContact.includes('@') ? inputContact : `${cleanSlug}@bharatbn.com`,
-                phone: !inputContact.includes('@') ? inputContact : '+91 98000 00000',
+                phone: phone.trim() || (!inputContact.includes('@') ? inputContact : ''),
                 followersCount: '0',
               });
               localStorage.setItem('bharatbn_people_store', JSON.stringify(currentPeople));
@@ -362,6 +380,66 @@ export default function BusinessLoginModal({
             onClose();
             setLoginSuccess(false);
             router.push('/dashboard/person');
+          }, 600);
+        } else if (effectiveType === 'gov' || effectiveType === 'ngo' || effectiveType === 'institution') {
+          // ================= DEDICATED GOV / NGO / INSTITUTION SESSION (NO BUSINESS/APPLE MATCHING) =================
+          const orgSession = {
+            accountType: effectiveType,
+            businessId: `BBN-${effectiveType.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`,
+            businessName: cleanName,
+            businessSlug: cleanSlug,
+            ownerName: cleanName,
+            ownerEmail: inputContact.includes('@') ? inputContact : `${cleanSlug}@bharatbn.in`,
+            phone: phone.trim() || (!inputContact.includes('@') ? inputContact : ''),
+            status: mode === 'signup' ? 'pending' : 'approved',
+            isVerified: mode !== 'signup',
+          };
+
+          if (mode === 'signup') {
+            try {
+              const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+              const backendType =
+                effectiveType === 'gov'
+                  ? 'government'
+                  : effectiveType === 'ngo'
+                    ? 'association'
+                    : 'institution';
+              const token = localStorage.getItem('bharatbn_auth_token');
+              fetch(`${apiBase}/entities`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
+                body: JSON.stringify({
+                  type: backendType,
+                  name: cleanName,
+                  slug: cleanSlug,
+                  status: 'pending_review',
+                  email: orgSession.ownerEmail,
+                  phone: orgSession.phone,
+                }),
+              }).catch(() => null);
+            } catch {}
+          }
+
+          localStorage.setItem('bharatbn_owner_session', JSON.stringify(orgSession));
+          window.dispatchEvent(new Event('bharatbn_auth_changed'));
+
+          setLoginSuccess(true);
+          setIsSubmitting(false);
+          if (onLoginSuccess) onLoginSuccess(orgSession);
+
+          setTimeout(() => {
+            onClose();
+            setLoginSuccess(false);
+            router.push(
+              effectiveType === 'gov'
+                ? '/dashboard/gov'
+                : effectiveType === 'ngo'
+                  ? '/dashboard/ngo'
+                  : '/dashboard/institution'
+            );
           }, 600);
         } else {
           // ================= BUSINESS ACCOUNT SESSION =================
@@ -393,29 +471,32 @@ export default function BusinessLoginModal({
                 businessSlug: 'apple',
                 ownerName: 'Kashish Saxena',
                 logoUrl: '/apple-logo.svg',
-                status: 'approved',
+                status: mode === 'signup' ? 'pending' : 'approved',
+            isVerified: mode !== 'signup',
               };
             } else if (low.includes('cad') || low.includes('choco')) {
               matchedBiz = {
                 id: 'BBN-CLM-982104',
                 businessName: 'Choco Delights & Confectionery (Cadboury)',
                 businessSlug: 'choco-delights-confectionery-cadboury',
-                status: 'approved',
+                status: mode === 'signup' ? 'pending' : 'approved',
+            isVerified: mode !== 'signup',
               };
             }
           }
 
           const ownerSession = {
             accountType,
-            businessId: matchedBiz?.id || `BBN-CLM-${Date.now().toString(36).toUpperCase()}`,
-            businessName: matchedBiz?.businessName || cleanName,
-            businessSlug: matchedBiz?.businessSlug || cleanSlug,
-            ownerName: matchedBiz?.ownerName || cleanName,
+            businessId: (mode === 'login' ? matchedBiz?.id : undefined) || `BBN-CLM-${Date.now().toString(36).toUpperCase()}`,
+            businessName: (mode === 'login' ? matchedBiz?.businessName : undefined) || cleanName,
+            businessSlug: (mode === 'login' ? matchedBiz?.businessSlug : undefined) || cleanSlug,
+            ownerName: (mode === 'login' ? matchedBiz?.ownerName : undefined) || cleanName,
             ownerEmail: inputContact.includes('@') ? inputContact : `${cleanSlug}@business.in`,
-            phone: !inputContact.includes('@') ? inputContact : '+91 98000 00000',
-            status: 'approved',
+            phone: phone.trim() || (!inputContact.includes('@') ? inputContact : ''),
+            status: mode === 'signup' ? 'pending' : 'approved',
+            isVerified: mode !== 'signup',
             logoUrl:
-              matchedBiz?.logoUrl ||
+              (mode === 'login' ? matchedBiz?.logoUrl : undefined) ||
               (cleanName.toLowerCase() === 'apple' ? '/apple-logo.svg' : undefined),
           };
 
@@ -427,7 +508,12 @@ export default function BusinessLoginModal({
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  type: accountType,
+                  type:
+                    accountType === 'gov'
+                      ? 'government'
+                      : accountType === 'ngo'
+                        ? 'association'
+                        : accountType,
                   name: cleanName,
                   slug: cleanSlug,
                   status: 'pending_review',
@@ -540,39 +626,61 @@ export default function BusinessLoginModal({
               {/* Category & Name & Mobile Number Fields (Only on Sign Up) */}
               {mode === 'signup' && (
                 <>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1 relative">
                     <label className="block text-xs font-semibold text-slate-700">
                       Profile Category
                     </label>
-                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-                      {[
-                        { id: 'person', label: 'People' },
-                        { id: 'business', label: 'Business' },
-                        { id: 'ngo', label: 'NGO' },
-                        { id: 'gov', label: 'Gov' },
-                        { id: 'institution', label: 'Institution' },
-                      ].map((cat) => {
-                        const active = accountType === cat.id;
-                        return (
-                          <button
-                            key={cat.id}
-                            type="button"
-                            onClick={() =>
-                              setAccountType(
-                                cat.id as 'person' | 'business' | 'ngo' | 'gov' | 'institution'
-                              )
-                            }
-                            className={`px-2 py-2 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
-                              active
-                                ? 'bg-orange-50 text-[#C94A00] border-[#C94A00] shadow-xs'
-                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                            }`}
-                          >
-                            {cat.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsCatOpen((o) => !o)}
+                      className="w-full flex items-center justify-between px-3 py-2 bg-slate-50 hover:bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:border-[#C94A00] transition cursor-pointer"
+                    >
+                      <span>
+                        {accountType === 'person'
+                          ? 'People / Public Figure'
+                          : accountType === 'business'
+                            ? 'Business / Enterprise'
+                            : accountType === 'ngo'
+                              ? 'NGO / Non-Profit'
+                              : accountType === 'gov'
+                                ? 'Government Body / Official'
+                                : 'Institution / University'}
+                      </span>
+                      <span className="text-slate-400 text-[10px]">{isCatOpen ? '▲' : '▼'}</span>
+                    </button>
+                    {isCatOpen && (
+                      <div className="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg py-1 overflow-hidden">
+                        {[
+                          { id: 'person', label: 'People / Public Figure' },
+                          { id: 'business', label: 'Business / Enterprise' },
+                          { id: 'ngo', label: 'NGO / Non-Profit' },
+                          { id: 'gov', label: 'Government Body / Official' },
+                          { id: 'institution', label: 'Institution / University' },
+                        ].map((opt) => {
+                          const selected = accountType === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => {
+                                setAccountType(
+                                  opt.id as 'person' | 'business' | 'ngo' | 'gov' | 'institution'
+                                );
+                                setIsCatOpen(false);
+                              }}
+                              className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition cursor-pointer ${
+                                selected
+                                  ? 'bg-orange-50 text-[#C94A00] font-semibold'
+                                  : 'text-slate-700 hover:bg-slate-50'
+                              }`}
+                            >
+                              <span>{opt.label}</span>
+                              {selected && <CheckCircle2 className="w-3.5 h-3.5 text-[#C94A00]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                   <div className="space-y-1">
                     <label className="block text-xs font-semibold text-slate-700">

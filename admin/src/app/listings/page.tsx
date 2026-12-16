@@ -212,7 +212,7 @@ function AdminListingsPageInner() {
       })
       .catch(() => null);
 
-    fetch(`${apiBase}/entities?type=business`)
+    fetch(`${apiBase}/entities`)
       .then((r) => (r.ok ? r.json() : []))
       .then((bizList) => {
         if (Array.isArray(bizList) && bizList.length > 0) {

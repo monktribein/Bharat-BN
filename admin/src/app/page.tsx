@@ -212,7 +212,7 @@ export default function AdminDashboardPage() {
             email: u.email || '',
             phone: u.phone || '',
             docType: 'Email OTP Verified',
-            fileName: 'profile-kyc.pdf',
+            fileName: 'No document',
             confidenceScore: 98,
             status: 'pending',
             submittedAt: u.createdAt ? new Date(u.createdAt).toLocaleString() : 'Just now',
@@ -526,7 +526,7 @@ export default function AdminDashboardPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium text-[11px]">
                   <tr>
-                    <th className="py-2.5 px-4 font-semibold">Business</th>
+                    <th className="py-2.5 px-4 font-semibold">Profile / Organization</th>
                     <th className="py-2.5 px-4 font-semibold">Applicant &amp; Contact</th>
                     <th className="py-2.5 px-4 font-semibold">Uploaded Document</th>
                     <th className="py-2.5 px-4 font-semibold">Verification Match</th>
@@ -542,7 +542,16 @@ export default function AdminDashboardPage() {
                       }`}
                     >
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-900 text-xs">{claim.businessName}</div>
+                        <Link
+                          href={
+                            claim.category === 'Personal Profile'
+                              ? `/claims?tab=people&id=${encodeURIComponent(claim.id)}`
+                              : `/claims?tab=verifications&id=${encodeURIComponent(claim.id)}`
+                          }
+                          className="font-semibold text-slate-900 hover:text-orange-600 hover:underline text-xs block"
+                        >
+                          {claim.businessName}
+                        </Link>
                         <div className="text-[11px] text-slate-500">{claim.city} &bull; {claim.category}</div>
                         <div className="font-mono text-[10px] text-slate-400 mt-0.5">{claim.id}</div>
                       </td>
@@ -579,7 +588,9 @@ export default function AdminDashboardPage() {
                             {claim.confidenceScore}%
                           </span>
                         </div>
-                        <span className="text-[10px] text-slate-400">GSTIN Match</span>
+                        <span className="text-[10px] text-slate-400">
+                          {claim.category === 'Personal Profile' ? 'Identity Check' : 'Verification'}
+                        </span>
                       </td>
 
                       <td className="py-3 px-4 text-right">

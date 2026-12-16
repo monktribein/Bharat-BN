@@ -405,7 +405,7 @@ export default function Navbar() {
                       <img
                         src={ownerSession.logoUrl || (ownerSession.businessName?.toLowerCase() === 'apple' ? '/apple-logo.svg' : '')}
                         alt={ownerSession.businessName}
-                        className="w-6 h-6 object-contain"
+                        className="w-full h-full object-cover"
                       />
                     ) : (
                       <div className="w-full h-full bg-[#07213A] text-white font-bold flex items-center justify-center text-xs">

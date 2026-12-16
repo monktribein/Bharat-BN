@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { JwtPayload } from './auth.types';
@@ -62,5 +62,11 @@ export class AuthController {
     },
   ) {
     return this.authService.sendDecisionEmail(body);
+  }
+
+  @Delete('users/:id')
+  @ApiOperation({ summary: 'Admin: delete a user by id' })
+  deleteUser(@Param('id') id: string) {
+    return this.authService.deleteUser(id);
   }
 }

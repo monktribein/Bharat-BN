@@ -359,7 +359,22 @@ function ClaimModerationPageInner() {
         // 1. Fetch real person entities from BharatBN Backend Universal Entity Engine (Supabase)
         const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
-        // 1a. Fetch all registered users from /auth/users
+        // 1a. Fetch all entities to know which emails/slugs belong to non-person categories (gov, ngo, institution, business)
+        const nonPersonKeys = new Set<string>();
+        const allEntRes = await fetch(`${apiBase}/entities`).catch(() => null);
+        if (allEntRes && allEntRes.ok) {
+          const allEnts = await allEntRes.json();
+          if (Array.isArray(allEnts)) {
+            allEnts.forEach((ent: any) => {
+              if (ent.type && ent.type !== 'person') {
+                if (ent.slug) nonPersonKeys.add(String(ent.slug).toLowerCase());
+                if (ent.profile?.email) nonPersonKeys.add(String(ent.profile.email).toLowerCase());
+              }
+            });
+          }
+        }
+
+        // 1b. Fetch all registered users from /auth/users (excluding non-person categories)
         const usersRes = await fetch(`${apiBase}/auth/users`).catch(() => null);
         if (usersRes && usersRes.ok) {
           const usersList = await usersRes.json();
@@ -372,6 +387,9 @@ function ClaimModerationPageInner() {
                   .toLowerCase()
                   .replace(/[^a-z0-9]+/g, '-')
                   .replace(/(^-|-$)/g, '');
+                if ((emailKey && nonPersonKeys.has(emailKey)) || (slug && nonPersonKeys.has(slug))) {
+                  return;
+                }
                 const key = emailKey || slug || u.id;
                 if (key && !map.has(key)) {
                   const existing = prev.find(
@@ -1755,6 +1773,45 @@ function ClaimModerationPageInner() {
                       </div>
                     )}
 
+                    {/* Submitted Documents & Verification Details */}
+                    <div className="p-3 rounded-md bg-slate-50 border border-slate-200 text-xs space-y-2">
+                      <span className="text-[10px] font-mono text-slate-400 uppercase">
+                        Submitted Documents &amp; Links
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="p-2 rounded bg-white border border-slate-200">
+                          <span className="text-[10px] text-slate-400 block">KYC / Supporting Document</span>
+                          {(selectedPerson as any).docUrl ? (
+                            <a
+                              href={(selectedPerson as any).docUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-semibold text-orange-600 hover:underline break-all"
+                            >
+                              View Uploaded Document ↗
+                            </a>
+                          ) : (
+                            <span className="text-[11px] text-slate-500">Not uploaded yet</span>
+                          )}
+                        </div>
+                        <div className="p-2 rounded bg-white border border-slate-200">
+                          <span className="text-[10px] text-slate-400 block">Website / Portfolio</span>
+                          {(selectedPerson as any).website ? (
+                            <a
+                              href={(selectedPerson as any).website}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-semibold text-orange-600 hover:underline break-all"
+                            >
+                              {(selectedPerson as any).website}
+                            </a>
+                          ) : (
+                            <span className="text-[11px] text-slate-500">Not provided</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Rejection / Reviewer Notes if any */}
                     {selectedPerson.rejectionReason && (
                       <div className="bg-red-50 border border-red-200 p-3 rounded-md text-xs text-red-800 space-y-1">
@@ -1797,7 +1854,15 @@ function ClaimModerationPageInner() {
                               if (!window.confirm(`Delete ${selectedPerson.name}? This cannot be undone.`)) return;
                               try {
                                 const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-                                await fetch(`${apiBase}/entities/${encodeURIComponent(selectedPerson.id)}`, {
+                                const res = await fetch(`${apiBase}/entities/${encodeURIComponent(selectedPerson.id)}`, {
+                                  method: 'DELETE',
+                                }).catch(() => null);
+                                if ((!res || !res.ok) && selectedPerson.slug) {
+                                  await fetch(`${apiBase}/entities/${encodeURIComponent(selectedPerson.slug)}`, {
+                                    method: 'DELETE',
+                                  }).catch(() => null);
+                                }
+                                await fetch(`${apiBase}/auth/users/${encodeURIComponent(selectedPerson.id)}`, {
                                   method: 'DELETE',
                                 }).catch(() => null);
                               } catch {}

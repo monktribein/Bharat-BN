@@ -2,7 +2,31 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import UnifiedProfileShell from '@/components/UnifiedProfileShell';
+import Link from 'next/link';
+import {
+  ShieldCheck,
+  Landmark,
+  PhoneCall,
+  FileText,
+  Scale,
+  ArrowLeft,
+  ExternalLink,
+} from 'lucide-react';
+
+interface PublicScheme {
+  id: string;
+  title: string;
+  maxGrant: string;
+  deadline: string;
+  eligibility: string;
+}
+
+interface TenderItem {
+  id: string;
+  refNo: string;
+  title: string;
+  closingDate: string;
+}
 
 export default function GovPublicProfilePage() {
   const params = useParams();
@@ -15,9 +39,15 @@ export default function GovPublicProfilePage() {
       .join(' '),
     ministry: 'Government Department • Official Portal',
     officeAddress: 'India',
-    helpline: '1800-425-9393',
-    nodalOfficer: 'Nodal Officer',
-    rtiPortalUrl: 'https://rtionline.gov.in',
+    helpline: '',
+    govEmail: '',
+    nodalOfficer: '',
+    rtiPortalUrl: '',
+    grievanceUrl: '',
+    avatarUrl: '',
+    coverUrl: '',
+    schemes: [] as PublicScheme[],
+    tenders: [] as TenderItem[],
   });
 
   useEffect(() => {
@@ -32,8 +62,14 @@ export default function GovPublicProfilePage() {
             ministry: d.ministry || prev.ministry,
             officeAddress: d.officeAddress || prev.officeAddress,
             helpline: d.helpline || prev.helpline,
+            govEmail: d.govEmail || prev.govEmail,
             nodalOfficer: d.nodalOfficer || prev.nodalOfficer,
             rtiPortalUrl: d.rtiPortalUrl || prev.rtiPortalUrl,
+            grievanceUrl: d.grievanceUrl || prev.grievanceUrl,
+            avatarUrl: d.avatarUrl || prev.avatarUrl,
+            coverUrl: d.coverUrl || prev.coverUrl,
+            schemes: Array.isArray(d.schemes) ? d.schemes : prev.schemes,
+            tenders: Array.isArray(d.tenders) ? d.tenders : prev.tenders,
           }));
         }
       }
@@ -50,6 +86,7 @@ export default function GovPublicProfilePage() {
             ministry: ent.profile?.headline || prev.ministry,
             officeAddress: ent.profile?.location || prev.officeAddress,
             helpline: ent.profile?.phone || prev.helpline,
+            govEmail: ent.profile?.email || prev.govEmail,
             rtiPortalUrl: ent.profile?.website || prev.rtiPortalUrl,
           }));
         }
@@ -58,27 +95,156 @@ export default function GovPublicProfilePage() {
   }, [slug]);
 
   return (
-    <UnifiedProfileShell
-      kind="business"
-      slug={slug}
-      name={gov.deptName}
-      subtitle={gov.ministry}
-      badge="Official .gov.in Verified"
-      location={gov.officeAddress}
-      about={`${gov.deptName} (${gov.ministry}) — Official citizen portal on BharatBN for public schemes, tenders, nodal officer helpdesk, and RTI transparency.`}
-      socialLinks={gov.rtiPortalUrl ? { website: gov.rtiPortalUrl } : undefined}
-      quickInfo={[
-        { label: 'Department', value: gov.deptName },
-        { label: 'Ministry', value: gov.ministry },
-        { label: 'Nodal Officer', value: gov.nodalOfficer },
-        { label: 'Helpline', value: gov.helpline },
-      ]}
-      faqs={[
-        {
-          q: `How do I apply for schemes or contact ${gov.deptName}?`,
-          a: `Use the direct inquiry form on this BharatBN portal or call the citizen helpline (${gov.helpline}).`,
-        },
-      ]}
-    />
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <Link
+          href="/dashboard/gov"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Gov Dashboard
+        </Link>
+
+        {/* Cover + Department Header */}
+        <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="h-36 sm:h-44 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900">
+            {gov.coverUrl && (
+              <img src={gov.coverUrl} alt="Cover" className="w-full h-full object-cover" />
+            )}
+          </div>
+          <div className="px-6 pb-5 -mt-10 flex items-end gap-4">
+            <div className="w-20 h-20 rounded-2xl border-4 border-white bg-slate-100 shadow-md overflow-hidden flex items-center justify-center shrink-0">
+              {gov.avatarUrl ? (
+                <img src={gov.avatarUrl} alt="DP" className="w-full h-full object-cover" />
+              ) : (
+                <Landmark className="w-8 h-8 text-slate-500" />
+              )}
+            </div>
+            <div className="pt-10">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900">{gov.deptName}</h1>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <ShieldCheck className="w-3.5 h-3.5" /> Official .gov.in Portal
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 mt-0.5">{gov.ministry}</p>
+            </div>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left: Schemes & Tenders */}
+          <div className="lg:col-span-8 space-y-6">
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <h2 className="text-base font-bold text-slate-900">Open Public Schemes &amp; Subsidies</h2>
+              {gov.schemes.length === 0 ? (
+                <p className="text-xs text-slate-500">No schemes published yet.</p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {gov.schemes.map((sc) => (
+                    <div key={sc.id} className="border border-slate-200 rounded-xl p-4 space-y-2">
+                      <h3 className="text-sm font-bold text-slate-900">{sc.title}</h3>
+                      <p className="text-xs text-slate-600">{sc.eligibility}</p>
+                      <div className="flex justify-between text-[11px] pt-2 border-t border-slate-100">
+                        <span className="font-bold text-[#C2410C]">Max: {sc.maxGrant || '—'}</span>
+                        <span className="text-slate-500">Deadline: {sc.deadline || '—'}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#C2410C]" /> Official Tenders &amp; Gazette Circulars
+              </h2>
+              {gov.tenders.length === 0 ? (
+                <p className="text-xs text-slate-500">No tenders or circulars published yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500">
+                        <th className="py-2 font-semibold">Ref No.</th>
+                        <th className="py-2 font-semibold">Title</th>
+                        <th className="py-2 font-semibold text-right">Closing Date</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {gov.tenders.map((t) => (
+                        <tr key={t.id}>
+                          <td className="py-2.5 font-mono text-[11px] text-slate-600">{t.refNo}</td>
+                          <td className="py-2.5 font-semibold text-slate-900">{t.title}</td>
+                          <td className="py-2.5 text-right text-slate-500">{t.closingDate}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right: Nodal Officer & RTI */}
+          <aside className="lg:col-span-4 space-y-6">
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <PhoneCall className="w-4 h-4 text-[#C2410C]" /> Nodal Officer &amp; Helpdesk
+              </h2>
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between py-1.5 border-b border-slate-100">
+                  <span className="text-slate-500">Nodal Officer</span>
+                  <span className="font-semibold text-slate-900">{gov.nodalOfficer || '—'}</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-slate-100">
+                  <span className="text-slate-500">Helpline</span>
+                  <span className="font-semibold text-slate-900">{gov.helpline || '—'}</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-slate-100">
+                  <span className="text-slate-500">Email</span>
+                  <span className="font-semibold text-slate-900 truncate max-w-[160px]">{gov.govEmail || '—'}</span>
+                </div>
+                <div className="py-1.5">
+                  <span className="text-slate-500 block">Office Address</span>
+                  <span className="font-semibold text-slate-900">{gov.officeAddress || '—'}</span>
+                </div>
+              </div>
+            </section>
+
+            <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <Scale className="w-4 h-4 text-emerald-600" /> RTI &amp; Transparency
+              </h2>
+              <div className="space-y-2 text-xs">
+                {gov.rtiPortalUrl ? (
+                  <a
+                    href={gov.rtiPortalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 font-semibold text-slate-800"
+                  >
+                    <span>RTI Online Portal</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                ) : (
+                  <p className="text-slate-500">No RTI portal link added.</p>
+                )}
+                {gov.grievanceUrl && (
+                  <a
+                    href={gov.grievanceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 font-semibold text-slate-800"
+                  >
+                    <span>Public Grievance Portal</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
   );
 }
