@@ -257,6 +257,49 @@ export default function PersonProfileForm({ slug = 'anand-sahu' }: { slug?: stri
         }
 
         window.dispatchEvent(new Event('bharatbn_person_updated'));
+
+        // Persist full 8-step profile to Supabase entities.profile.sections
+        if (slug) {
+          const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+          const token = localStorage.getItem('bharatbn_auth_token');
+          fetch(`${apiBase}/entities/${encodeURIComponent(slug)}`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({
+              name: payload.name,
+              profile: {
+                headline: payload.role,
+                badge: payload.badge,
+                location: payload.location,
+                aboutText: payload.aboutText,
+                avatarUrl: payload.avatarUrl || undefined,
+                coverUrl: payload.coverUrl || undefined,
+                website: websiteUrl || undefined,
+                socialLinks: payload.socialLinks,
+                sections: {
+                  fullBio,
+                  featuredVideo: payload.featuredVideo,
+                  highlights: payload.highlights,
+                  atAGlance: payload.atAGlance,
+                  journey,
+                  focusAreas,
+                  news,
+                  updates,
+                  photos,
+                  videos,
+                  faqs,
+                  relatedOrgs,
+                  docUrl,
+                  sourceNote,
+                },
+              },
+            }),
+          }).catch(() => null);
+        }
+
         setSavedMsg(true);
         setTimeout(() => setSavedMsg(false), 3000);
         if (step < STEPS.length - 1) {

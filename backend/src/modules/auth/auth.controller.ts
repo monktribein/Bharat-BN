@@ -5,6 +5,8 @@ import { JwtPayload } from './auth.types';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { LoginDto, RegisterDto, SendOtpDto, VerifyOtpDto } from './dto/auth.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { RolesGuard } from './guards/roles.guard';
+import { Roles } from './decorators/roles.decorator';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -65,6 +67,9 @@ export class AuthController {
   }
 
   @Delete('users/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'super_admin')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Admin: delete a user by id' })
   deleteUser(@Param('id') id: string) {
     return this.authService.deleteUser(id);

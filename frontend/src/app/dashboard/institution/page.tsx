@@ -119,9 +119,13 @@ export default function InstitutionDashboardPage() {
     } catch {}
 
     const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+    const token = typeof window !== 'undefined' ? localStorage.getItem('bharatbn_auth_token') : null;
     fetch(`${apiBase}/entities/${encodeURIComponent(slug)}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({
         name: instName,
         profile: {
@@ -130,6 +134,14 @@ export default function InstitutionDashboardPage() {
           email: admissionsEmail,
           phone: helpline,
           website,
+          sections: {
+            aisheCode,
+            naacGrade,
+            admissionsEmail,
+            placementRate,
+            avgPackage,
+            programs,
+          },
         },
       }),
     }).catch(() => null);

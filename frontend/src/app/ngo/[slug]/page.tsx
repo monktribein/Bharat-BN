@@ -70,6 +70,7 @@ export default function NgoPublicProfilePage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((ent) => {
         if (ent && ent.name) {
+          const sec = ent.profile?.sections || {};
           setNgo((prev) => ({
             ...prev,
             name: ent.name || prev.name,
@@ -77,6 +78,11 @@ export default function NgoPublicProfilePage() {
             location: ent.profile?.location || prev.location,
             about: ent.profile?.aboutText || prev.about,
             website: ent.profile?.website || prev.website,
+            reg80G: sec.reg80G || prev.reg80G,
+            reg12A: sec.reg12A || prev.reg12A,
+            csr1: sec.csr1 || prev.csr1,
+            fcra: sec.fcra || prev.fcra,
+            campaigns: Array.isArray(sec.campaigns) && sec.campaigns.length > 0 ? sec.campaigns : prev.campaigns,
           }));
         }
       })

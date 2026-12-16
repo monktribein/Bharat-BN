@@ -174,9 +174,13 @@ export default function GovDashboardPage() {
     } catch {}
 
     const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+    const token = typeof window !== 'undefined' ? localStorage.getItem('bharatbn_auth_token') : null;
     fetch(`${apiBase}/entities/${encodeURIComponent(slug)}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({
         name: deptName,
         profile: {
@@ -185,6 +189,20 @@ export default function GovDashboardPage() {
           email: govEmail,
           phone: helpline,
           website: rtiPortalUrl,
+          avatarUrl: avatarUrl || undefined,
+          coverUrl: coverUrl || undefined,
+          sections: {
+            nodalOfficer,
+            rtiPortalUrl,
+            grievanceUrl,
+            tollFreeHelpline,
+            helpdeskEmail,
+            workingHours,
+            grievanceOfficer,
+            citizenCharterUrl,
+            schemes,
+            tenders,
+          },
         },
       }),
     }).catch(() => null);

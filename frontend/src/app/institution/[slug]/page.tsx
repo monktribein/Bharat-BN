@@ -71,6 +71,7 @@ export default function InstitutionPublicProfilePage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((ent) => {
         if (ent && ent.name) {
+          const sec = ent.profile?.sections || {};
           setInst((prev) => ({
             ...prev,
             instName: ent.name || prev.instName,
@@ -78,6 +79,12 @@ export default function InstitutionPublicProfilePage() {
             location: ent.profile?.location || prev.location,
             helpline: ent.profile?.phone || prev.helpline,
             website: ent.profile?.website || prev.website,
+            aisheCode: sec.aisheCode || prev.aisheCode,
+            naacGrade: sec.naacGrade || prev.naacGrade,
+            admissionsEmail: sec.admissionsEmail || ent.profile?.email || prev.admissionsEmail,
+            placementRate: sec.placementRate || prev.placementRate,
+            avgPackage: sec.avgPackage || prev.avgPackage,
+            programs: Array.isArray(sec.programs) && sec.programs.length > 0 ? sec.programs : prev.programs,
           }));
         }
       })

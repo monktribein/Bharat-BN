@@ -178,6 +178,28 @@ export default function NgoDashboardPage() {
       setSavedToast(true);
       setTimeout(() => setSavedToast(false), 3000);
     } catch {}
+
+    if (slug) {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+      const token = typeof window !== 'undefined' ? localStorage.getItem('bharatbn_auth_token') : null;
+      fetch(`${apiBase}/entities/${encodeURIComponent(slug)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          name: ngoName,
+          profile: {
+            headline: tagline,
+            location,
+            aboutText: about,
+            website,
+            sections: { reg80G, reg12A, csr1, fcra, campaigns },
+          },
+        }),
+      }).catch(() => null);
+    }
   };
 
   const handleAddCampaign = (e: React.FormEvent) => {

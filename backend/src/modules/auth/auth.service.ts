@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
+import Redis from 'ioredis';
 import * as nodemailer from 'nodemailer';
 import { v4 as uuidv4 } from 'uuid';
 import { DatabaseService } from '../../database/database.service';
@@ -25,10 +26,53 @@ export class AuthService {
   private readonly memoryUsers = new Map<string, StoredUser>();
   private readonly otpStore = new Map<string, OtpRecord>();
   private readonly jwtSecret: string;
+  private redis: Redis | null = null;
 
   constructor(private readonly db: DatabaseService) {
     this.jwtSecret =
       process.env.JWT_SECRET || 'bharatbn-dev-jwt-secret-change-in-production';
+    try {
+      this.redis = new Redis({
+        host: process.env.REDIS_HOST || '127.0.0.1',
+        port: Number(process.env.REDIS_PORT || 6379),
+        password: process.env.REDIS_PASSWORD || undefined,
+        lazyConnect: true,
+        maxRetriesPerRequest: 1,
+      });
+      this.redis.on('error', () => {
+        // Fallback to in-memory otpStore if Redis is unavailable
+      });
+    } catch {
+      this.redis = null;
+    }
+  }
+
+  private async setOtpRecord(identifier: string, record: OtpRecord): Promise<void> {
+    this.otpStore.set(identifier, record);
+    if (this.redis) {
+      try {
+        await this.redis.set(`otp:${identifier}`, JSON.stringify(record), 'EX', 300);
+      } catch {}
+    }
+  }
+
+  private async getOtpRecord(identifier: string): Promise<OtpRecord | undefined> {
+    if (this.redis) {
+      try {
+        const raw = await this.redis.get(`otp:${identifier}`);
+        if (raw) return JSON.parse(raw) as OtpRecord;
+      } catch {}
+    }
+    return this.otpStore.get(identifier);
+  }
+
+  private async deleteOtpRecord(identifier: string): Promise<void> {
+    this.otpStore.delete(identifier);
+    if (this.redis) {
+      try {
+        await this.redis.del(`otp:${identifier}`);
+      } catch {}
+    }
   }
 
   private hashPassword(password: string): string {
@@ -266,7 +310,7 @@ export class AuthService {
     const identifier = identifierRaw.trim().toLowerCase();
     const otp = String(crypto.randomInt(100000, 999999));
     const otpHash = crypto.createHash('sha256').update(`${identifier}:${otp}`).digest('hex');
-    this.otpStore.set(identifier, {
+    await this.setOtpRecord(identifier, {
       otpHash,
       expiresAt: Date.now() + 5 * 60 * 1000,
     });
@@ -330,14 +374,14 @@ export class AuthService {
     };
   }
 
-  verifyOtp(identifierRaw: string, otpRaw: string): { verified: boolean } {
+  async verifyOtp(identifierRaw: string, otpRaw: string): Promise<{ verified: boolean }> {
     const identifier = identifierRaw.trim().toLowerCase();
-    const record = this.otpStore.get(identifier);
+    const record = await this.getOtpRecord(identifier);
     if (!record) {
       throw new BadRequestException('No OTP requested for this email/phone');
     }
     if (Date.now() > record.expiresAt) {
-      this.otpStore.delete(identifier);
+      await this.deleteOtpRecord(identifier);
       throw new BadRequestException('OTP expired. Please request a new one.');
     }
 
@@ -349,7 +393,7 @@ export class AuthService {
       throw new BadRequestException('Invalid OTP code');
     }
 
-    this.otpStore.delete(identifier);
+    await this.deleteOtpRecord(identifier);
     return { verified: true };
   }
 

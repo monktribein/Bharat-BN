@@ -104,6 +104,7 @@ export default function GovPublicProfilePage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((ent) => {
         if (ent && ent.name) {
+          const sec = ent.profile?.sections || {};
           setGov((prev) => ({
             ...prev,
             deptName: ent.name || prev.deptName,
@@ -111,7 +112,18 @@ export default function GovPublicProfilePage() {
             officeAddress: ent.profile?.location || prev.officeAddress,
             helpline: ent.profile?.phone || prev.helpline,
             govEmail: ent.profile?.email || prev.govEmail,
-            rtiPortalUrl: ent.profile?.website || prev.rtiPortalUrl,
+            avatarUrl: ent.profile?.avatarUrl || prev.avatarUrl,
+            coverUrl: ent.profile?.coverUrl || prev.coverUrl,
+            nodalOfficer: sec.nodalOfficer || prev.nodalOfficer,
+            rtiPortalUrl: sec.rtiPortalUrl || ent.profile?.website || prev.rtiPortalUrl,
+            grievanceUrl: sec.grievanceUrl || prev.grievanceUrl,
+            tollFreeHelpline: sec.tollFreeHelpline || prev.tollFreeHelpline,
+            helpdeskEmail: sec.helpdeskEmail || prev.helpdeskEmail,
+            workingHours: sec.workingHours || prev.workingHours,
+            grievanceOfficer: sec.grievanceOfficer || prev.grievanceOfficer,
+            citizenCharterUrl: sec.citizenCharterUrl || prev.citizenCharterUrl,
+            schemes: Array.isArray(sec.schemes) && sec.schemes.length > 0 ? sec.schemes : prev.schemes,
+            tenders: Array.isArray(sec.tenders) && sec.tenders.length > 0 ? sec.tenders : prev.tenders,
           }));
         }
       })

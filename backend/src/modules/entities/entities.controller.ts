@@ -103,7 +103,40 @@ export class EntitiesController {
     return this.entitiesService.remove(id);
   }
 
+  @Post('upload-media')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Upload avatar, cover, or KYC document to Supabase Storage' })
+  uploadMedia(
+    @Body() body: { base64: string; fileName: string; bucket?: 'media' | 'kyc-docs' },
+  ) {
+    return this.entitiesService.uploadMedia(body);
+  }
+
+  @Get('audit-logs')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'super_admin')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Admin: list recent audit logs' })
+  getAuditLogs(@Query('limit') limit?: string) {
+    return this.entitiesService.getAuditLogs(limit ? Number(limit) : 50);
+  }
+
+  @Patch('relationships/:relId/close')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Close a relationship (historical record)' })
+  closeRelationship(
+    @Param('relId') relId: string,
+    @Body() body: { endDate?: string },
+  ) {
+    return this.entitiesService.closeRelationship(relId, body?.endDate);
+  }
+
   @Patch(':id/admin-decision')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'super_admin')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Admin: approve or reject an entity' })
   adminDecision(
     @Param('id') id: string,

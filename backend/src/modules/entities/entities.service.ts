@@ -290,9 +290,15 @@ export class EntitiesService {
         metaDescription: dto.metaDescription ?? existing.seo.metaDescription,
         keywords: dto.keywords ?? existing.seo.keywords,
         isIndexed:
-          (dto.status || existing.status) === 'approved'
-            ? true
-            : existing.seo.isIndexed,
+          (dto.status || existing.status) === 'approved' &&
+          this.computeQualityScore({
+            ...existing,
+            status: dto.status || existing.status,
+            citySlug: dto.citySlug !== undefined ? dto.citySlug : existing.citySlug,
+            profile: dto.profile
+              ? { ...existing.profile, ...(dto.profile as Partial<EntityProfileData>) }
+              : existing.profile,
+          }) >= 70,
       },
       updatedAt: new Date().toISOString(),
     };
@@ -498,12 +504,116 @@ export class EntitiesService {
     };
   }
 
+  private computeQualityScore(entity: UniversalEntity): number {
+    let score = 0;
+    if (entity.status === 'approved') score += 25;
+    if ((entity.profile?.aboutText || '').trim().length >= 100) score += 25;
+    if (
+      (entity.profile?.headline || '').trim().length > 0 ||
+      Object.keys(entity.profile?.sections || {}).length > 0
+    ) {
+      score += 20;
+    }
+    if (
+      ((entity.profile?.location || '').trim().length > 0 || Boolean(entity.citySlug)) &&
+      ((entity.profile?.phone || '').trim().length > 0 || (entity.profile?.website || '').trim().length > 0)
+    ) {
+      score += 15;
+    }
+    const avatar = entity.profile?.avatarUrl || '';
+    if (avatar && !avatar.includes('default-avatar')) score += 15;
+    return score;
+  }
+
+  async getAuditLogs(limit = 50) {
+    const supabase = this.db.getSupabase();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from('audit_logs')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(Math.min(200, Math.max(1, limit)));
+    if (error || !data) return [];
+    return data;
+  }
+
+  private async recordAuditLog(
+    actorUserId: string,
+    entityId: string,
+    action: string,
+    diff: Record<string, unknown>,
+  ): Promise<void> {
+    const supabase = this.db.getSupabase();
+    if (!supabase) return;
+    try {
+      await supabase.from('audit_logs').insert({
+        actor_user_id: actorUserId,
+        entity_id: entityId,
+        action,
+        diff,
+      });
+    } catch {}
+  }
+
   async remove(id: string): Promise<{ deleted: boolean; id: string }> {
     const supabase = this.db.getSupabase();
     if (supabase) {
       await supabase.from('entities').delete().eq('id', id);
     }
     this.memoryEntities.delete(id);
+    await this.recordAuditLog('admin', id, 'entity_deleted', { id });
     return { deleted: true, id };
+  }
+
+  async uploadMedia(payload: {
+    base64: string;
+    fileName: string;
+    bucket?: 'media' | 'kyc-docs';
+  }): Promise<{ url: string; path: string; bucket: string }> {
+    const bucket = payload.bucket === 'kyc-docs' ? 'kyc-docs' : 'media';
+    const supabase = this.db.getSupabase();
+    if (!supabase) {
+      return { url: payload.base64, path: payload.fileName, bucket };
+    }
+
+    const match = payload.base64.match(/^data:([^;]+);base64,(.+)$/);
+    const contentType = match ? match[1] : 'application/octet-stream';
+    const rawBase64 = match ? match[2] : payload.base64;
+    const buffer = Buffer.from(rawBase64, 'base64');
+    const safeName = `${Date.now()}-${payload.fileName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+
+    const { error } = await supabase.storage
+      .from(bucket)
+      .upload(safeName, buffer, { contentType, upsert: true });
+
+    if (error) {
+      return { url: payload.base64, path: safeName, bucket };
+    }
+
+    if (bucket === 'kyc-docs') {
+      const { data: signed } = await supabase.storage
+        .from(bucket)
+        .createSignedUrl(safeName, 60 * 60 * 24 * 7);
+      return { url: signed?.signedUrl || safeName, path: safeName, bucket };
+    }
+
+    const { data: pub } = supabase.storage.from(bucket).getPublicUrl(safeName);
+    return { url: pub.publicUrl, path: safeName, bucket };
+  }
+
+  async closeRelationship(relId: string, endDate?: string) {
+    const supabase = this.db.getSupabase();
+    if (!supabase) return { id: relId, is_current: false };
+    const { data, error } = await supabase
+      .from('entity_relationships')
+      .update({
+        end_date: endDate || new Date().toISOString().slice(0, 10),
+        is_current: false,
+      })
+      .eq('id', relId)
+      .select()
+      .single();
+    if (error) return { error: error.message };
+    return data;
   }
 }

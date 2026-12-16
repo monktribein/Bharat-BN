@@ -58,11 +58,34 @@ export default function AdminLoginForm({ onLoginSuccess }: AdminLoginFormProps) 
       const isValidPass = validPasswords.includes(cleanPass.toLowerCase());
 
       if (isValidUser && isValidPass) {
+        const loginEmail = cleanUser.includes('@') ? cleanUser : 'admin@bharatbn.com';
+        let backendToken = `bbn_adm_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`;
+        try {
+          const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+          fetch(`${apiBase}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: loginEmail, password: cleanPass }),
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (data?.accessToken) {
+                const sRaw = localStorage.getItem('bharatbn_admin_session');
+                if (sRaw) {
+                  const s = JSON.parse(sRaw);
+                  s.token = data.accessToken;
+                  localStorage.setItem('bharatbn_admin_session', JSON.stringify(s));
+                }
+              }
+            })
+            .catch(() => null);
+        } catch {}
+
         const session = {
-          email: cleanUser.includes('@') ? cleanUser : 'admin@bharatbn.com',
+          email: loginEmail,
           name: cleanUser.includes('super') ? 'Superadmin HQ' : 'Operator HQ',
           role: 'superadmin',
-          token: `bbn_adm_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`,
+          token: backendToken,
           loginTime: Date.now(),
         };
 
