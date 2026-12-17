@@ -350,6 +350,29 @@ function SearchContent() {
   const q = searchParams.get('q') || '';
   const category = searchParams.get('category') || '';
   const city = searchParams.get('city') || '';
+  const entityType = (searchParams.get('type') || '').toLowerCase();
+  const [remoteEntities, setRemoteEntities] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (!entityType || entityType === 'business') {
+      setRemoteEntities([]);
+      return;
+    }
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+    const backendType = entityType === 'temple' ? 'association' : entityType;
+    fetch(`${apiBase}/entities?type=${encodeURIComponent(backendType)}&status=approved`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          const filtered =
+            entityType === 'temple'
+              ? data.filter((e: any) => String(e.id || '').startsWith('BBN-TMP') || /temple|ashram|mandir|dharamshala|sansthan/i.test(e.name || ''))
+              : data;
+          setRemoteEntities(filtered);
+        }
+      })
+      .catch(() => setRemoteEntities([]));
+  }, [entityType]);
 
   const [activeQuery, setActiveQuery] = useState(q);
   const [activeCity, setActiveCity] = useState(city);
@@ -684,6 +707,54 @@ function SearchContent() {
               Audited NAP Details &amp; Direct WhatsApp
             </span>
           </div>
+
+          {entityType && entityType !== 'business' && (
+            <div className="space-y-4">
+              {remoteEntities.length === 0 ? (
+                <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">
+                  No verified {entityType} profiles found yet.
+                </div>
+              ) : (
+                remoteEntities.map((ent) => {
+                  const hrefPrefix =
+                    entityType === 'government'
+                      ? '/gov'
+                      : entityType === 'institution'
+                        ? '/institution'
+                        : entityType === 'temple'
+                          ? '/temple'
+                          : '/ngo';
+                  return (
+                    <div
+                      key={ent.id}
+                      className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-orange-300 transition"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Verified {entityType}
+                          </span>
+                          {ent.citySlug && (
+                            <span className="text-[11px] text-slate-500 capitalize">{ent.citySlug}</span>
+                          )}
+                        </div>
+                        <h3 className="text-base font-bold text-slate-900">{ent.name}</h3>
+                        {ent.profile?.headline && (
+                          <p className="text-xs text-slate-600">{ent.profile.headline}</p>
+                        )}
+                      </div>
+                      <Link
+                        href={`${hrefPrefix}/${ent.slug}`}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold self-start sm:self-auto"
+                      >
+                        View Profile →
+                      </Link>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
 
           {/* Smart Notice: If matched in other cities */}
           {finalResults.length === 0 && otherCityResults.length > 0 && (

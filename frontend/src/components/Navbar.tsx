@@ -51,6 +51,7 @@ interface UserSession {
 export default function Navbar() {
   const pathname = usePathname();
   const [ownerSession, setOwnerSession] = useState<UserSession | null>(null);
+  const [isCatMenuOpen, setIsCatMenuOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isNewPostModalOpen, setIsNewPostModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
@@ -209,6 +210,47 @@ export default function Navbar() {
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = item.isActive;
+            if (item.name === 'People') {
+              return (
+                <div key="categories-dropdown" className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsCatMenuOpen((o) => !o)}
+                    className={`relative px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition z-10 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer ${
+                      active ? 'text-slate-900 font-bold bg-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5 text-[#C94A00]" />
+                    <span>Categories</span>
+                    <span className="text-[10px] text-slate-400">▾</span>
+                  </button>
+                  {isCatMenuOpen && (
+                    <div
+                      onMouseLeave={() => setIsCatMenuOpen(false)}
+                      className="absolute left-0 mt-2 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50"
+                    >
+                      {[
+                        { label: 'Businesses', href: '/search' },
+                        { label: 'People & Public Figures', href: '/people' },
+                        { label: 'NGOs & Associations', href: '/search?type=association' },
+                        { label: 'Government Bodies', href: '/search?type=government' },
+                        { label: 'Institutions & Colleges', href: '/search?type=institution' },
+                        { label: 'Temples & Ashrams', href: '/search?type=temple' },
+                      ].map((cat) => (
+                        <Link
+                          key={cat.href}
+                          href={cat.href}
+                          onClick={() => setIsCatMenuOpen(false)}
+                          className="block px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-[#C94A00] transition"
+                        >
+                          {cat.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            }
             return (
               <Link
                 key={item.href}

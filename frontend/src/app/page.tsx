@@ -1185,6 +1185,7 @@ export default function HomePage() {
             { label: 'NGOs & Associations', sub: 'Societies & Trusts', href: '/search?type=association', icon: HeartHandshake, color: 'bg-emerald-50 text-emerald-700' },
             { label: 'Institutions', sub: 'Colleges & Schools', href: '/search?type=institution', icon: GraduationCap, color: 'bg-indigo-50 text-indigo-700' },
             { label: 'Government', sub: 'Public & Civic Bodies', href: '/search?type=government', icon: Landmark, color: 'bg-slate-100 text-slate-800' },
+            { label: 'Temples & Ashrams', sub: 'Mandirs & Dharamshalas', href: '/search?type=temple', icon: Landmark, color: 'bg-amber-50 text-amber-700' },
           ].map((cat) => (
             <Link
               key={cat.label}
