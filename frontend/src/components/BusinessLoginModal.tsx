@@ -41,7 +41,7 @@ export default function BusinessLoginModal({
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
-  const [accountType, setAccountType] = useState<'person' | 'business' | 'ngo' | 'gov' | 'institution'>('person');
+  const [accountType, setAccountType] = useState<'person' | 'business' | 'ngo' | 'gov' | 'institution' | 'temple'>('person');
   const [isCatOpen, setIsCatOpen] = useState(false);
 
   // Simple Form States
@@ -381,7 +381,7 @@ export default function BusinessLoginModal({
             setLoginSuccess(false);
             router.push('/dashboard/person');
           }, 600);
-        } else if (effectiveType === 'gov' || effectiveType === 'ngo' || effectiveType === 'institution') {
+        } else if (effectiveType === 'gov' || effectiveType === 'ngo' || effectiveType === 'institution' || effectiveType === 'temple') {
           // ================= DEDICATED GOV / NGO / INSTITUTION SESSION (NO BUSINESS/APPLE MATCHING) =================
           const orgSession = {
             accountType: effectiveType,
@@ -401,7 +401,7 @@ export default function BusinessLoginModal({
               const backendType =
                 effectiveType === 'gov'
                   ? 'government'
-                  : effectiveType === 'ngo'
+                  : effectiveType === 'ngo' || effectiveType === 'temple'
                     ? 'association'
                     : 'institution';
               const token = localStorage.getItem('bharatbn_auth_token');
@@ -438,7 +438,9 @@ export default function BusinessLoginModal({
                 ? '/dashboard/gov'
                 : effectiveType === 'ngo'
                   ? '/dashboard/ngo'
-                  : '/dashboard/institution'
+                  : effectiveType === 'temple'
+                    ? '/dashboard/temple'
+                    : '/dashboard/institution'
             );
           }, 600);
         } else {
@@ -644,7 +646,9 @@ export default function BusinessLoginModal({
                               ? 'NGO / Non-Profit'
                               : accountType === 'gov'
                                 ? 'Government Body / Official'
-                                : 'Institution / University'}
+                                : accountType === 'temple'
+                                  ? 'Temple / Ashram / Dharamshala'
+                                  : 'Institution / University'}
                       </span>
                       <span className="text-slate-400 text-[10px]">{isCatOpen ? '▲' : '▼'}</span>
                     </button>
@@ -656,6 +660,7 @@ export default function BusinessLoginModal({
                           { id: 'ngo', label: 'NGO / Non-Profit' },
                           { id: 'gov', label: 'Government Body / Official' },
                           { id: 'institution', label: 'Institution / University' },
+                          { id: 'temple', label: 'Temple / Ashram / Dharamshala' },
                         ].map((opt) => {
                           const selected = accountType === opt.id;
                           return (
@@ -664,7 +669,7 @@ export default function BusinessLoginModal({
                               type="button"
                               onClick={() => {
                                 setAccountType(
-                                  opt.id as 'person' | 'business' | 'ngo' | 'gov' | 'institution'
+                                  opt.id as 'person' | 'business' | 'ngo' | 'gov' | 'institution' | 'temple'
                                 );
                                 setIsCatOpen(false);
                               }}
