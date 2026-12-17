@@ -716,12 +716,14 @@ function SearchContent() {
                 </div>
               ) : (
                 remoteEntities.map((ent) => {
+                  const isTemple =
+                    entityType === 'temple' || String(ent.id || '').startsWith('BBN-TMP');
                   const hrefPrefix =
                     entityType === 'government'
                       ? '/gov'
                       : entityType === 'institution'
                         ? '/institution'
-                        : entityType === 'temple'
+                        : isTemple
                           ? '/temple'
                           : '/ngo';
                   return (

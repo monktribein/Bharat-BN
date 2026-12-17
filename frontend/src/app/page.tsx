@@ -1178,7 +1178,7 @@ export default function HomePage() {
       {/* 1.5 MAIN ENTITY CATEGORIES (Businesses, People, NGOs, Institutions, Govt) */}
       {/* ======================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
           {[
             { label: 'Businesses', sub: 'Companies & MSMEs', href: '/search?type=business', icon: Building2, color: 'bg-orange-50 text-[#c2410c]' },
             { label: 'People', sub: 'Founders & Creators', href: '/people', icon: Users, color: 'bg-blue-50 text-blue-700' },

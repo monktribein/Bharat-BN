@@ -99,35 +99,53 @@ export default function NgoPublicProfilePage() {
           <ArrowLeft className="w-3.5 h-3.5" /> Back to NGO Dashboard
         </Link>
 
-        {/* Hero Header */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-[#C2410C] font-black text-2xl shrink-0">
-              {ngo.name.charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900">{ngo.name}</h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <ShieldCheck className="w-3.5 h-3.5" /> NGO &bull; 80G &amp; 12A
-                </span>
+        {/* Hero Header with Cover Banner */}
+        <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+          <div className="h-36 sm:h-44 bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#C2410C]/80" />
+          <div className="px-6 pb-6 -mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div className="flex items-end gap-4">
+              <div className="w-20 h-20 rounded-2xl border-4 border-white bg-orange-50 shadow-md flex items-center justify-center text-[#C2410C] font-black text-2xl shrink-0">
+                {ngo.name.charAt(0).toUpperCase()}
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">{ngo.tagline}</p>
-              <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5" /> {ngo.location}
-              </p>
+              <div className="pt-10">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-black text-slate-900">{ngo.name}</h1>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <ShieldCheck className="w-3.5 h-3.5" /> NGO &bull; 80G &amp; 12A
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1">{ngo.tagline}</p>
+                <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5" /> {ngo.location}
+                </p>
+              </div>
             </div>
+            {ngo.website && (
+              <a
+                href={ngo.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-bold self-start md:self-auto"
+              >
+                <Globe className="w-3.5 h-3.5" /> Visit Website
+              </a>
+            )}
           </div>
-          {ngo.website && (
-            <a
-              href={ngo.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C2410C] text-white text-xs font-bold self-start md:self-auto"
-            >
-              <Globe className="w-3.5 h-3.5" /> Visit Website
-            </a>
-          )}
+        </section>
+
+        {/* 4-Metric Impact Strip */}
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { label: 'Active Campaigns', value: String(ngo.campaigns.length) },
+            { label: '80G Tax Exempt', value: ngo.reg80G ? 'Verified' : 'Pending' },
+            { label: '12A / CSR-1', value: ngo.reg12A || ngo.csr1 ? 'Registered' : '—' },
+            { label: 'Profile Status', value: 'Verified' },
+          ].map((m) => (
+            <div key={m.label} className="bg-white border border-slate-200 rounded-2xl p-4">
+              <p className="text-[11px] text-slate-500">{m.label}</p>
+              <p className="text-base sm:text-lg font-black text-slate-900 mt-1">{m.value}</p>
+            </div>
+          ))}
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
