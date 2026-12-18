@@ -194,6 +194,7 @@ export default function TempleDashboardPage() {
         if (sRaw) {
           const s = JSON.parse(sRaw);
           s.logoUrl = avatarUrl;
+          s.avatar = avatarUrl;
           localStorage.setItem('bharatbn_owner_session', JSON.stringify(s));
           window.dispatchEvent(new Event('bharatbn_auth_changed'));
         }
