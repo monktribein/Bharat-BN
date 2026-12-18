@@ -693,7 +693,17 @@ export default function BusinessLoginModal({
                   </div>
                   <div className="space-y-1">
                     <label className="block text-xs font-semibold text-slate-700">
-                      {accountType === 'person' ? 'Full Name' : 'Organization / Profile Name'}
+                      {accountType === 'person'
+                        ? 'Full Name'
+                        : accountType === 'temple'
+                          ? 'Temple / Ashram Name'
+                          : accountType === 'business'
+                            ? 'Business / Company Name'
+                            : accountType === 'gov'
+                              ? 'Department / Office Name'
+                              : accountType === 'ngo'
+                                ? 'NGO / Trust Name'
+                                : 'Institution / University Name'}
                     </label>
                     <input
                       type="text"
