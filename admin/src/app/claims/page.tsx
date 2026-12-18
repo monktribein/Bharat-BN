@@ -305,8 +305,8 @@ function ClaimModerationPageInner() {
   // Top Moderation Category Mode: 'business' vs 'people'
   const searchParams = useSearchParams();
   const [moderationType, setModerationType] = useState<'business' | 'verification' | 'people' | 'reports'>('business');
-  const [claimEntityFilter, setClaimEntityFilter] = useState<'all' | 'business' | 'person' | 'association' | 'institution'>('all');
-  const [verificationEntityFilter, setVerificationEntityFilter] = useState<'business' | 'person' | 'association' | 'institution' | 'government'>('business');
+  const [claimEntityFilter, setClaimEntityFilter] = useState<'all' | 'business' | 'person' | 'association' | 'institution' | 'government' | 'temple'>('all');
+  const [verificationEntityFilter, setVerificationEntityFilter] = useState<'business' | 'person' | 'association' | 'institution' | 'government' | 'temple'>('business');
 
   // Business Claims State
   const [claims, setClaims] = useState<ClaimItem[]>(defaultClaims);
@@ -1139,7 +1139,8 @@ function ClaimModerationPageInner() {
       {moderationType === 'verification' &&
         (verificationEntityFilter === 'association' ||
           verificationEntityFilter === 'institution' ||
-          verificationEntityFilter === 'government') && (
+          verificationEntityFilter === 'government' ||
+          verificationEntityFilter === 'temple') && (
           <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1.5">
             <p className="text-sm font-bold text-slate-800">No Verification Requests Yet</p>
             <p className="text-xs text-slate-500">Verification requests for this entity type will appear here once submitted.</p>
