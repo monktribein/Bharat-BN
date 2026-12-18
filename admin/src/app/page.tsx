@@ -534,7 +534,16 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-sans">
-                  {claimsList.map((claim) => (
+                  {claimsList
+                    .filter((claim) => {
+                      try {
+                        const del: string[] = JSON.parse(localStorage.getItem('bharatbn_deleted_people') || '[]');
+                        return !del.includes(claim.id) && !(claim.email && del.includes(claim.email));
+                      } catch {
+                        return true;
+                      }
+                    })
+                    .map((claim) => (
                     <tr
                       key={claim.id}
                       className={`hover:bg-slate-50/80 transition ${

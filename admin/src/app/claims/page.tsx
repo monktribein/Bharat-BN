@@ -1880,8 +1880,11 @@ function ClaimModerationPageInner() {
                                     method: 'DELETE',
                                   }).catch(() => null);
                                 }
+                                const adminSession = JSON.parse(localStorage.getItem('bharatbn_admin_session') || '{}');
+                                const token = adminSession?.accessToken || adminSession?.token || '';
                                 await fetch(`${apiBase}/auth/users/${encodeURIComponent(selectedPerson.id)}`, {
                                   method: 'DELETE',
+                                  headers: token ? { Authorization: `Bearer ${token}` } : undefined,
                                 }).catch(() => null);
                               } catch {}
                               const remaining = peopleClaims.filter(
