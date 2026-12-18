@@ -95,6 +95,10 @@ export default function TempleDashboardPage() {
             .catch(() => null);
         }
       }
+      if (!sessRaw) {
+        window.location.replace('/');
+        return;
+      }
       const raw = localStorage.getItem('bharatbn_temple_profile_store');
       if (raw) {
         const d = JSON.parse(raw);
