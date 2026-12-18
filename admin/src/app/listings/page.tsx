@@ -374,6 +374,10 @@ function AdminListingsPageInner() {
         : listings;
 
   const filtered = activeSource.filter((item) => {
+    try {
+      const del: string[] = JSON.parse(localStorage.getItem('bharatbn_deleted_people') || '[]');
+      if (del.includes(item.id) || (item.slug && del.includes(item.slug))) return false;
+    } catch {}
     if (cityFilter !== 'all' && !item.city.toLowerCase().includes(cityFilter.toLowerCase())) {
       return false;
     }
