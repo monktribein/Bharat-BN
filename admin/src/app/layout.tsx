@@ -348,7 +348,7 @@ function RootLayoutInner({
           <title>BharatBN — Admin Console</title>
           <link rel="icon" href="/logo-icon.png" />
         </head>
-        <body className="bg-[#040D18] text-slate-100 flex items-center justify-center min-h-screen font-sans">
+        <body suppressHydrationWarning className="bg-[#040D18] text-slate-100 flex items-center justify-center min-h-screen font-sans">
           <div className="flex flex-col items-center gap-3">
             <div className="w-9 h-9 border-2 border-[#F95700]/20 border-t-[#F95700] rounded-full animate-spin" />
             <div className="text-xs font-mono text-slate-400 tracking-wider uppercase">Authenticating Admin Session...</div>
@@ -498,6 +498,7 @@ function RootLayoutInner({
                               { label: 'NGOs', href: '/listings?type=association' },
                               { label: 'Institutions', href: '/listings?type=institution' },
                               { label: 'Government', href: '/listings?type=government' },
+                              { label: 'Temples', href: '/listings?type=temple' },
                             ].map((sub) => (
                               <Link
                                 key={sub.label}

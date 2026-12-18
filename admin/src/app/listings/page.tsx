@@ -171,6 +171,7 @@ function AdminListingsPageInner() {
     { id: 'BBN-PPL-RAJESH-002', name: 'Dr. Rajesh Sharma', slug: 'dr-rajesh', city: 'Mumbai, MH', category: 'Healthcare', phone: 'rajesh@bharatbn.com', status: 'published', isVerified: true, isSponsor: false, napScore: 100, lastCrawled: '17 Nov 2026' },
   ];
   const [peopleListings, setPeopleListings] = useState<ListingItem[]>(defaultPeopleListings);
+  const [entityListings, setEntityListings] = useState<ListingItem[]>([]);
   const [query, setQuery] = useState('');
   const [cityFilter, setCityFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -319,13 +320,57 @@ function AdminListingsPageInner() {
     return () => window.removeEventListener('bharatbn_claims_updated', syncDynamicListings);
   }, []);
 
+  useEffect(() => {
+    if (
+      entityTypeFilter !== 'association' &&
+      entityTypeFilter !== 'institution' &&
+      entityTypeFilter !== 'government' &&
+      entityTypeFilter !== 'temple'
+    ) {
+      return;
+    }
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+    const backendType = entityTypeFilter === 'temple' ? 'association' : entityTypeFilter;
+    fetch(`${apiBase}/api/v1/search?type=${encodeURIComponent(backendType)}&limit=200`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const raw = Array.isArray(json) ? json : json?.data || json?.items || [];
+        const rows =
+          entityTypeFilter === 'temple'
+            ? raw.filter(
+                (e: any) =>
+                  String(e.id || '').startsWith('BBN-TMP') ||
+                  /temple|ashram|mandir|dharamshala|sansthan/i.test(e.name || '')
+              )
+            : raw;
+        const mapped: ListingItem[] = rows.map((e: any) => ({
+          id: e.id || e.slug,
+          name: e.name || 'Untitled',
+          slug: e.slug || 'profile',
+          city: e.city || e.location || 'India',
+          category: e.category || entityTypeFilter,
+          phone: e.phone || '—',
+          status: e.status === 'approved' || e.status === 'published' ? 'published' : 'pending_review',
+          isVerified: Boolean(e.isVerified || e.is_verified),
+          isSponsor: Boolean(e.isSponsor),
+          napScore: 95,
+          lastCrawled: 'Universal Entity DB',
+        }));
+        setEntityListings(mapped);
+      })
+      .catch(() => {
+        setEntityListings([]);
+      });
+  }, [entityTypeFilter]);
+
   const activeSource =
     entityTypeFilter === 'person'
       ? peopleListings
       : entityTypeFilter === 'association' ||
           entityTypeFilter === 'institution' ||
-          entityTypeFilter === 'government'
-        ? []
+          entityTypeFilter === 'government' ||
+          entityTypeFilter === 'temple'
+        ? entityListings
         : listings;
 
   const filtered = activeSource.filter((item) => {
@@ -406,10 +451,20 @@ function AdminListingsPageInner() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              All Business Listings
+              {entityTypeFilter === 'person'
+                ? 'All People Listings'
+                : entityTypeFilter === 'association'
+                ? 'All NGO Listings'
+                : entityTypeFilter === 'institution'
+                ? 'All Institution Listings'
+                : entityTypeFilter === 'government'
+                ? 'All Government Listings'
+                : entityTypeFilter === 'temple'
+                ? 'All Temple Listings'
+                : 'All Business Listings'}
             </h1>
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
-              {listings.length} Listings
+              {activeSource.length} Listings
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -419,7 +474,7 @@ function AdminListingsPageInner() {
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => alert(`Exporting directory records (${listings.length} rows)...`)}
+            onClick={() => alert(`Exporting directory records (${activeSource.length} rows)...`)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition shadow-xs"
           >
             <Download className="w-3.5 h-3.5 text-slate-500" />
@@ -461,6 +516,7 @@ function AdminListingsPageInner() {
             <option value="association">NGOs</option>
             <option value="institution">Institutions</option>
             <option value="government">Government</option>
+            <option value="temple">Temples</option>
           </select>
 
           <select

@@ -513,7 +513,7 @@ export default function BusinessLoginModal({
                   type:
                     accountType === 'gov'
                       ? 'government'
-                      : accountType === 'ngo'
+                      : accountType === 'ngo' || accountType === 'temple'
                         ? 'association'
                         : accountType,
                   name: cleanName,
@@ -535,7 +535,9 @@ export default function BusinessLoginModal({
                       ? 'Government'
                       : accountType === 'institution'
                         ? 'Institution'
-                        : 'Business & Commercial',
+                        : accountType === 'temple'
+                          ? 'Temple & Ashram'
+                          : 'Business & Commercial',
                 isVerified: false,
                 rating: 4.8,
                 reviewsCount: 1,
@@ -562,7 +564,9 @@ export default function BusinessLoginModal({
                   ? '/dashboard/gov'
                   : accountType === 'institution'
                     ? '/dashboard/institution'
-                    : '/dashboard';
+                    : accountType === 'temple'
+                      ? '/dashboard/temple'
+                      : '/dashboard';
             router.push(targetRoute);
           }, 600);
         }

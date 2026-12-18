@@ -816,7 +816,23 @@ function ClaimModerationPageInner() {
   });
 
   // Filtered People Claims
+  const deletedPeopleKeys: string[] = (() => {
+    try {
+      const raw = typeof window !== 'undefined' ? localStorage.getItem('bharatbn_deleted_people') : null;
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  })();
+
   const filteredPeople = peopleClaims.filter((p) => {
+    if (
+      deletedPeopleKeys.includes(p.id) ||
+      (p.slug && deletedPeopleKeys.includes(p.slug)) ||
+      (p.email && deletedPeopleKeys.includes(p.email))
+    ) {
+      return false;
+    }
     if (peopleFilter !== 'all' && p.status !== peopleFilter) return false;
     if (peopleSearchQuery.trim()) {
       const q = peopleSearchQuery.toLowerCase();
@@ -1086,6 +1102,7 @@ function ClaimModerationPageInner() {
               <option value="association">NGOs</option>
               <option value="institution">Institutions</option>
               <option value="government">Government</option>
+              <option value="temple">Temples</option>
             </select>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1.5">
@@ -1114,6 +1131,7 @@ function ClaimModerationPageInner() {
             <option value="association">NGOs</option>
             <option value="institution">Institutions</option>
             <option value="government">Government</option>
+            <option value="temple">Temples</option>
           </select>
         </div>
       )}
@@ -1564,11 +1582,11 @@ function ClaimModerationPageInner() {
                     No personal profiles matching current filter.
                   </div>
                 ) : (
-                  filteredPeople.map((person) => {
+                  filteredPeople.map((person, idx) => {
                     const isSelected = selectedPerson?.id === person.id;
                     return (
                       <motion.div
-                        key={person.id}
+                        key={`${person.id}-${idx}`}
                         onClick={() => setSelectedPersonId(person.id)}
                         whileHover={{ backgroundColor: isSelected ? undefined : 'rgba(248, 250, 252, 0.8)' }}
                         className={`p-3.5 cursor-pointer transition text-xs space-y-2 ${
@@ -1866,11 +1884,36 @@ function ClaimModerationPageInner() {
                                   method: 'DELETE',
                                 }).catch(() => null);
                               } catch {}
-                              const remaining = peopleClaims.filter((p) => p.id !== selectedPerson.id);
+                              const remaining = peopleClaims.filter(
+                                (p) =>
+                                  p.id !== selectedPerson.id &&
+                                  (!selectedPerson.email || p.email !== selectedPerson.email) &&
+                                  (!selectedPerson.slug || p.slug !== selectedPerson.slug)
+                              );
                               setPeopleClaims(remaining);
                               setSelectedPersonId(remaining[0]?.id || '');
                               try {
+                                const delKeys = JSON.parse(localStorage.getItem('bharatbn_deleted_people') || '[]');
+                                const nextDel = Array.from(
+                                  new Set([
+                                    ...delKeys,
+                                    selectedPerson.id,
+                                    ...(selectedPerson.slug ? [selectedPerson.slug] : []),
+                                    ...(selectedPerson.email ? [selectedPerson.email] : []),
+                                  ])
+                                );
+                                localStorage.setItem('bharatbn_deleted_people', JSON.stringify(nextDel));
                                 localStorage.setItem('bharatbn_people_store', JSON.stringify(remaining));
+                                const claimsStore = JSON.parse(localStorage.getItem('bharatbn_claims_store') || '[]');
+                                if (Array.isArray(claimsStore)) {
+                                  const cleanedClaims = claimsStore.filter(
+                                    (c: any) =>
+                                      c.id !== selectedPerson.id &&
+                                      c.ownerEmail !== selectedPerson.email &&
+                                      c.slug !== selectedPerson.slug
+                                  );
+                                  localStorage.setItem('bharatbn_claims_store', JSON.stringify(cleanedClaims));
+                                }
                               } catch {}
                               setActionSuccess(`${selectedPerson.name} deleted.`);
                               setTimeout(() => setActionSuccess(null), 3000);
