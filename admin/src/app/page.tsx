@@ -599,11 +599,22 @@ export default function AdminDashboardPage() {
                     >
                       <td className="py-3 px-4">
                         <Link
-                          href={
-                            claim.category === 'Personal Profile'
-                              ? `/claims?tab=people&id=${encodeURIComponent(claim.id)}`
-                              : `/claims?tab=verifications&id=${encodeURIComponent(claim.id)}`
-                          }
+                          href={(() => {
+                            const cat = (claim.category || '').toLowerCase();
+                            if (cat.includes('personal') || cat.includes('people')) {
+                              return `/claims?tab=people&id=${encodeURIComponent(claim.id)}`;
+                            }
+                            const entityParam = cat.includes('temple')
+                              ? 'temple'
+                              : cat.includes('gov')
+                                ? 'government'
+                                : cat.includes('ngo')
+                                  ? 'association'
+                                  : cat.includes('institution')
+                                    ? 'institution'
+                                    : 'business';
+                            return `/claims?tab=verification&entity=${entityParam}&id=${encodeURIComponent(claim.id)}`;
+                          })()}
                           className="font-semibold text-slate-900 hover:text-orange-600 hover:underline text-xs block"
                         >
                           {claim.businessName}
@@ -653,11 +664,22 @@ export default function AdminDashboardPage() {
                         {claim.status === 'pending' ? (
                           <div className="flex items-center justify-end gap-1.5">
                             <Link
-                              href={
-                                claim.category === 'Personal Profile'
-                                  ? `/claims?tab=people&id=${encodeURIComponent(claim.id)}`
-                                  : `/claims?tab=verification&id=${encodeURIComponent(claim.id)}`
-                              }
+                              href={(() => {
+                                const cat = (claim.category || '').toLowerCase();
+                                if (cat.includes('personal') || cat.includes('people')) {
+                                  return `/claims?tab=people&id=${encodeURIComponent(claim.id)}`;
+                                }
+                                const entityParam = cat.includes('temple')
+                                  ? 'temple'
+                                  : cat.includes('gov')
+                                    ? 'government'
+                                    : cat.includes('ngo')
+                                      ? 'association'
+                                      : cat.includes('institution')
+                                        ? 'institution'
+                                        : 'business';
+                                return `/claims?tab=verification&entity=${entityParam}&id=${encodeURIComponent(claim.id)}`;
+                              })()}
                               className="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded transition flex items-center gap-1 cursor-pointer"
                               title="Review & approve in Verifications"
                             >

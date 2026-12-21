@@ -319,7 +319,11 @@ function ClaimModerationPageInner() {
     ) {
       return;
     }
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL ||
+      (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+        ? 'http://localhost:4000/api/v1'
+        : 'https://bharatbn.com/api/v1');
     const backendType = verificationEntityFilter === 'temple' ? 'association' : verificationEntityFilter;
     fetch(`${apiBase}/entities?type=${encodeURIComponent(backendType)}&limit=100`)
       .then((r) => (r.ok ? r.json() : null))
@@ -372,7 +376,7 @@ function ClaimModerationPageInner() {
     const idParam = searchParams?.get('id');
     const entityParam = searchParams?.get('entity');
     if (tab === 'people') setModerationType('people');
-    else if (tab === 'verification') setModerationType('verification');
+    else if (tab === 'verification' || tab === 'verifications') setModerationType('verification');
     else if (tab === 'reports') setModerationType('reports');
     else setModerationType('business');
     if (
@@ -1205,7 +1209,11 @@ function ClaimModerationPageInner() {
                     <button
                       type="button"
                       onClick={async () => {
-                        const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+                        const apiBase =
+                          process.env.NEXT_PUBLIC_API_URL ||
+                          (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+                            ? 'http://localhost:4000/api/v1'
+                            : 'https://bharatbn.com/api/v1');
                         await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
                           method: 'PATCH',
                           headers: { 'Content-Type': 'application/json' },
@@ -1234,7 +1242,11 @@ function ClaimModerationPageInner() {
                     <button
                       type="button"
                       onClick={async () => {
-                        const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+                        const apiBase =
+                          process.env.NEXT_PUBLIC_API_URL ||
+                          (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+                            ? 'http://localhost:4000/api/v1'
+                            : 'https://bharatbn.com/api/v1');
                         await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
                           method: 'PATCH',
                           headers: { 'Content-Type': 'application/json' },
@@ -1260,6 +1272,35 @@ function ClaimModerationPageInner() {
                       className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold cursor-pointer"
                     >
                       Reject
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!window.confirm(`Delete ${ent.name}? This cannot be undone.`)) return;
+                        const apiBase =
+                          process.env.NEXT_PUBLIC_API_URL ||
+                          (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+                            ? 'http://localhost:4000/api/v1'
+                            : 'https://bharatbn.com/api/v1');
+                        const adminSession = JSON.parse(localStorage.getItem('bharatbn_admin_session') || '{}');
+                        const token = adminSession?.accessToken || adminSession?.token || '';
+                        const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+                        await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
+                          method: 'DELETE',
+                          headers,
+                        }).catch(() => null);
+                        const ownerId = ent.ownerUserId || ent.owner_user_id;
+                        if (ownerId) {
+                          await fetch(`${apiBase}/auth/users/${encodeURIComponent(ownerId)}`, {
+                            method: 'DELETE',
+                            headers,
+                          }).catch(() => null);
+                        }
+                        setEntityQueue((prev) => prev.filter((x) => x.id !== ent.id));
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-600 hover:text-white text-slate-700 border border-slate-200 text-xs font-semibold cursor-pointer transition"
+                    >
+                      Delete
                     </button>
                   </div>
                 </div>
