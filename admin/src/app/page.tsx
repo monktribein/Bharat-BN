@@ -596,20 +596,12 @@ export default function AdminDashboardPage() {
                         if (del.includes(claim.id) || (claim.email && del.includes(claim.email))) return false;
                       } catch {}
                       const rawIso = (claim as any).createdAtIso;
-                      const label = String(claim.submittedAt || '').toLowerCase();
-                      if (rawIso) {
-                        const t = new Date(rawIso).getTime();
-                        if (!Number.isNaN(t)) return t >= cutoffMs;
+                      if (!rawIso) {
+                        return false;
                       }
-                      if (label.includes('today') || label.includes('just now') || label.includes('min ago') || label.includes('hr ago') || label.includes('hrs ago')) {
-                        return true;
-                      }
-                      if (label.includes('yesterday')) {
-                        return timeRange !== '24h';
-                      }
-                      const parsed = new Date(claim.submittedAt).getTime();
-                      if (!Number.isNaN(parsed)) return parsed >= cutoffMs;
-                      return true;
+                      const t = new Date(rawIso).getTime();
+                      if (Number.isNaN(t)) return false;
+                      return t >= cutoffMs;
                     });
                     if (visible.length === 0) {
                       return (
