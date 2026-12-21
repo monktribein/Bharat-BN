@@ -325,7 +325,7 @@ function ClaimModerationPageInner() {
         ? 'http://localhost:4000/api/v1'
         : 'https://bharatbn.com/api/v1');
     const backendType = verificationEntityFilter === 'temple' ? 'association' : verificationEntityFilter;
-    fetch(`${apiBase}/entities?type=${encodeURIComponent(backendType)}&limit=100`)
+    fetch(`${apiBase}/entities?type=${encodeURIComponent(backendType)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         const raw = Array.isArray(json) ? json : json?.data || json?.items || [];

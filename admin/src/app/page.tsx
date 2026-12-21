@@ -201,7 +201,7 @@ export default function AdminDashboardPage() {
         : 'https://bharatbn.com/api/v1');
     Promise.all([
       fetch(`${apiBase}/auth/users`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
-      fetch(`${apiBase}/entities?limit=200`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch(`${apiBase}/entities`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ])
       .then(([users, entitiesRaw]) => {
         const entities: any[] = Array.isArray(entitiesRaw)
