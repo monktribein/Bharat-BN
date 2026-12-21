@@ -697,10 +697,22 @@ function SearchContent() {
         <div className="lg:col-span-3 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-500 pb-2 border-b border-slate-200 gap-2">
             <span>
-              Showing <span className="font-bold text-slate-800">{paginatedListings.length}</span> of{' '}
-              <span className="font-bold text-slate-800">{displayItems.length}</span> listings
-              {activeCity && ` in ${activeCity.toUpperCase()}`}
-              {activeQuery && ` matching "${activeQuery}"`}
+              {entityType && entityType !== 'business' ? (
+                <>
+                  Showing <span className="font-bold text-slate-800">{remoteEntities.length}</span> verified{' '}
+                  <span className="capitalize font-semibold text-slate-700">{entityType}</span> profile
+                  {remoteEntities.length === 1 ? '' : 's'}
+                  {activeCity && ` in ${activeCity.toUpperCase()}`}
+                  {activeQuery && ` matching "${activeQuery}"`}
+                </>
+              ) : (
+                <>
+                  Showing <span className="font-bold text-slate-800">{paginatedListings.length}</span> of{' '}
+                  <span className="font-bold text-slate-800">{displayItems.length}</span> listings
+                  {activeCity && ` in ${activeCity.toUpperCase()}`}
+                  {activeQuery && ` matching "${activeQuery}"`}
+                </>
+              )}
             </span>
             <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -711,115 +723,190 @@ function SearchContent() {
           {entityType && entityType !== 'business' && (
             <div className="space-y-4">
               {remoteEntities.length === 0 ? (
-                <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">
-                  No verified {entityType} profiles found yet.
+                <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-1.5">
+                  <p className="text-sm font-bold text-slate-800">No verified {entityType} profiles found yet.</p>
+                  <p className="text-xs text-slate-500">Approved {entityType} profiles will appear here automatically.</p>
                 </div>
               ) : (
-                remoteEntities.map((ent) => {
-                  const isTemple =
-                    entityType === 'temple' || String(ent.id || '').startsWith('BBN-TMP');
-                  const hrefPrefix =
-                    entityType === 'government'
-                      ? '/gov'
-                      : entityType === 'institution'
-                        ? '/institution'
-                        : isTemple
-                          ? '/temple'
-                          : '/ngo';
-                  const initials = String(ent.name || 'BN')
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((w) => w[0]?.toUpperCase() || '')
-                    .join('');
-                  const avatarUrl = ent.profile?.avatarUrl || '';
-                  const subtitle =
-                    ent.profile?.headline ||
-                    ent.profile?.sections?.presidingDeity ||
-                    ent.profile?.aboutText?.slice(0, 90) ||
-                    (isTemple
-                      ? 'Verified Temple, Ashram & Pilgrim Centre on BharatBN'
-                      : `Verified ${entityType} profile on BharatBN`);
-                  const cityLabel = ent.citySlug
-                    ? String(ent.citySlug).replace(/-/g, ' ')
-                    : ent.profile?.location || 'India';
-                  const accentGrad = isTemple
-                    ? 'from-orange-500 to-amber-600'
-                    : entityType === 'government'
-                      ? 'from-blue-600 to-indigo-700'
-                      : entityType === 'institution'
-                        ? 'from-violet-600 to-purple-700'
-                        : 'from-emerald-600 to-teal-700';
-                  const btnClass = isTemple
-                    ? 'bg-gradient-to-r from-[#D94F00] to-[#C24100] hover:from-[#C24100] hover:to-[#9A3412] shadow-md shadow-orange-500/20'
-                    : 'bg-slate-900 hover:bg-slate-800 shadow-sm';
-                  return (
-                    <div
-                      key={ent.id}
-                      className="group bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs hover:shadow-md hover:border-orange-300/80 transition-all duration-200"
-                    >
-                      <div className="flex items-start gap-4 min-w-0">
-                        <div
-                          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl shrink-0 overflow-hidden border border-slate-200 shadow-xs bg-gradient-to-br ${accentGrad} flex items-center justify-center text-white font-extrabold text-lg sm:text-xl`}
-                        >
-                          {avatarUrl && !avatarUrl.includes('default-avatar') ? (
-                            <img
-                              src={avatarUrl}
-                              alt={ent.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <span>{initials}</span>
-                          )}
-                        </div>
-                        <div className="space-y-1.5 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                              <ShieldCheck className="w-3 h-3" />
-                              Verified {entityType}
+                remoteEntities
+                  .filter((ent) => {
+                    if (activeCity) {
+                      const cityHay = `${ent.citySlug || ''} ${ent.profile?.location || ''} ${ent.profile?.addressLine || ''}`.toLowerCase();
+                      if (!cityHay.includes(activeCity.toLowerCase())) return false;
+                    }
+                    if (activeQuery) {
+                      const qHay = `${ent.name || ''} ${ent.profile?.headline || ''} ${ent.profile?.aboutText || ''}`.toLowerCase();
+                      if (!qHay.includes(activeQuery.toLowerCase())) return false;
+                    }
+                    return true;
+                  })
+                  .map((ent) => {
+                    const isTemple =
+                      entityType === 'temple' || String(ent.id || '').startsWith('BBN-TMP');
+                    const hrefPrefix =
+                      entityType === 'government'
+                        ? '/gov'
+                        : entityType === 'institution'
+                          ? '/institution'
+                          : isTemple
+                            ? '/temple'
+                            : '/ngo';
+                    const categoryLabel = isTemple
+                      ? 'TEMPLE & ASHRAM'
+                      : entityType === 'government'
+                        ? 'GOVERNMENT OFFICE'
+                        : entityType === 'institution'
+                          ? 'INSTITUTION & UNIVERSITY'
+                          : 'NGO & ASSOCIATION';
+                    const initials = String(ent.name || 'BN')
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((w) => w[0]?.toUpperCase() || '')
+                      .join('');
+                    const avatarUrl = ent.profile?.avatarUrl || '';
+                    const cityLabel = ent.citySlug
+                      ? String(ent.citySlug).replace(/-/g, ' ')
+                      : ent.profile?.location || 'India';
+                    const addressLine =
+                      ent.profile?.addressLine ||
+                      ent.profile?.location ||
+                      (ent.citySlug ? `${cityLabel}, India` : 'India');
+                    const phone = ent.profile?.phone || '';
+                    const whatsapp = ent.profile?.whatsapp || phone;
+                    const sec = ent.profile?.sections || {};
+                    const chips: string[] = [
+                      sec.presidingDeity ? `Deity: ${sec.presidingDeity}` : '',
+                      sec.darshanTimings ? `Darshan: ${sec.darshanTimings}` : '',
+                      sec.dharamshalaRooms ? 'Dharamshala Stay' : '',
+                      sec.reg80G ? '80G Certified' : '',
+                      ...(Array.isArray(ent.profile?.services) ? ent.profile.services.slice(0, 3) : []),
+                    ].filter(Boolean);
+                    if (chips.length === 0) {
+                      chips.push(
+                        isTemple
+                          ? 'Daily Darshan & Aarti'
+                          : entityType === 'government'
+                            ? 'Official Public Office'
+                            : entityType === 'institution'
+                              ? 'Verified Academic Body'
+                              : 'Verified Non-Profit',
+                        'Verified Entity',
+                      );
+                    }
+                    const accentGrad = isTemple
+                      ? 'from-orange-500 to-amber-600'
+                      : entityType === 'government'
+                        ? 'from-blue-600 to-indigo-700'
+                        : entityType === 'institution'
+                          ? 'from-violet-600 to-purple-700'
+                          : 'from-emerald-600 to-teal-700';
+                    return (
+                      <div
+                        key={ent.id}
+                        className="group bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 hover:border-orange-400 hover:shadow-md transition-all space-y-4"
+                      >
+                        <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
+                          <Link
+                            href={`${hrefPrefix}/${ent.slug}`}
+                            className={`relative w-full sm:w-44 h-40 sm:h-28 rounded-xl overflow-hidden shrink-0 border border-slate-200 bg-gradient-to-br ${accentGrad} flex items-center justify-center text-white font-extrabold text-2xl shadow-xs`}
+                          >
+                            {avatarUrl && !avatarUrl.includes('default-avatar') ? (
+                              <img
+                                src={avatarUrl}
+                                alt={ent.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span>{initials}</span>
+                            )}
+                            <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/80 text-amber-300 text-[10px] font-bold">
+                              <Star className="w-2.5 h-2.5 fill-amber-300" /> Verified
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 capitalize">
-                              <MapPin className="w-3 h-3 text-slate-400" />
-                              {cityLabel}
-                            </span>
-                          </div>
-                          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#C24100] transition-colors truncate">
-                            {ent.name}
-                          </h3>
-                          <p className="text-xs text-slate-600 line-clamp-2 max-w-xl">
-                            {subtitle}
-                          </p>
-                          {(ent.profile?.phone || ent.profile?.sections?.darshanTimings) && (
-                            <div className="flex flex-wrap items-center gap-3 pt-0.5 text-[11px] text-slate-500">
-                              {ent.profile?.sections?.darshanTimings && (
-                                <span className="inline-flex items-center gap-1">
-                                  <Clock className="w-3 h-3 text-orange-500" />
-                                  {ent.profile.sections.darshanTimings}
+                          </Link>
+
+                          <div className="flex-1 min-w-0 space-y-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#D94F00]">
+                                  {categoryLabel}
                                 </span>
-                              )}
-                              {ent.profile?.phone && (
-                                <span className="inline-flex items-center gap-1">
-                                  <Phone className="w-3 h-3 text-emerald-600" />
-                                  {ent.profile.phone}
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <ShieldCheck className="w-3 h-3" />
+                                  Verified {entityType}
                                 </span>
-                              )}
+                              </div>
+                              <span className="text-xs font-medium text-slate-500 capitalize">
+                                {cityLabel}
+                              </span>
                             </div>
-                          )}
+
+                            <Link href={`${hrefPrefix}/${ent.slug}`} className="block">
+                              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#D94F00] transition-colors truncate">
+                                {ent.name}
+                              </h3>
+                            </Link>
+
+                            <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span className="truncate">{addressLine}</span>
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                              {chips.slice(0, 3).map((chip, idx) => (
+                                <span
+                                  key={idx}
+                                  className="px-2.5 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-600"
+                                >
+                                  {chip}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="border-t border-slate-100 pt-3 flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex flex-wrap items-center gap-4 text-xs">
+                            {phone ? (
+                              <a
+                                href={`tel:${phone}`}
+                                className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 font-medium"
+                              >
+                                <Phone className="w-3.5 h-3.5 text-slate-400" />
+                                {phone}
+                              </a>
+                            ) : (
+                              <span className="text-slate-400 text-[11px]">Verified Official Profile</span>
+                            )}
+                            {whatsapp && (
+                              <a
+                                href={`https://wa.me/${String(whatsapp).replace(/\D/g, '')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-semibold"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5" />
+                                WhatsApp Inquiry
+                              </a>
+                            )}
+                          </div>
+                          <Link
+                            href={`${hrefPrefix}/${ent.slug}`}
+                            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0F1E33] hover:bg-[#1E3352] text-white text-xs font-bold transition shadow-xs"
+                          >
+                            <span>View Profile</span>
+                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                          </Link>
                         </div>
                       </div>
-                      <Link
-                        href={`${hrefPrefix}/${ent.slug}`}
-                        className={`inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-white text-xs font-bold shrink-0 self-start sm:self-center transition-all ${btnClass}`}
-                      >
-                        <span>View Profile</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                      </Link>
-                    </div>
-                  );
-                })
+                    );
+                  })
               )}
             </div>
           )}
 
+          {/* Business-only results: hide when viewing non-business entity types */}
+          {!(entityType && entityType !== 'business') && (
+          <>
           {/* Smart Notice: If matched in other cities */}
           {finalResults.length === 0 && otherCityResults.length > 0 && (
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-900">
@@ -1032,6 +1119,8 @@ function SearchContent() {
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
+          )}
+          </>
           )}
         </div>
       </div>
