@@ -340,7 +340,7 @@ function AdminListingsPageInner() {
             ? raw.filter(
                 (e: any) =>
                   String(e.id || '').startsWith('BBN-TMP') ||
-                  /temple|ashram|mandir|dharamshala|sansthan/i.test(e.name || '')
+                  /temple|ashram|mandir|dharamshala|sansthan|iskon|isckon|iskcon/i.test(e.name || '')
               )
             : raw;
         const mapped: ListingItem[] = rows.map((e: any) => ({

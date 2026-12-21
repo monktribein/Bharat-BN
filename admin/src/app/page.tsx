@@ -199,23 +199,36 @@ export default function AdminDashboardPage() {
       (typeof window !== 'undefined' && window.location.hostname === 'localhost'
         ? 'http://localhost:4000/api/v1'
         : 'https://bharatbn.com/api/v1');
-    fetch(`${apiBase}/auth/users`)
-      .then((r) => (r.ok ? r.json() : []))
-      .then((users) => {
+    Promise.all([
+      fetch(`${apiBase}/auth/users`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch(`${apiBase}/entities?limit=200`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    ])
+      .then(([users, entitiesRaw]) => {
+        const entities: any[] = Array.isArray(entitiesRaw)
+          ? entitiesRaw
+          : entitiesRaw?.data || entitiesRaw?.items || [];
         if (Array.isArray(users) && users.length > 0) {
           const recentRows: ClaimItem[] = users.slice(0, 5).map((u: any) => {
             const rawType = String(u.accountType || u.role || '').toLowerCase();
             const fullName = String(u.fullName || u.email || 'New User');
+            const matchedEntity = entities.find(
+              (e: any) =>
+                (e.ownerUserId && e.ownerUserId === u.id) ||
+                (e.owner_user_id && e.owner_user_id === u.id) ||
+                (e.name && String(e.name).toLowerCase() === fullName.toLowerCase())
+            );
+            const entType = String(matchedEntity?.type || '').toLowerCase();
+            const isTempleName = /temple|mandir|ashram|dharamshala|iskon|isckon|iskcon/i.test(fullName);
             const inferredCategory =
-              rawType === 'temple' || /temple|mandir|ashram|dharamshala|iskon|iskcon/i.test(fullName)
+              rawType === 'temple' || isTempleName
                 ? 'Temple & Ashram'
-                : rawType === 'business'
+                : entType === 'business' || rawType === 'business'
                   ? 'Business'
-                  : rawType === 'gov' || rawType === 'government'
+                  : entType === 'government' || rawType === 'gov' || rawType === 'government'
                     ? 'Government'
-                    : rawType === 'ngo' || rawType === 'association'
+                    : entType === 'association' || rawType === 'ngo' || rawType === 'association'
                       ? 'NGO & Non-Profit'
-                      : rawType === 'institution'
+                      : entType === 'institution' || rawType === 'institution'
                         ? 'Institution'
                         : 'Personal Profile';
             return {

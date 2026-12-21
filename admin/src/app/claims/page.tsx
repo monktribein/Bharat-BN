@@ -330,7 +330,7 @@ function ClaimModerationPageInner() {
             ? raw.filter(
                 (e: any) =>
                   String(e.id || '').startsWith('BBN-TMP') ||
-                  /temple|ashram|mandir|dharamshala|sansthan|iskon|iskcon/i.test(e.name || '')
+                  /temple|ashram|mandir|dharamshala|sansthan|iskon|isckon|iskcon/i.test(e.name || '')
               )
             : raw;
         setEntityQueue(rows);
