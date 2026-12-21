@@ -308,6 +308,7 @@ function ClaimModerationPageInner() {
   const [claimEntityFilter, setClaimEntityFilter] = useState<'all' | 'business' | 'person' | 'association' | 'institution' | 'government' | 'temple'>('all');
   const [verificationEntityFilter, setVerificationEntityFilter] = useState<'business' | 'person' | 'association' | 'institution' | 'government' | 'temple'>('business');
   const [entityQueue, setEntityQueue] = useState<any[]>([]);
+  const [expandedEntityId, setExpandedEntityId] = useState<string | null>(null);
 
   useEffect(() => {
     if (
@@ -1193,20 +1194,65 @@ function ClaimModerationPageInner() {
                 <p className="text-xs text-slate-500">Verification requests for this entity type will appear here once submitted.</p>
               </div>
             ) : (
-              entityQueue.map((ent) => (
+              entityQueue.map((ent) => {
+                const publicBase =
+                  typeof window !== 'undefined' && window.location.hostname === 'localhost'
+                    ? 'http://localhost:3000'
+                    : 'https://bharatbn.com';
+                const routePrefix =
+                  verificationEntityFilter === 'temple'
+                    ? '/temple'
+                    : verificationEntityFilter === 'government'
+                      ? '/gov'
+                      : verificationEntityFilter === 'institution'
+                        ? '/institution'
+                        : '/ngo';
+                const isExpanded = expandedEntityId === ent.id;
+                const prof = ent.profile || {};
+                const sections = prof.sections && typeof prof.sections === 'object' ? prof.sections : {};
+                const statusVal = String(ent.status || 'pending_review').toLowerCase();
+                const statusClass =
+                  statusVal === 'approved'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : statusVal === 'rejected'
+                      ? 'bg-red-50 text-red-700 border-red-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200';
+                return (
                 <div
                   key={ent.id}
-                  className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3"
+                  className="bg-white border border-slate-200 rounded-xl p-4 space-y-3"
                 >
-                  <div>
-                    <p className="text-sm font-bold text-slate-900">{ent.name}</p>
-                    <p className="text-xs text-slate-500">
-                      {ent.id} • /{ent.slug} •{' '}
-                      <span className="font-semibold uppercase">{ent.status || 'pending_review'}</span>
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-bold text-slate-900">{ent.name}</p>
+                        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${statusClass}`}>
+                          {statusVal}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {ent.id} • /{ent.slug}
+                        {prof.email ? ` • ${prof.email}` : ''}
+                        {prof.phone ? ` • ${prof.phone}` : ''}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedEntityId(isExpanded ? null : ent.id)}
+                        className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold cursor-pointer"
+                      >
+                        {isExpanded ? 'Hide Details' : 'Review Details'}
+                      </button>
+                      <a
+                        href={`${publicBase}${routePrefix}/${encodeURIComponent(ent.slug || ent.id)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold"
+                      >
+                        View Profile ↗
+                      </a>
+                      <button
                       type="button"
                       onClick={async () => {
                         const apiBase =
@@ -1302,9 +1348,53 @@ function ClaimModerationPageInner() {
                     >
                       Delete
                     </button>
+                    </div>
                   </div>
+                  {isExpanded && (
+                    <div className="border-t border-slate-100 pt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                      <div className="bg-slate-50 rounded-lg p-2.5">
+                        <p className="text-[10px] font-bold uppercase text-slate-400">Contact</p>
+                        <p className="text-slate-800 mt-0.5">{prof.email || ent.email || '—'}</p>
+                        <p className="text-slate-600">{prof.phone || ent.phone || '—'}</p>
+                        {prof.website && (
+                          <a href={prof.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline break-all">
+                            {prof.website}
+                          </a>
+                        )}
+                      </div>
+                      <div className="bg-slate-50 rounded-lg p-2.5">
+                        <p className="text-[10px] font-bold uppercase text-slate-400">Location</p>
+                        <p className="text-slate-800 mt-0.5">{prof.addressLine || prof.location || ent.citySlug || 'Not provided yet'}</p>
+                        {prof.pincode && <p className="text-slate-600">PIN: {prof.pincode}</p>}
+                      </div>
+                      <div className="bg-slate-50 rounded-lg p-2.5">
+                        <p className="text-[10px] font-bold uppercase text-slate-400">Role / Category</p>
+                        <p className="text-slate-800 mt-0.5">{prof.role || prof.badge || ent.type}</p>
+                        {prof.headline && <p className="text-slate-600">{prof.headline}</p>}
+                      </div>
+                      {prof.aboutText && (
+                        <div className="md:col-span-2 lg:col-span-3 bg-slate-50 rounded-lg p-2.5">
+                          <p className="text-[10px] font-bold uppercase text-slate-400">About</p>
+                          <p className="text-slate-700 mt-0.5 whitespace-pre-line">{prof.aboutText}</p>
+                        </div>
+                      )}
+                      {Object.keys(sections).length > 0 && (
+                        <div className="md:col-span-2 lg:col-span-3 bg-slate-50 rounded-lg p-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                          {Object.entries(sections)
+                            .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '' && typeof v !== 'object')
+                            .map(([k, v]) => (
+                              <div key={k}>
+                                <p className="text-[10px] font-bold uppercase text-slate-400">{k.replace(/([A-Z])/g, ' $1')}</p>
+                                <p className="text-slate-800 break-words">{String(v)}</p>
+                              </div>
+                            ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-              ))
+                );
+              })
             )}
           </div>
         )}
