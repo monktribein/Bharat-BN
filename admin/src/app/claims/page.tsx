@@ -1263,7 +1263,7 @@ function ClaimModerationPageInner() {
                         const adminSession = JSON.parse(localStorage.getItem('bharatbn_admin_session') || '{}');
                         const token = adminSession?.accessToken || adminSession?.token || '';
                         const targetEmail = prof.email || ent.email || '';
-                        const patchRes = await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
+                        const patchRes = await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}/admin-decision`, {
                           method: 'PATCH',
                           headers: {
                             'Content-Type': 'application/json',
@@ -1309,7 +1309,7 @@ function ClaimModerationPageInner() {
                         const adminSession = JSON.parse(localStorage.getItem('bharatbn_admin_session') || '{}');
                         const token = adminSession?.accessToken || adminSession?.token || '';
                         const targetEmail = prof.email || ent.email || '';
-                        const patchRes = await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
+                        const patchRes = await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}/admin-decision`, {
                           method: 'PATCH',
                           headers: {
                             'Content-Type': 'application/json',

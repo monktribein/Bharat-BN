@@ -50,7 +50,7 @@ export default function AdminLoginForm({ onLoginSuccess }: AdminLoginFormProps) 
     setIsLoading(true);
 
     // Validate credentials securely
-    setTimeout(() => {
+    setTimeout(async () => {
       const validUsers = ['admin@bharatbn.com', 'admin', 'superadmin@bharatbn.com', 'superadmin'];
       const validPasswords = ['admin123', 'bharatbn@admin2026', 'admin@2026', 'admin'];
 
@@ -61,24 +61,22 @@ export default function AdminLoginForm({ onLoginSuccess }: AdminLoginFormProps) 
         const loginEmail = cleanUser.includes('@') ? cleanUser : 'admin@bharatbn.com';
         let backendToken = `bbn_adm_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`;
         try {
-          const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-          fetch(`${apiBase}/auth/login`, {
+          const apiBase =
+            process.env.NEXT_PUBLIC_API_URL ||
+            (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+              ? 'http://localhost:4000/api/v1'
+              : 'https://bharatbn.com/api/v1');
+          const loginRes = await fetch(`${apiBase}/auth/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: loginEmail, password: cleanPass }),
-          })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((data) => {
-              if (data?.accessToken) {
-                const sRaw = localStorage.getItem('bharatbn_admin_session');
-                if (sRaw) {
-                  const s = JSON.parse(sRaw);
-                  s.token = data.accessToken;
-                  localStorage.setItem('bharatbn_admin_session', JSON.stringify(s));
-                }
-              }
-            })
-            .catch(() => null);
+            body: JSON.stringify({ identifier: loginEmail, password: cleanPass }),
+          }).catch(() => null);
+          if (loginRes && loginRes.ok) {
+            const data = await loginRes.json().catch(() => null);
+            if (data?.accessToken) {
+              backendToken = data.accessToken;
+            }
+          }
         } catch {}
 
         const session = {
