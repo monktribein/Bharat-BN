@@ -165,7 +165,7 @@ export class EntitiesService {
       type: dto.type,
       name: dto.name.trim(),
       slug,
-      status: 'draft',
+      status: (dto as any).status || 'pending_review',
       ownerUserId: actor.sub,
       isVerified: false,
       isClaimed: true,

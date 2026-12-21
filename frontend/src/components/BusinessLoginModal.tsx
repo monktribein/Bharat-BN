@@ -189,15 +189,37 @@ export default function BusinessLoginModal({
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/(^-|-$)/g, '');
           try {
+            const backendEntityType =
+              accountType === 'gov'
+                ? 'government'
+                : accountType === 'ngo' || accountType === 'temple'
+                  ? 'association'
+                  : accountType === 'institution'
+                    ? 'institution'
+                    : accountType === 'business'
+                      ? 'business'
+                      : 'person';
+            const entityRole =
+              accountType === 'temple'
+                ? 'Temple / Ashram / Dharamshala'
+                : accountType === 'gov'
+                  ? 'Government Office'
+                  : accountType === 'ngo'
+                    ? 'NGO / Non-Profit'
+                    : accountType === 'institution'
+                      ? 'Institution / University'
+                      : accountType === 'business'
+                        ? 'Business / Enterprise'
+                        : 'Creator & Professional';
             await createEntity(authRes.accessToken, {
-              type: 'person',
+              type: backendEntityType,
               name: name.trim(),
               slug: cleanSlug || undefined,
               profile: {
                 email: inputContact,
                 phone: phone.replace(/\D/g, ''),
                 handle: cleanSlug ? `@${cleanSlug}` : undefined,
-                role: 'Creator & Professional',
+                role: entityRole,
               },
             });
           } catch {}
@@ -218,15 +240,37 @@ export default function BusinessLoginModal({
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/(^-|-$)/g, '');
           try {
+            const backendEntityType =
+              accountType === 'gov'
+                ? 'government'
+                : accountType === 'ngo' || accountType === 'temple'
+                  ? 'association'
+                  : accountType === 'institution'
+                    ? 'institution'
+                    : accountType === 'business'
+                      ? 'business'
+                      : 'person';
+            const entityRole =
+              accountType === 'temple'
+                ? 'Temple / Ashram / Dharamshala'
+                : accountType === 'gov'
+                  ? 'Government Office'
+                  : accountType === 'ngo'
+                    ? 'NGO / Non-Profit'
+                    : accountType === 'institution'
+                      ? 'Institution / University'
+                      : accountType === 'business'
+                        ? 'Business / Enterprise'
+                        : 'Creator & Professional';
             await createEntity(authRes.accessToken, {
-              type: 'person',
+              type: backendEntityType,
               name: name.trim(),
               slug: cleanSlug || undefined,
               profile: {
                 email: inputContact,
                 phone: phone.replace(/\D/g, ''),
                 handle: cleanSlug ? `@${cleanSlug}` : undefined,
-                role: 'Creator & Professional',
+                role: entityRole,
               },
             });
           } catch {}
