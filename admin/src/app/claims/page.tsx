@@ -1260,17 +1260,28 @@ function ClaimModerationPageInner() {
                           (typeof window !== 'undefined' && window.location.hostname === 'localhost'
                             ? 'http://localhost:4000/api/v1'
                             : 'https://bharatbn.com/api/v1');
-                        await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
+                        const adminSession = JSON.parse(localStorage.getItem('bharatbn_admin_session') || '{}');
+                        const token = adminSession?.accessToken || adminSession?.token || '';
+                        const targetEmail = prof.email || ent.email || '';
+                        const patchRes = await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
                           method: 'PATCH',
-                          headers: { 'Content-Type': 'application/json' },
+                          headers: {
+                            'Content-Type': 'application/json',
+                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                          },
                           body: JSON.stringify({ status: 'approved', isVerified: true }),
                         }).catch(() => null);
-                        if (ent.email) {
+                        if (!patchRes || !patchRes.ok) {
+                          setActionSuccess(null);
+                          alert('Approval failed on server. Please sign out and log back into Admin to refresh your session.');
+                          return;
+                        }
+                        if (targetEmail) {
                           await fetch(`${apiBase}/auth/send-decision-email`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
-                              email: ent.email,
+                              email: targetEmail,
                               name: ent.name,
                               entityType: verificationEntityFilter,
                               decision: 'approved',
@@ -1280,6 +1291,8 @@ function ClaimModerationPageInner() {
                         setEntityQueue((prev) =>
                           prev.map((x) => (x.id === ent.id ? { ...x, status: 'approved', isVerified: true } : x))
                         );
+                        setActionSuccess(`${ent.name} approved${targetEmail ? ` and email sent to ${targetEmail}` : ''}.`);
+                        setTimeout(() => setActionSuccess(null), 4000);
                       }}
                       className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
                     >
@@ -1293,17 +1306,28 @@ function ClaimModerationPageInner() {
                           (typeof window !== 'undefined' && window.location.hostname === 'localhost'
                             ? 'http://localhost:4000/api/v1'
                             : 'https://bharatbn.com/api/v1');
-                        await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
+                        const adminSession = JSON.parse(localStorage.getItem('bharatbn_admin_session') || '{}');
+                        const token = adminSession?.accessToken || adminSession?.token || '';
+                        const targetEmail = prof.email || ent.email || '';
+                        const patchRes = await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
                           method: 'PATCH',
-                          headers: { 'Content-Type': 'application/json' },
+                          headers: {
+                            'Content-Type': 'application/json',
+                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                          },
                           body: JSON.stringify({ status: 'rejected', isVerified: false }),
                         }).catch(() => null);
-                        if (ent.email) {
+                        if (!patchRes || !patchRes.ok) {
+                          setActionSuccess(null);
+                          alert('Rejection failed on server. Please sign out and log back into Admin to refresh your session.');
+                          return;
+                        }
+                        if (targetEmail) {
                           await fetch(`${apiBase}/auth/send-decision-email`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
-                              email: ent.email,
+                              email: targetEmail,
                               name: ent.name,
                               entityType: verificationEntityFilter,
                               decision: 'rejected',
@@ -1314,6 +1338,8 @@ function ClaimModerationPageInner() {
                         setEntityQueue((prev) =>
                           prev.map((x) => (x.id === ent.id ? { ...x, status: 'rejected', isVerified: false } : x))
                         );
+                        setActionSuccess(`${ent.name} rejected${targetEmail ? ` and email sent to ${targetEmail}` : ''}.`);
+                        setTimeout(() => setActionSuccess(null), 4000);
                       }}
                       className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold cursor-pointer"
                     >
@@ -1369,7 +1395,19 @@ function ClaimModerationPageInner() {
                       </div>
                       <div className="bg-slate-50 rounded-lg p-2.5">
                         <p className="text-[10px] font-bold uppercase text-slate-400">Role / Category</p>
-                        <p className="text-slate-800 mt-0.5">{prof.role || prof.badge || ent.type}</p>
+                        <p className="text-slate-800 mt-0.5">
+                          {prof.role ||
+                            prof.badge ||
+                            (verificationEntityFilter === 'temple'
+                              ? 'Temple / Ashram / Dharamshala'
+                              : verificationEntityFilter === 'government'
+                                ? 'Government Office'
+                                : verificationEntityFilter === 'institution'
+                                  ? 'Institution / University'
+                                  : verificationEntityFilter === 'association'
+                                    ? 'NGO / Association'
+                                    : ent.type)}
+                        </p>
                         {prof.headline && <p className="text-slate-600">{prof.headline}</p>}
                       </div>
                       {prof.aboutText && (
