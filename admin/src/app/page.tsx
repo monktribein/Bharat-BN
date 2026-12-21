@@ -187,7 +187,7 @@ const initialActivities: ActivityItem[] = [
 ];
 
 export default function AdminDashboardPage() {
-  const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d' | '90d'>('7d');
+  const [timeRange, setTimeRange] = useState<'24h' | '3d' | '7d' | '30d' | '90d'>('7d');
   const [claimsList, setClaimsList] = useState<ClaimItem[]>(defaultClaims);
   const [activitiesList, setActivitiesList] = useState<ActivityItem[]>(initialActivities);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -244,7 +244,8 @@ export default function AdminDashboardPage() {
               confidenceScore: 98,
               status: 'pending',
               submittedAt: u.createdAt ? new Date(u.createdAt).toLocaleString() : 'Just now',
-            };
+              ...(u.createdAt ? { createdAtIso: u.createdAt } : {}),
+            } as ClaimItem & { createdAtIso?: string };
           });
           setClaimsList((prev) => {
             const seen = new Set(recentRows.map((r) => r.id));
@@ -434,6 +435,7 @@ export default function AdminDashboardPage() {
           <div className="bg-slate-100 p-0.5 rounded-md border border-slate-200 flex items-center text-xs">
             {[
               { id: '24h', label: 'Today' },
+              { id: '3d', label: '3 Days' },
               { id: '7d', label: '7 Days' },
               { id: '30d', label: '30 Days' },
               { id: '90d', label: '3 Months' },
@@ -581,16 +583,44 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-sans">
-                  {claimsList
-                    .filter((claim) => {
+                  {(() => {
+                    const now = new Date();
+                    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                    const rangeDays =
+                      timeRange === '24h' ? 0 : timeRange === '3d' ? 3 : timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
+                    const cutoffMs =
+                      timeRange === '24h' ? startOfToday : now.getTime() - rangeDays * 24 * 60 * 60 * 1000;
+                    const visible = claimsList.filter((claim) => {
                       try {
                         const del: string[] = JSON.parse(localStorage.getItem('bharatbn_deleted_people') || '[]');
-                        return !del.includes(claim.id) && !(claim.email && del.includes(claim.email));
-                      } catch {
+                        if (del.includes(claim.id) || (claim.email && del.includes(claim.email))) return false;
+                      } catch {}
+                      const rawIso = (claim as any).createdAtIso;
+                      const label = String(claim.submittedAt || '').toLowerCase();
+                      if (rawIso) {
+                        const t = new Date(rawIso).getTime();
+                        if (!Number.isNaN(t)) return t >= cutoffMs;
+                      }
+                      if (label.includes('today') || label.includes('just now') || label.includes('min ago') || label.includes('hr ago') || label.includes('hrs ago')) {
                         return true;
                       }
-                    })
-                    .map((claim) => (
+                      if (label.includes('yesterday')) {
+                        return timeRange !== '24h';
+                      }
+                      const parsed = new Date(claim.submittedAt).getTime();
+                      if (!Number.isNaN(parsed)) return parsed >= cutoffMs;
+                      return true;
+                    });
+                    if (visible.length === 0) {
+                      return (
+                        <tr>
+                          <td colSpan={5} className="py-8 text-center text-xs text-slate-400">
+                            No profiles found for the selected time range.
+                          </td>
+                        </tr>
+                      );
+                    }
+                    return visible.map((claim) => (
                     <tr
                       key={claim.id}
                       className={`hover:bg-slate-50/80 transition ${
@@ -708,7 +738,8 @@ export default function AdminDashboardPage() {
                         )}
                       </td>
                     </tr>
-                  ))}
+                  ));
+                  })()}
                 </tbody>
               </table>
             </div>
