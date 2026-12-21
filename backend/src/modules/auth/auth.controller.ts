@@ -58,7 +58,7 @@ export class AuthController {
     body: {
       email: string;
       name: string;
-      entityType: 'business' | 'person';
+      entityType: string;
       decision: 'approved' | 'rejected';
       reason?: string;
     },

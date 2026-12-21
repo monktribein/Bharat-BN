@@ -423,17 +423,25 @@ export class AuthService {
   async sendDecisionEmail(payload: {
     email: string;
     name: string;
-    entityType: 'business' | 'person';
+    entityType: string;
     decision: 'approved' | 'rejected';
     reason?: string;
   }): Promise<{ sent: boolean }> {
     const to = (payload.email || '').trim();
-    if (!to || !to.includes('@') || !process.env.RESEND_API_KEY) {
+    if (!to || !to.includes('@')) {
       return { sent: false };
     }
 
     const isApproved = payload.decision === 'approved';
-    const label = payload.entityType === 'business' ? 'Business Listing' : 'Personal Profile';
+    const typeMap: Record<string, string> = {
+      business: 'Business Listing',
+      person: 'Personal Profile',
+      temple: 'Temple / Ashram Profile',
+      association: 'NGO / Association Profile',
+      institution: 'Institution Profile',
+      government: 'Government Profile',
+    };
+    const label = typeMap[String(payload.entityType || '').toLowerCase()] || 'BharatBN Profile';
     const subject = isApproved
       ? `Your BharatBN ${label} Has Been Approved!`
       : `Update on Your BharatBN ${label} Request`;
@@ -451,35 +459,151 @@ export class AuthService {
           <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;margin:16px 0">
             <p style="margin:0;color:#991b1b;font-size:13px"><strong>Reason:</strong> ${payload.reason || 'Verification details did not meet BharatBN guidelines.'}</p>
           </div>
-          <p style="color:#334155;font-size:14px;line-height:1.6">Please update your details from your dashboard and resubmit for verification.</p>
+          <p style="color:#334155;font-size:14px;line-height:1.6">Please update your details from your dashboard and click <strong>Request Approval Again</strong> to resubmit for verification.</p>
           <p style="margin-top:20px;font-size:12px;color:#64748b">— Team BharatBN (bharatbn.com)</p>
         </div>`;
 
-    try {
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: process.env.OTP_FROM_EMAIL || 'BharatBN <no-reply@bharatbn.com>',
-          to: [to],
+    if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+      try {
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST || 'smtp.gmail.com',
+          port: Number(process.env.SMTP_PORT || 465),
+          secure: Number(process.env.SMTP_PORT || 465) === 465,
+          auth: {
+            user: process.env.SMTP_USER,
+            pass: process.env.SMTP_PASS,
+          },
+        });
+        await transporter.sendMail({
+          from: process.env.OTP_FROM_EMAIL || `BharatBN <${process.env.SMTP_USER}>`,
+          to,
           subject,
           html,
-        }),
-      });
-      return { sent: res.ok };
-    } catch {
+        });
+        return { sent: true };
+      } catch (err) {
+        console.error('[BharatBN DecisionEmail] SMTP send failed:', err);
+      }
+    }
+
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: process.env.OTP_FROM_EMAIL || 'BharatBN <no-reply@bharatbn.com>',
+            to: [to],
+            subject,
+            html,
+          }),
+        });
+        return { sent: res.ok };
+      } catch {
+        return { sent: false };
+      }
+    }
+
+    return { sent: false };
+  }
+
+  async sendAccountDeletedEmail(email: string, name?: string): Promise<{ sent: boolean }> {
+    const to = (email || '').trim();
+    if (!to || !to.includes('@')) {
       return { sent: false };
     }
+    const displayName = (name || 'User').trim();
+    const subject = 'Your BharatBN Account Has Been Deleted';
+    const html = `<div style="font-family:sans-serif;padding:24px;max-width:560px;margin:auto;border:1px solid #e2e8f0;border-radius:12px">
+      <h2 style="color:#b91c1c;margin-bottom:8px">Account Deleted by Admin</h2>
+      <p style="color:#334155;font-size:14px;line-height:1.6">Hello ${displayName},</p>
+      <p style="color:#334155;font-size:14px;line-height:1.6">Your BharatBN account (<strong>${to}</strong>) has been <strong>deleted by the administrator</strong>.</p>
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;margin:16px 0">
+        <p style="margin:0;color:#991b1b;font-size:13px">If you believe this was a mistake or would like to restore your account, please contact our support team at <a href="mailto:support@bharatbn.com" style="color:#b91c1c;font-weight:bold">support@bharatbn.com</a>.</p>
+      </div>
+      <p style="margin-top:20px;font-size:12px;color:#64748b">— Team BharatBN (bharatbn.com)</p>
+    </div>`;
+
+    if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+      try {
+        const transporter = nodemailer.createTransport({
+          host: process.env.SMTP_HOST || 'smtp.gmail.com',
+          port: Number(process.env.SMTP_PORT || 465),
+          secure: Number(process.env.SMTP_PORT || 465) === 465,
+          auth: {
+            user: process.env.SMTP_USER,
+            pass: process.env.SMTP_PASS,
+          },
+        });
+        await transporter.sendMail({
+          from: process.env.OTP_FROM_EMAIL || `BharatBN <${process.env.SMTP_USER}>`,
+          to,
+          subject,
+          html,
+        });
+        return { sent: true };
+      } catch (err) {
+        console.error('[BharatBN DeleteUser] SMTP send failed:', err);
+      }
+    }
+
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: process.env.OTP_FROM_EMAIL || 'BharatBN <no-reply@bharatbn.com>',
+            to: [to],
+            subject,
+            html,
+          }),
+        });
+        return { sent: res.ok };
+      } catch {
+        return { sent: false };
+      }
+    }
+
+    return { sent: false };
   }
 
   async deleteUser(id: string) {
+    let targetEmail = '';
+    let targetName = '';
+
     const supabase = this.db.getSupabase();
     if (supabase) {
+      const { data: user } = await supabase
+        .from('users')
+        .select('id, email, full_name')
+        .eq('id', id)
+        .maybeSingle();
+      if (user) {
+        targetEmail = user.email || '';
+        targetName = user.full_name || '';
+      }
       await supabase.from('users').delete().eq('id', id);
     }
-    return { deleted: true, id };
+
+    for (const [key, memUser] of this.memoryUsers.entries()) {
+      if (memUser.id === id) {
+        if (!targetEmail) targetEmail = memUser.email || '';
+        if (!targetName) targetName = memUser.fullName || '';
+        this.memoryUsers.delete(key);
+      }
+    }
+
+    const emailResult = targetEmail
+      ? await this.sendAccountDeletedEmail(targetEmail, targetName)
+      : { sent: false };
+
+    return { deleted: true, id, emailSent: emailResult.sent };
   }
 }

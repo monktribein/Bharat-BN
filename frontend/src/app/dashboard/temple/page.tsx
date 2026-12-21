@@ -74,6 +74,8 @@ export default function TempleDashboardPage() {
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [videoUrls, setVideoUrls] = useState<string[]>([]);
   const [newVideoUrl, setNewVideoUrl] = useState('');
+  const [entityStatus, setEntityStatus] = useState<'pending_review' | 'approved' | 'rejected'>('pending_review');
+  const [resubmitting, setResubmitting] = useState(false);
 
   useEffect(() => {
     try {
@@ -90,7 +92,13 @@ export default function TempleDashboardPage() {
           fetch(`${apiBase}/entities/${encodeURIComponent(sess.businessSlug)}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((ent) => {
-              if (ent && (ent.status === 'approved' || ent.isVerified)) setIsVerified(true);
+              if (ent && (ent.status === 'approved' || ent.isVerified)) {
+                setIsVerified(true);
+                setEntityStatus('approved');
+              } else if (ent && ent.status === 'rejected') {
+                setIsVerified(false);
+                setEntityStatus('rejected');
+              }
             })
             .catch(() => null);
         }
@@ -270,6 +278,44 @@ export default function TempleDashboardPage() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {entityStatus === 'approved' && (
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-4 py-3 rounded-xl flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              Your profile has been approved and verified by BharatBN Admin.
+            </span>
+          </div>
+        )}
+
+        {entityStatus === 'rejected' && (
+          <div className="bg-red-50 border border-red-200 text-red-800 text-xs font-semibold px-4 py-3 rounded-xl flex flex-wrap items-center justify-between gap-3">
+            <span>
+              Your profile was rejected by the admin. Please update your details and request approval again.
+            </span>
+            <button
+              type="button"
+              disabled={resubmitting}
+              onClick={async () => {
+                setResubmitting(true);
+                try {
+                  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+                  await fetch(`${apiBase}/entities/${encodeURIComponent(slug || 'temple')}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'pending_review', isVerified: false }),
+                  }).catch(() => null);
+                  setEntityStatus('pending_review');
+                } finally {
+                  setResubmitting(false);
+                }
+              }}
+              className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold cursor-pointer disabled:opacity-60"
+            >
+              {resubmitting ? 'Submitting...' : 'Request Approval Again'}
+            </button>
+          </div>
+        )}
+
         {savedToast && (
           <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-4 py-3 rounded-xl flex items-center justify-between gap-2">
             <span className="flex items-center gap-2">

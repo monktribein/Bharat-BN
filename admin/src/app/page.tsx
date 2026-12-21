@@ -203,20 +203,36 @@ export default function AdminDashboardPage() {
       .then((r) => (r.ok ? r.json() : []))
       .then((users) => {
         if (Array.isArray(users) && users.length > 0) {
-          const recentRows: ClaimItem[] = users.slice(0, 5).map((u: any) => ({
-            id: u.id,
-            businessName: u.fullName || u.email || 'New User',
-            city: 'India',
-            category: 'Personal Profile',
-            claimant: u.fullName || 'User',
-            email: u.email || '',
-            phone: u.phone || '',
-            docType: 'Email OTP Verified',
-            fileName: 'No document',
-            confidenceScore: 98,
-            status: 'pending',
-            submittedAt: u.createdAt ? new Date(u.createdAt).toLocaleString() : 'Just now',
-          }));
+          const recentRows: ClaimItem[] = users.slice(0, 5).map((u: any) => {
+            const rawType = String(u.accountType || u.role || '').toLowerCase();
+            const fullName = String(u.fullName || u.email || 'New User');
+            const inferredCategory =
+              rawType === 'temple' || /temple|mandir|ashram|dharamshala|iskon|iskcon/i.test(fullName)
+                ? 'Temple & Ashram'
+                : rawType === 'business'
+                  ? 'Business'
+                  : rawType === 'gov' || rawType === 'government'
+                    ? 'Government'
+                    : rawType === 'ngo' || rawType === 'association'
+                      ? 'NGO & Non-Profit'
+                      : rawType === 'institution'
+                        ? 'Institution'
+                        : 'Personal Profile';
+            return {
+              id: u.id,
+              businessName: fullName,
+              city: 'India',
+              category: inferredCategory,
+              claimant: u.fullName || 'User',
+              email: u.email || '',
+              phone: u.phone || '',
+              docType: 'Email OTP Verified',
+              fileName: 'No document',
+              confidenceScore: 98,
+              status: 'pending',
+              submittedAt: u.createdAt ? new Date(u.createdAt).toLocaleString() : 'Just now',
+            };
+          });
           setClaimsList((prev) => {
             const seen = new Set(recentRows.map((r) => r.id));
             return [...recentRows, ...prev.filter((p) => !seen.has(p.id))];
@@ -297,10 +313,12 @@ export default function AdminDashboardPage() {
 
   const handleAction = (id: string, decision: 'approved' | 'rejected') => {
     let targetName = '';
+    let targetCategory = '';
     setClaimsList((prev) => {
       const updated = prev.map((c) => {
         if (c.id === id) {
           targetName = c.businessName;
+          targetCategory = c.category || '';
           return { ...c, status: decision };
         }
         return c;
@@ -313,6 +331,22 @@ export default function AdminDashboardPage() {
       } catch (e) {}
       return updated;
     });
+
+    if (decision === 'approved') {
+      const cat = targetCategory.toLowerCase();
+      const entityParam = cat.includes('temple')
+        ? 'temple'
+        : cat.includes('gov')
+          ? 'government'
+          : cat.includes('ngo')
+            ? 'association'
+            : cat.includes('institution')
+              ? 'institution'
+              : cat.includes('personal') || cat.includes('people')
+                ? 'person'
+                : 'business';
+      window.location.href = `/claims?tab=verification&entity=${entityParam}`;
+    }
 
     // Reactively update the Recent Activity side card
     setActivitiesList((prev) =>

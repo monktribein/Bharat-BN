@@ -137,6 +137,45 @@ export default function Navbar() {
     return () => window.removeEventListener('bharatbn_auth_changed', syncSession);
   }, []);
 
+  const [deletedBanner, setDeletedBanner] = useState(false);
+
+  // Check if logged-in user was deleted by admin
+  useEffect(() => {
+    const token = (ownerSession as any)?.accessToken || (ownerSession as any)?.token;
+    if (!token) return;
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL ||
+      (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+        ? 'http://localhost:4000/api/v1'
+        : 'https://bharatbn.com/api/v1');
+    fetch(`${apiBase}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (res.status === 401 || res.status === 404) {
+          try {
+            localStorage.removeItem('bharatbn_owner_session');
+            sessionStorage.setItem('bharatbn_account_deleted', '1');
+            window.dispatchEvent(new Event('bharatbn_auth_changed'));
+          } catch {}
+          setOwnerSession(null);
+          setDeletedBanner(true);
+          if (pathname?.startsWith('/dashboard')) {
+            window.location.replace('/');
+          }
+        }
+      })
+      .catch(() => null);
+  }, [(ownerSession as any)?.accessToken, (ownerSession as any)?.token, pathname]);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('bharatbn_account_deleted') === '1') {
+        setDeletedBanner(true);
+      }
+    } catch {}
+  }, [pathname]);
+
   const handleLogout = () => {
     try {
       localStorage.removeItem('bharatbn_owner_session');
@@ -517,6 +556,31 @@ export default function Navbar() {
         </div>
       </div>
     </motion.header>
+
+    {deletedBanner && (
+      <div className="bg-red-50 border-b border-red-200 px-4 py-2.5 text-center text-xs sm:text-sm text-red-800 flex items-center justify-center gap-3">
+        <span>
+          Your account has been deleted by the admin. Please contact{' '}
+          <a href="mailto:support@bharatbn.com" className="font-semibold underline text-red-900">
+            support@bharatbn.com
+          </a>{' '}
+          to restore it.
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setDeletedBanner(false);
+            try {
+              sessionStorage.removeItem('bharatbn_account_deleted');
+            } catch {}
+          }}
+          className="text-red-700 hover:text-red-900 font-bold px-1.5 cursor-pointer"
+          aria-label="Dismiss notice"
+        >
+          ×
+        </button>
+      </div>
+    )}
 
     {/* Business Auth Modal (Login & OTP-based Signup) */}
     <BusinessLoginModal

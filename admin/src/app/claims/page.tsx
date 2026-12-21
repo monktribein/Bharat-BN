@@ -307,6 +307,36 @@ function ClaimModerationPageInner() {
   const [moderationType, setModerationType] = useState<'business' | 'verification' | 'people' | 'reports'>('business');
   const [claimEntityFilter, setClaimEntityFilter] = useState<'all' | 'business' | 'person' | 'association' | 'institution' | 'government' | 'temple'>('all');
   const [verificationEntityFilter, setVerificationEntityFilter] = useState<'business' | 'person' | 'association' | 'institution' | 'government' | 'temple'>('business');
+  const [entityQueue, setEntityQueue] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (
+      moderationType !== 'verification' ||
+      (verificationEntityFilter !== 'association' &&
+        verificationEntityFilter !== 'institution' &&
+        verificationEntityFilter !== 'government' &&
+        verificationEntityFilter !== 'temple')
+    ) {
+      return;
+    }
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+    const backendType = verificationEntityFilter === 'temple' ? 'association' : verificationEntityFilter;
+    fetch(`${apiBase}/entities?type=${encodeURIComponent(backendType)}&limit=100`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const raw = Array.isArray(json) ? json : json?.data || json?.items || [];
+        const rows =
+          verificationEntityFilter === 'temple'
+            ? raw.filter(
+                (e: any) =>
+                  String(e.id || '').startsWith('BBN-TMP') ||
+                  /temple|ashram|mandir|dharamshala|sansthan|iskon|iskcon/i.test(e.name || '')
+              )
+            : raw;
+        setEntityQueue(rows);
+      })
+      .catch(() => setEntityQueue([]));
+  }, [moderationType, verificationEntityFilter]);
 
   // Business Claims State
   const [claims, setClaims] = useState<ClaimItem[]>(defaultClaims);
@@ -340,10 +370,21 @@ function ClaimModerationPageInner() {
   useEffect(() => {
     const tab = searchParams?.get('tab');
     const idParam = searchParams?.get('id');
+    const entityParam = searchParams?.get('entity');
     if (tab === 'people') setModerationType('people');
     else if (tab === 'verification') setModerationType('verification');
     else if (tab === 'reports') setModerationType('reports');
     else setModerationType('business');
+    if (
+      entityParam === 'business' ||
+      entityParam === 'person' ||
+      entityParam === 'association' ||
+      entityParam === 'institution' ||
+      entityParam === 'government' ||
+      entityParam === 'temple'
+    ) {
+      setVerificationEntityFilter(entityParam);
+    }
     if (idParam) {
       setSelectedPersonId(idParam);
       setSelectedClaimId(idParam);
@@ -1141,9 +1182,89 @@ function ClaimModerationPageInner() {
           verificationEntityFilter === 'institution' ||
           verificationEntityFilter === 'government' ||
           verificationEntityFilter === 'temple') && (
-          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1.5">
-            <p className="text-sm font-bold text-slate-800">No Verification Requests Yet</p>
-            <p className="text-xs text-slate-500">Verification requests for this entity type will appear here once submitted.</p>
+          <div className="space-y-3">
+            {entityQueue.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-1.5">
+                <p className="text-sm font-bold text-slate-800">No Verification Requests Yet</p>
+                <p className="text-xs text-slate-500">Verification requests for this entity type will appear here once submitted.</p>
+              </div>
+            ) : (
+              entityQueue.map((ent) => (
+                <div
+                  key={ent.id}
+                  className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">{ent.name}</p>
+                    <p className="text-xs text-slate-500">
+                      {ent.id} • /{ent.slug} •{' '}
+                      <span className="font-semibold uppercase">{ent.status || 'pending_review'}</span>
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+                        await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ status: 'approved', isVerified: true }),
+                        }).catch(() => null);
+                        if (ent.email) {
+                          await fetch(`${apiBase}/auth/send-decision-email`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              email: ent.email,
+                              name: ent.name,
+                              entityType: verificationEntityFilter,
+                              decision: 'approved',
+                            }),
+                          }).catch(() => null);
+                        }
+                        setEntityQueue((prev) =>
+                          prev.map((x) => (x.id === ent.id ? { ...x, status: 'approved', isVerified: true } : x))
+                        );
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+                        await fetch(`${apiBase}/entities/${encodeURIComponent(ent.id)}`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ status: 'rejected', isVerified: false }),
+                        }).catch(() => null);
+                        if (ent.email) {
+                          await fetch(`${apiBase}/auth/send-decision-email`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              email: ent.email,
+                              name: ent.name,
+                              entityType: verificationEntityFilter,
+                              decision: 'rejected',
+                              reason: 'Please review and update your profile details, then request approval again.',
+                            }),
+                          }).catch(() => null);
+                        }
+                        setEntityQueue((prev) =>
+                          prev.map((x) => (x.id === ent.id ? { ...x, status: 'rejected', isVerified: false } : x))
+                        );
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold cursor-pointer"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         )}
 
