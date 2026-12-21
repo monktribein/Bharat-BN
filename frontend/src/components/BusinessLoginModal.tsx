@@ -286,7 +286,7 @@ export default function BusinessLoginModal({
       return;
     }
 
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
         const cleanName =
           name.trim() ||
@@ -298,19 +298,62 @@ export default function BusinessLoginModal({
 
         let effectiveType = accountType;
         if (mode === 'login') {
+          const emailLower = (inputContact || authUser?.email || '').toLowerCase().trim();
+          const userId = authUser?.id || '';
           try {
-            const govRaw = localStorage.getItem('bharatbn_gov_profile_store');
-            const ngoRaw = localStorage.getItem('bharatbn_ngo_profile_store');
-            const instRaw = localStorage.getItem('bharatbn_institution_profile_store');
-            const emailLower = (inputContact || authUser?.email || '').toLowerCase().trim();
-            if (govRaw && JSON.parse(govRaw)?.govEmail?.toLowerCase() === emailLower) {
-              effectiveType = 'gov';
-            } else if (ngoRaw && JSON.parse(ngoRaw)?.email?.toLowerCase() === emailLower) {
-              effectiveType = 'ngo';
-            } else if (instRaw && JSON.parse(instRaw)?.admissionsEmail?.toLowerCase() === emailLower) {
-              effectiveType = 'institution';
+            const apiBase =
+              process.env.NEXT_PUBLIC_API_URL ||
+              (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+                ? 'http://localhost:4000/api/v1'
+                : 'https://bharatbn.com/api/v1');
+            const entRes = await fetch(`${apiBase}/entities`).catch(() => null);
+            if (entRes && entRes.ok) {
+              const raw = await entRes.json().catch(() => []);
+              const list: any[] = Array.isArray(raw) ? raw : raw?.data || raw?.items || [];
+              const matched = list.find(
+                (e: any) =>
+                  (userId && (e.ownerUserId === userId || e.owner_user_id === userId)) ||
+                  (emailLower && String(e.profile?.email || '').toLowerCase() === emailLower)
+              );
+              if (matched) {
+                const t = String(matched.type || '').toLowerCase();
+                const entName = String(matched.name || '').toLowerCase();
+                const entRole = String(matched.profile?.role || '').toLowerCase();
+                if (t === 'government') {
+                  effectiveType = 'gov';
+                } else if (t === 'institution') {
+                  effectiveType = 'institution';
+                } else if (t === 'business') {
+                  effectiveType = 'business';
+                } else if (t === 'association') {
+                  const isTemple =
+                    String(matched.id || '').startsWith('BBN-TMP') ||
+                    /temple|mandir|ashram|dharamshala|iskon|isckon|iskcon/.test(entName) ||
+                    /temple|mandir|ashram|dharamshala/.test(entRole);
+                  effectiveType = isTemple ? 'temple' : 'ngo';
+                } else {
+                  effectiveType = 'person';
+                }
+              }
             }
           } catch {}
+          if (effectiveType === 'person') {
+            try {
+              const templeRaw = localStorage.getItem('bharatbn_temple_profile_store');
+              const govRaw = localStorage.getItem('bharatbn_gov_profile_store');
+              const ngoRaw = localStorage.getItem('bharatbn_ngo_profile_store');
+              const instRaw = localStorage.getItem('bharatbn_institution_profile_store');
+              if (templeRaw && JSON.parse(templeRaw)?.contactEmail?.toLowerCase() === emailLower) {
+                effectiveType = 'temple';
+              } else if (govRaw && JSON.parse(govRaw)?.govEmail?.toLowerCase() === emailLower) {
+                effectiveType = 'gov';
+              } else if (ngoRaw && JSON.parse(ngoRaw)?.email?.toLowerCase() === emailLower) {
+                effectiveType = 'ngo';
+              } else if (instRaw && JSON.parse(instRaw)?.admissionsEmail?.toLowerCase() === emailLower) {
+                effectiveType = 'institution';
+              }
+            } catch {}
+          }
         }
 
         if (effectiveType === 'person') {

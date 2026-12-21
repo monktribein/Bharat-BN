@@ -88,7 +88,11 @@ export default function TempleDashboardPage() {
         if (sess?.ownerEmail) setContactEmail(sess.ownerEmail);
         if (sess?.isVerified || sess?.status === 'approved') setIsVerified(true);
         if (sess?.businessSlug) {
-          const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+          const apiBase =
+            process.env.NEXT_PUBLIC_API_URL ||
+            (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+              ? 'http://localhost:4000/api/v1'
+              : 'https://bharatbn.com/api/v1');
           fetch(`${apiBase}/entities/${encodeURIComponent(sess.businessSlug)}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((ent) => {
@@ -214,8 +218,23 @@ export default function TempleDashboardPage() {
     } catch {}
 
     if (slug) {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-      const token = typeof window !== 'undefined' ? localStorage.getItem('bharatbn_auth_token') : null;
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL ||
+        (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+          ? 'http://localhost:4000/api/v1'
+          : 'https://bharatbn.com/api/v1');
+      const token =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('bharatbn_auth_token') ||
+            (() => {
+              try {
+                const s = JSON.parse(localStorage.getItem('bharatbn_owner_session') || '{}');
+                return s?.accessToken || s?.token || null;
+              } catch {
+                return null;
+              }
+            })()
+          : null;
       fetch(`${apiBase}/entities/${encodeURIComponent(slug)}`, {
         method: 'PATCH',
         headers: {
