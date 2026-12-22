@@ -324,11 +324,34 @@ export default function TemplePublicProfilePage() {
                 <p className="flex items-center gap-1.5"><PhoneCall className="w-3.5 h-3.5 text-slate-400" /> {temple.contactPhone || '—'}</p>
                 {temple.contactEmail && <p className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-slate-400" /> {temple.contactEmail}</p>}
                 {temple.nearestTransit && <p><strong>Nearest Transit:</strong> {temple.nearestTransit}</p>}
-                {temple.mapsUrl && (
-                  <a href={temple.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-[#C2410C] hover:underline pt-1">
-                    Open in Google Maps <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
+                {(() => {
+                  const mapQuery = [temple.templeName, temple.streetAddress, temple.location].filter(Boolean).join(', ') || temple.templeName;
+                  const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+                  const openHref =
+                    temple.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+                  return (
+                    <div className="pt-2 space-y-2.5">
+                      <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 h-48 w-full shadow-xs">
+                        <iframe
+                          title={`${temple.templeName} Location Map`}
+                          src={embedSrc}
+                          className="w-full h-full border-0"
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          allowFullScreen
+                        />
+                      </div>
+                      <a
+                        href={openHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#C2410C] border border-orange-200 text-xs font-bold transition"
+                      >
+                        Open in Google Maps <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  );
+                })()}
               </div>
             </section>
           </aside>

@@ -764,6 +764,13 @@ function SearchContent() {
                       .map((w) => w[0]?.toUpperCase() || '')
                       .join('');
                     const avatarUrl = ent.profile?.avatarUrl || '';
+                    const coverUrl = ent.profile?.coverUrl || '';
+                    const mainThumb =
+                      coverUrl && !coverUrl.includes('default-cover')
+                        ? coverUrl
+                        : avatarUrl && !avatarUrl.includes('default-avatar')
+                          ? avatarUrl
+                          : '';
                     const cityLabel = ent.citySlug
                       ? String(ent.citySlug).replace(/-/g, ' ')
                       : ent.profile?.location || 'India';
@@ -810,14 +817,21 @@ function SearchContent() {
                             href={`${hrefPrefix}/${ent.slug}`}
                             className={`relative w-full sm:w-44 h-40 sm:h-28 rounded-xl overflow-hidden shrink-0 border border-slate-200 bg-gradient-to-br ${accentGrad} flex items-center justify-center text-white font-extrabold text-2xl shadow-xs`}
                           >
-                            {avatarUrl && !avatarUrl.includes('default-avatar') ? (
+                            {mainThumb ? (
                               <img
-                                src={avatarUrl}
+                                src={mainThumb}
                                 alt={ent.name}
                                 className="w-full h-full object-cover"
                               />
                             ) : (
                               <span>{initials}</span>
+                            )}
+                            {coverUrl && !coverUrl.includes('default-cover') && avatarUrl && !avatarUrl.includes('default-avatar') && (
+                              <img
+                                src={avatarUrl}
+                                alt={`${ent.name} logo`}
+                                className="w-10 h-10 rounded-lg object-cover border-2 border-white shadow-md absolute bottom-2 left-2 bg-white"
+                              />
                             )}
                             <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/80 text-amber-300 text-[10px] font-bold">
                               <Star className="w-2.5 h-2.5 fill-amber-300" /> Verified
