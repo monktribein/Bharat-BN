@@ -225,7 +225,8 @@ export default function TempleDashboardPage() {
           : 'https://bharatbn.com/api/v1');
       const token =
         typeof window !== 'undefined'
-          ? localStorage.getItem('bharatbn_auth_token') ||
+          ? localStorage.getItem('bharatbn_access_token') ||
+            localStorage.getItem('bharatbn_auth_token') ||
             (() => {
               try {
                 const s = JSON.parse(localStorage.getItem('bharatbn_owner_session') || '{}');

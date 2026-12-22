@@ -181,7 +181,10 @@ export default function NgoDashboardPage() {
 
     if (slug) {
       const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-      const token = typeof window !== 'undefined' ? localStorage.getItem('bharatbn_auth_token') : null;
+      const token =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('bharatbn_access_token') || localStorage.getItem('bharatbn_auth_token')
+          : null;
       fetch(`${apiBase}/entities/${encodeURIComponent(slug)}`, {
         method: 'PATCH',
         headers: {
