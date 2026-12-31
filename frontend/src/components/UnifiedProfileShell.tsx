@@ -43,6 +43,8 @@ export interface UnifiedProfileProps {
   highlights?: Array<{ label: string; sub: string }>;
   servicesOrFocus?: string[];
   socialLinks?: Record<string, string>;
+  gallery?: Array<{ url: string; caption?: string }>;
+  reviews?: Array<{ author: string; rating: number; comment: string; date?: string }>;
 }
 
 export default function UnifiedProfileShell({
@@ -66,6 +68,8 @@ export default function UnifiedProfileShell({
   highlights,
   servicesOrFocus,
   socialLinks,
+  gallery,
+  reviews,
 }: UnifiedProfileProps) {
   const [activeTab, setActiveTab] = useState('Overview');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -85,7 +89,9 @@ export default function UnifiedProfileShell({
   const [liveFaqs, setLiveFaqs] = useState<ProfileFaq[]>(faqs);
   const [liveNews, setLiveNews] = useState<Array<{ headline: string; source: string; date: string; articleUrl: string }>>([]);
   const [liveUpdates, setLiveUpdates] = useState<Array<{ title: string; date: string; locationTag: string }>>([]);
-  const [livePhotos, setLivePhotos] = useState<Array<{ url: string; caption: string }>>([]);
+  const [livePhotos, setLivePhotos] = useState<Array<{ url: string; caption: string }>>(
+    (gallery || []).map((g) => ({ url: g.url, caption: g.caption || '' })),
+  );
   const [liveRelatedOrgs, setLiveRelatedOrgs] = useState<Array<{ name: string; type: string; profileUrl: string }>>([]);
   const [liveSourceNote, setLiveSourceNote] = useState(
     'This is a verified BharatBN profile compiled from public records and owner-submitted details.',
@@ -451,8 +457,8 @@ export default function UnifiedProfileShell({
             </section>
           )}
 
-          {/* Photo Gallery */}
-          {(activeTab === 'Overview' || activeTab === 'Gallery') && (
+          {/* Photo Gallery / Portfolio */}
+          {(activeTab === 'Overview' || activeTab === 'Gallery' || activeTab === 'Portfolio') && (
             <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
               <h2 className="text-base font-extrabold text-[#0F172A] border-l-4 border-[#C2410C] pl-3">
                 Photo Gallery
@@ -469,6 +475,67 @@ export default function UnifiedProfileShell({
               ) : (
                 <p className="text-xs text-[#475569]">No photos added to the gallery yet.</p>
               )}
+            </section>
+          )}
+
+          {/* Customer / Patient Reviews */}
+          {(activeTab === 'Overview' || activeTab === 'Reviews') && (
+            <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-extrabold text-[#0F172A] border-l-4 border-[#C2410C] pl-3">
+                  Reviews &amp; Ratings
+                </h2>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                  {rating} / 5 ({reviewCount} reviews)
+                </span>
+              </div>
+              {reviews && reviews.length > 0 ? (
+                <div className="space-y-3">
+                  {reviews.map((rev, idx) => (
+                    <div key={idx} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#0F172A]">{rev.author}</span>
+                        <span className="inline-flex items-center gap-0.5 text-amber-500 text-xs font-bold">
+                          {Array.from({ length: 5 }).map((_, sIdx) => (
+                            <Star
+                              key={sIdx}
+                              className={`w-3.5 h-3.5 ${sIdx < Math.round(rev.rating) ? 'fill-amber-400 text-amber-500' : 'text-slate-300'}`}
+                            />
+                          ))}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-[#334155]">&ldquo;{rev.comment}&rdquo;</p>
+                      {rev.date && <p className="text-[11px] text-[#64748B]">{rev.date}</p>}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[#475569]">Rated {rating} / 5 across {reviewCount} verified reviews.</p>
+              )}
+            </section>
+          )}
+
+          {/* Location Map */}
+          {(activeTab === 'Overview' || activeTab === 'Location') && (
+            <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 space-y-3">
+              <h2 className="text-base font-extrabold text-[#0F172A] border-l-4 border-[#C2410C] pl-3">
+                Location &amp; Directions
+              </h2>
+              <p className="text-xs sm:text-sm text-[#475569] flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-[#C2410C] shrink-0" />
+                <span>{liveLocation}</span>
+              </p>
+              <div className="rounded-xl overflow-hidden border border-[#E2E8F0] h-64 w-full bg-slate-100">
+                <iframe
+                  title={`${liveName} Google Map`}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(`${liveName}, ${liveLocation}`)}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
             </section>
           )}
 

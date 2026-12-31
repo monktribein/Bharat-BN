@@ -82,11 +82,17 @@ async function fetchDbBusiness(slug: string) {
         website: p.website || '',
         description: p.aboutText || p.headline || '',
         aboutStory: p.aboutText || '',
+        services: Array.isArray(p.services) ? p.services : [],
+        reviews: Array.isArray(sec.reviews) ? sec.reviews : [],
+        highlights: Array.isArray(sec.highlights) ? sec.highlights : undefined,
         rating: Number(sec.rating) || 4.8,
         reviewsCount: Number(sec.reviewsCount) || 0,
         seoTitle: ent.seo?.metaTitle || `${ent.name} | BharatBN™`,
         seoDescription: ent.seo?.metaDescription || p.aboutText || p.headline || '',
-        gallery: [p.avatarUrl, p.coverUrl].filter(Boolean).map((u: string) => ({ url: u, caption: ent.name })),
+        gallery:
+          Array.isArray(sec.gallery) && sec.gallery.length > 0
+            ? sec.gallery
+            : [p.avatarUrl, p.coverUrl].filter(Boolean).map((u: string) => ({ url: u, caption: ent.name })),
       };
     } catch {}
   }
@@ -211,6 +217,10 @@ export default async function RootSlugPage({
           phone={business.phone}
           whatsapp={business.whatsapp}
           website={business.website}
+          servicesOrFocus={(business as any).services || []}
+          gallery={business.gallery || []}
+          reviews={(business as any).reviews || []}
+          highlights={(business as any).highlights}
           quickInfo={[
             { label: 'Category', value: business.category || 'Business' },
             { label: 'City', value: business.city || 'India' },
