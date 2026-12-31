@@ -48,13 +48,58 @@ function findBlog(slug: string): BlogPost | undefined {
   return ALL_BLOGS.find((b) => b.slug.toLowerCase() === clean);
 }
 
+async function fetchDbBusiness(slug: string) {
+  const apiBase =
+    process.env.INTERNAL_API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://127.0.0.1:4000/api/v1';
+  const urls = [
+    `${apiBase}/entities/${encodeURIComponent(slug)}`,
+    'https://bharatbn.com/api/v1/entities/' + encodeURIComponent(slug),
+  ];
+  for (const url of Array.from(new Set(urls))) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const ent = await res.json();
+      if (!ent || ent.type !== 'business') continue;
+      const p = ent.profile || {};
+      const sec = p.sections || {};
+      const locParts = String(p.location || '').split(',').map((s: string) => s.trim());
+      return {
+        id: ent.id,
+        name: ent.name,
+        slug: ent.slug,
+        category: sec.category || p.badge || 'Verified Business',
+        city: locParts[0] || ent.citySlug || 'India',
+        state: locParts[1] || 'India',
+        landmark: p.location || '',
+        addressLine: p.addressLine || p.location || '',
+        pincode: p.pincode || '',
+        phone: p.phone || '',
+        whatsapp: p.whatsapp || p.phone || '',
+        email: p.email || '',
+        website: p.website || '',
+        description: p.aboutText || p.headline || '',
+        aboutStory: p.aboutText || '',
+        rating: Number(sec.rating) || 4.8,
+        reviewsCount: Number(sec.reviewsCount) || 0,
+        seoTitle: ent.seo?.metaTitle || `${ent.name} | BharatBN™`,
+        seoDescription: ent.seo?.metaDescription || p.aboutText || p.headline || '',
+        gallery: [p.avatarUrl, p.coverUrl].filter(Boolean).map((u: string) => ({ url: u, caption: ent.name })),
+      };
+    } catch {}
+  }
+  return undefined;
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const business = findBusinessBySlug(slug);
+  const business = findBusinessBySlug(slug) || (await fetchDbBusiness(slug));
   if (business) {
     const title =
       business.seoTitle ||
@@ -118,7 +163,7 @@ export default async function RootSlugPage({
   const { slug } = await params;
 
   // 1. Business Profile (same URL as globalbn.com/<slug>)
-  const business = findBusinessBySlug(slug);
+  const business = findBusinessBySlug(slug) || (await fetchDbBusiness(slug));
   if (business) {
     const jsonLd = {
       '@context': 'https://schema.org',
