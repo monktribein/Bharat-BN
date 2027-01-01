@@ -77,6 +77,7 @@ export default function DashboardOverviewPage() {
     socialChannels: false,
     kyc: false,
     offerings: false,
+    doctors: false,
     gallery: false,
     reviews: false,
   });
@@ -135,6 +136,16 @@ export default function DashboardOverviewPage() {
 
   // Customer Reviews
   const [reviews, setReviews] = useState<any[]>([]);
+
+  // Doctors & Specialists (for Healthcare / Clinics / Nursing Homes)
+  const [doctors, setDoctors] = useState<
+    Array<{ name: string; qualification: string; specialty: string; timings: string; experience: string }>
+  >([]);
+  const [newDocName, setNewDocName] = useState('');
+  const [newDocQual, setNewDocQual] = useState('');
+  const [newDocSpec, setNewDocSpec] = useState('');
+  const [newDocTimings, setNewDocTimings] = useState('');
+  const [newDocExp, setNewDocExp] = useState('');
 
   // UI Feedback
   const [isSaving, setIsSaving] = useState(false);
@@ -509,6 +520,7 @@ export default function DashboardOverviewPage() {
         socialLinks: socialLinksData,
         services,
         amenities,
+        doctors,
         gallery,
         reviews,
         gstin: gstin.trim().toUpperCase(),
@@ -592,6 +604,41 @@ export default function DashboardOverviewPage() {
           seoTitle: updatedRecord.seoTitle,
           seoDescription: updatedRecord.seoDescription,
         });
+        const token =
+          typeof window !== 'undefined'
+            ? localStorage.getItem('bharatbn_access_token') || localStorage.getItem('bharatbn_auth_token')
+            : null;
+        const apiBase =
+          process.env.NEXT_PUBLIC_API_URL ||
+          (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+            ? 'http://localhost:4000/api/v1'
+            : 'https://bharatbn.com/api/v1');
+        if (token && updatedRecord.businessSlug) {
+          await fetch(`${apiBase}/entities/${encodeURIComponent(updatedRecord.businessSlug)}`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              name: updatedRecord.businessName,
+              profile: {
+                aboutText: updatedRecord.description,
+                phone: updatedRecord.phone,
+                whatsapp: updatedRecord.whatsapp,
+                website: updatedRecord.website,
+                addressLine: updatedRecord.addressLine,
+                services: updatedRecord.services,
+                sections: {
+                  category: updatedRecord.category,
+                  doctors,
+                  gallery,
+                  reviews,
+                },
+              },
+            }),
+          }).catch(() => null);
+        }
       } catch (e) {
         console.warn('Backend API update skipped or offline; synced to local storage store.', e);
       }
@@ -2009,6 +2056,129 @@ export default function DashboardOverviewPage() {
                         </div>
                       ))}
                     </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Doctors & Specialists Accordion Card */}
+              <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden transition-all duration-200">
+                <button
+                  type="button"
+                  onClick={() => toggleSection('doctors')}
+                  className="w-full p-5 flex items-center justify-between text-left hover:bg-slate-50/70 transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                      <Users className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                        Doctors &amp; Specialists ({doctors.length})
+                      </h3>
+                      <p className="text-xs text-slate-400">
+                        Add doctors working at your hospital, nursing home, or clinic (shown on your public Doctors tab)
+                      </p>
+                    </div>
+                  </div>
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center">
+                    <ChevronDown
+                      className={`w-5 h-5 text-[#F95700] stroke-[2.5] transition-transform duration-200 ${
+                        openSections.doctors ? 'rotate-180' : 'rotate-0'
+                      }`}
+                    />
+                  </div>
+                </button>
+
+                {openSections.doctors && (
+                  <div className="p-6 pt-3 border-t border-slate-100 space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <input
+                        type="text"
+                        placeholder="Doctor Name (e.g. Dr. Deepak Mavi)"
+                        value={newDocName}
+                        onChange={(e) => setNewDocName(e.target.value)}
+                        className="px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Qualification (e.g. MBBS, MD)"
+                        value={newDocQual}
+                        onChange={(e) => setNewDocQual(e.target.value)}
+                        className="px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Specialty (e.g. General Physician)"
+                        value={newDocSpec}
+                        onChange={(e) => setNewDocSpec(e.target.value)}
+                        className="px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="OPD Timings (e.g. 10 AM - 2 PM)"
+                        value={newDocTimings}
+                        onChange={(e) => setNewDocTimings(e.target.value)}
+                        className="px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Experience (e.g. 15+ Yrs Exp)"
+                        value={newDocExp}
+                        onChange={(e) => setNewDocExp(e.target.value)}
+                        className="px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!newDocName.trim()) return;
+                          setDoctors((prev) => [
+                            ...prev,
+                            {
+                              name: newDocName.trim(),
+                              qualification: newDocQual.trim(),
+                              specialty: newDocSpec.trim() || 'Consultant Doctor',
+                              timings: newDocTimings.trim(),
+                              experience: newDocExp.trim(),
+                            },
+                          ]);
+                          setNewDocName('');
+                          setNewDocQual('');
+                          setNewDocSpec('');
+                          setNewDocTimings('');
+                          setNewDocExp('');
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add Doctor
+                      </button>
+                    </div>
+                    {doctors.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        {doctors.map((d, idx) => (
+                          <div
+                            key={idx}
+                            className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2"
+                          >
+                            <div className="text-xs space-y-0.5">
+                              <p className="font-bold text-slate-900">{d.name}</p>
+                              {d.qualification && <p className="text-[#C2410C] font-semibold">{d.qualification}</p>}
+                              <p className="text-slate-600">{d.specialty}</p>
+                              <p className="text-slate-400">
+                                {[d.experience, d.timings ? `OPD: ${d.timings}` : ''].filter(Boolean).join(' • ')}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setDoctors((prev) => prev.filter((_, i) => i !== idx))}
+                              className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
+                              title="Remove doctor"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

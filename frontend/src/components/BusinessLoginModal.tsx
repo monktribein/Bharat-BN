@@ -32,6 +32,56 @@ interface BusinessLoginModalProps {
   onLoginSuccess?: (session: any) => void;
 }
 
+const BUSINESS_CATEGORIES: Record<string, string[]> = {
+  'Health & Medical': [
+    'Hospital',
+    'Nursing Home',
+    'Clinic',
+    'Dental Clinic',
+    'Diagnostic & Ultrasound Lab',
+    'Pharmacy & Medical Store',
+    'Ayurveda & Homeopathy',
+  ],
+  'Manufacturing & Industrial': [
+    'Precision Manufacturing',
+    'CNC & Engineering',
+    'Packaging & Printing',
+    'Textiles & Garments',
+  ],
+  'IT, Software & Digital': [
+    'Software & SaaS',
+    'Web & App Development',
+    'Digital Marketing',
+    'IT Hardware & Support',
+  ],
+  'Legal, CA & Consulting': [
+    'CA & Tax Audit',
+    'Law Firm & Advocates',
+    'Business Consulting',
+  ],
+  'Real Estate & Construction': [
+    'Builders & Developers',
+    'Property Consultants',
+    'Interior & Architecture',
+  ],
+  'Retail, Food & Hospitality': [
+    'Restaurants & Cafes',
+    'Hotels & Resorts',
+    'Grocery & Supermarkets',
+    'Fashion & Electronics',
+  ],
+  'Education & Training': [
+    'Coaching Centres',
+    'Skill & Vocational Training',
+    'Preschools & Daycare',
+  ],
+  'Automobile & Logistics': [
+    'EV Dealerships',
+    'Automobile Service Centres',
+    'Transport & Cold Chain',
+  ],
+};
+
 export default function BusinessLoginModal({
   isOpen,
   onClose,
@@ -43,6 +93,8 @@ export default function BusinessLoginModal({
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [accountType, setAccountType] = useState<'person' | 'business' | 'ngo' | 'gov' | 'institution' | 'temple'>('person');
   const [isCatOpen, setIsCatOpen] = useState(false);
+  const [businessCategory, setBusinessCategory] = useState<string>('Health & Medical');
+  const [businessSubcategory, setBusinessSubcategory] = useState<string>('Nursing Home');
 
   // Simple Form States
   const [name, setName] = useState('');
@@ -215,11 +267,26 @@ export default function BusinessLoginModal({
               type: backendEntityType,
               name: name.trim(),
               slug: cleanSlug || undefined,
+              categorySlug:
+                accountType === 'business'
+                  ? businessCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+                  : undefined,
               profile: {
                 email: inputContact,
                 phone: phone.replace(/\D/g, ''),
                 handle: cleanSlug ? `@${cleanSlug}` : undefined,
-                role: entityRole,
+                role:
+                  accountType === 'business'
+                    ? `${businessCategory} • ${businessSubcategory}`
+                    : entityRole,
+                headline:
+                  accountType === 'business'
+                    ? `${businessSubcategory} (${businessCategory})`
+                    : undefined,
+                sections:
+                  accountType === 'business'
+                    ? { category: businessCategory, subcategory: businessSubcategory }
+                    : undefined,
               },
             });
           } catch {}
@@ -266,11 +333,26 @@ export default function BusinessLoginModal({
               type: backendEntityType,
               name: name.trim(),
               slug: cleanSlug || undefined,
+              categorySlug:
+                accountType === 'business'
+                  ? businessCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+                  : undefined,
               profile: {
                 email: inputContact,
                 phone: phone.replace(/\D/g, ''),
                 handle: cleanSlug ? `@${cleanSlug}` : undefined,
-                role: entityRole,
+                role:
+                  accountType === 'business'
+                    ? `${businessCategory} • ${businessSubcategory}`
+                    : entityRole,
+                headline:
+                  accountType === 'business'
+                    ? `${businessSubcategory} (${businessCategory})`
+                    : undefined,
+                sections:
+                  accountType === 'business'
+                    ? { category: businessCategory, subcategory: businessSubcategory }
+                    : undefined,
               },
             });
           } catch {}
@@ -778,6 +860,47 @@ export default function BusinessLoginModal({
                       </div>
                     )}
                   </div>
+                  {accountType === 'business' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-orange-50/60 border border-orange-200/80">
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-semibold text-slate-700">
+                          Business Category *
+                        </label>
+                        <select
+                          value={businessCategory}
+                          onChange={(e) => {
+                            const nextCat = e.target.value;
+                            setBusinessCategory(nextCat);
+                            const subs = BUSINESS_CATEGORIES[nextCat] || [];
+                            setBusinessSubcategory(subs[0] || '');
+                          }}
+                          className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:border-[#C94A00]"
+                        >
+                          {Object.keys(BUSINESS_CATEGORIES).map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-semibold text-slate-700">
+                          Sub-Category *
+                        </label>
+                        <select
+                          value={businessSubcategory}
+                          onChange={(e) => setBusinessSubcategory(e.target.value)}
+                          className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:border-[#C94A00]"
+                        >
+                          {(BUSINESS_CATEGORIES[businessCategory] || []).map((sub) => (
+                            <option key={sub} value={sub}>
+                              {sub}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  )}
                   <div className="space-y-1">
                     <label className="block text-xs font-semibold text-slate-700">
                       {accountType === 'person'

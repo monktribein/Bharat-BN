@@ -83,6 +83,7 @@ async function fetchDbBusiness(slug: string) {
         description: p.aboutText || p.headline || '',
         aboutStory: p.aboutText || '',
         services: Array.isArray(p.services) ? p.services : [],
+        doctors: Array.isArray(sec.doctors) ? sec.doctors : [],
         reviews: Array.isArray(sec.reviews) ? sec.reviews : [],
         highlights: Array.isArray(sec.highlights) ? sec.highlights : undefined,
         rating: Number(sec.rating) || 4.8,
@@ -218,6 +219,7 @@ export default async function RootSlugPage({
           whatsapp={business.whatsapp}
           website={business.website}
           servicesOrFocus={(business as any).services || []}
+          doctors={(business as any).doctors || []}
           gallery={business.gallery || []}
           reviews={(business as any).reviews || []}
           highlights={(business as any).highlights}
