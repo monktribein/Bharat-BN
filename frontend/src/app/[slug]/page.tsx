@@ -90,6 +90,8 @@ async function fetchDbBusiness(slug: string) {
         reviewsCount: Number(sec.reviewsCount) || 0,
         seoTitle: ent.seo?.metaTitle || `${ent.name} | BharatBN™`,
         seoDescription: ent.seo?.metaDescription || p.aboutText || p.headline || '',
+        avatarUrl: p.avatarUrl || '',
+        coverUrl: p.coverUrl || p.avatarUrl || '',
         gallery:
           Array.isArray(sec.gallery) && sec.gallery.length > 0
             ? sec.gallery
@@ -210,8 +212,8 @@ export default async function RootSlugPage({
           subtitle={`${business.category || 'Verified Business'} · ${business.city || 'India'}`}
           badge={business.category}
           location={`${business.addressLine ? `${business.addressLine}, ` : ''}${business.city || ''}${business.state ? `, ${business.state}` : ''}`}
-          avatarUrl={business.gallery?.[0]?.url}
-          coverUrl={business.gallery?.[1]?.url || business.gallery?.[0]?.url}
+          avatarUrl={(business as any).avatarUrl || business.gallery?.[0]?.url}
+          coverUrl={(business as any).coverUrl || (business as any).avatarUrl || business.gallery?.[0]?.url}
           rating={Number(business.rating) || 4.8}
           reviewCount={Number(business.reviewsCount) || 0}
           about={business.aboutStory || business.description || `${business.name} is a verified business on BharatBN.`}
