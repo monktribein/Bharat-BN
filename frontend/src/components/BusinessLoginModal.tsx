@@ -664,6 +664,10 @@ export default function BusinessLoginModal({
             ownerName: (mode === 'login' ? matchedBiz?.ownerName : undefined) || cleanName,
             ownerEmail: inputContact.includes('@') ? inputContact : `${cleanSlug}@business.in`,
             phone: phone.trim() || (!inputContact.includes('@') ? inputContact : ''),
+            category:
+              mode === 'signup' && accountType === 'business'
+                ? `${businessCategory} • ${businessSubcategory}`
+                : matchedBiz?.category || undefined,
             status: mode === 'signup' ? 'pending' : 'approved',
             isVerified: mode !== 'signup',
             logoUrl:
@@ -706,7 +710,7 @@ export default function BusinessLoginModal({
                         ? 'Institution'
                         : accountType === 'temple'
                           ? 'Temple & Ashram'
-                          : 'Business & Commercial',
+                          : `${businessCategory} • ${businessSubcategory}`,
                 isVerified: false,
                 rating: 4.8,
                 reviewsCount: 1,

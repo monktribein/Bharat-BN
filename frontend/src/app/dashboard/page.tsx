@@ -200,39 +200,75 @@ export default function DashboardOverviewPage() {
       const isChoco = currSession.businessName?.toLowerCase().includes('choco');
       const isApex = currSession.businessName?.toLowerCase().includes('apex');
 
-      setBusinessName(found?.businessName || found?.name || currSession.businessName || 'Apple');
+      setBusinessName(found?.businessName || found?.name || currSession.businessName || (isApple ? 'Apple' : ''));
       setBusinessSlug(found?.businessSlug || found?.slug || currSession.businessSlug || (isApple ? 'apple-noida' : 'business'));
-      setOwnerName(found?.claimantName || found?.ownerName || currSession.ownerName || (isApple ? 'Kashish Saxena' : 'Verified Owner'));
-      setCategory(found?.category || currSession.category || (isApple ? 'Automobile & EV' : 'Retail'));
-      setCity(found?.city || currSession.city || 'Noida, UP');
-      setState(found?.state || (isApple ? 'Uttar Pradesh' : 'Maharashtra'));
+      setOwnerName(found?.claimantName || found?.ownerName || currSession.ownerName || (isApple ? 'Kashish Saxena' : ''));
+      setCategory(found?.category || currSession.category || (isApple ? 'Automobile & EV' : 'Business & Enterprise'));
+      setCity(found?.city || currSession.city || (isApple ? 'Noida, UP' : ''));
+      setState(found?.state || (isApple ? 'Uttar Pradesh' : isChoco ? 'Maharashtra' : ''));
       setAddressLine(
         found?.addressLine ||
           (isApple
             ? 'Gali Number 14, Master Park, Khora Colony, Ghaziabad, Noida'
             : isChoco
             ? 'Shop 12, Crystal Plaza, New Link Road, Andheri West'
-            : 'Commercial Centre, Central Market')
+            : '')
       );
-      setLandmark(found?.landmark || (isApple ? 'Near Master Park Main Market' : 'Opposite Metro Station'));
-      setPincode(found?.pincode || (isApple ? '102010' : '400053'));
-      setPhone(found?.phone || currSession.phone || (isApple ? '+91 97170 56860' : '+91 98200 12345'));
-      setWhatsapp(found?.whatsapp || (isApple ? '919717056860' : '919820012345'));
-      setEmail(found?.workEmail || found?.email || currSession.ownerEmail || currSession.email || 'apple@business.in');
-      setWebsite(found?.website || (isApple ? 'https://apple.com' : isChoco ? 'https://chocodelights.in' : 'https://bharatbn.com'));
+      setLandmark(found?.landmark || (isApple ? 'Near Master Park Main Market' : ''));
+      setPincode(found?.pincode || (isApple ? '102010' : ''));
+      setPhone(found?.phone || currSession.phone || (isApple ? '+91 97170 56860' : ''));
+      setWhatsapp(found?.whatsapp || (isApple ? '919717056860' : currSession.phone || ''));
+      setEmail(found?.workEmail || found?.email || currSession.ownerEmail || currSession.email || '');
+      setWebsite(found?.website || (isApple ? 'https://apple.com' : isChoco ? 'https://chocodelights.in' : ''));
       setBio(
         found?.businessDescription ||
           found?.description ||
           (isApple
             ? 'Apple (Noida Hub) is an audited enterprise business listed on BharatBN™ Business Network. Specializing in next-gen Automobile & EV solutions, verified ROC & GST registration certificates, and direct customer inquiry channels across Noida / NCR.'
-            : 'Premier verified business delivering authentic products, verified credentials, and prompt customer support.')
+            : '')
       );
       setAboutStory(
         found?.aboutStory ||
           (isApple
             ? 'Established in Khora Colony, Ghaziabad / Noida, Apple is driven by innovation and excellence in EV mobility and modern automobile engineering. With customer-first support and verified credential auditing by BharatBN, we provide authentic vehicles, spares, and rapid service turnaround.'
-            : 'Committed to excellence and customer satisfaction with verified government records and transparent operations.')
+            : '')
       );
+      if (Array.isArray(found?.doctors)) {
+        setDoctors(found.doctors);
+      }
+      if (currSession.businessSlug) {
+        const apiBase =
+          process.env.NEXT_PUBLIC_API_URL ||
+          (typeof window !== 'undefined' && window.location.hostname === 'localhost'
+            ? 'http://localhost:4000/api/v1'
+            : 'https://bharatbn.com/api/v1');
+        fetch(`${apiBase}/entities/${encodeURIComponent(currSession.businessSlug)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((ent) => {
+            if (!ent) return;
+            const p = ent.profile || {};
+            const sec = p.sections || {};
+            if (ent.name) setBusinessName(ent.name);
+            if (sec.category || p.role) {
+              setCategory(sec.subcategory ? `${sec.category} • ${sec.subcategory}` : sec.category || p.role);
+            }
+            if (p.location) setCity(p.location);
+            if (p.addressLine) setAddressLine(p.addressLine);
+            if (p.pincode) setPincode(p.pincode);
+            if (p.phone) setPhone(p.phone);
+            if (p.whatsapp) setWhatsapp(p.whatsapp);
+            if (p.email) setEmail(p.email);
+            if (p.website) setWebsite(p.website);
+            if (p.aboutText) setBio(p.aboutText);
+            if (p.avatarUrl) setLogoUrl(p.avatarUrl);
+            if (p.coverUrl) setCoverUrl(p.coverUrl);
+            if (Array.isArray(p.services)) setServices(p.services);
+            if (Array.isArray(sec.doctors)) setDoctors(sec.doctors);
+            if (Array.isArray(sec.gallery)) setGallery(sec.gallery);
+            if (Array.isArray(sec.reviews)) setReviews(sec.reviews);
+          })
+          .catch(() => null);
+      }
       setCoverUrl(
         found?.coverUrl ||
           (isApple
